@@ -286,7 +286,7 @@ limits:
       Pasta Dinners: 860
       Flavored Rice Dishes: 860
       "Pancakes, Waffles, French Toast & Crepes": 360
-sources: [sodium2024, fdc, oews2025, osufic, fsanz2026, canada2022, usgssalt, saltsub, blsprices, pho, jaenke2017, collins2019, fop, gras, rcm2015]
+sources: [sodium2024, fdc, oews2025, osufic, fsanz2026, canada2022, usgssalt, saltsub, fmap, pho, jaenke2017, collins2019, fop, gras, rcm2015]
 notes:
   - "FDA's targets are voluntary. This is the cost if every packaged product over its upper limit complied, not a forecast of what companies will do."
   - "FDA also sets a lower target for the average of each food. Set meet_averages to true to count it. The model assumes the saltiest products are cut until the simple average meets the target. FDA's average is weighted by sales, which the label data do not have."

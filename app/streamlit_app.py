@@ -80,7 +80,7 @@ with st.sidebar:
             rule["exempt"] = MOSTLY_THE_NUTRIENT[nutrient]
         policy = Policy(name=f"Limit on {NUTRIENTS[nutrient]}: {ceiling:g} {unit} {BASES[per].lower()}",
                         compliance_months=36, ingredient_role="by_cut", limits=(rule,), formulas_per_family=4,
-                        sources=(*(("usgssalt", "saltsub", "blsprices", "pho") if nutrient == "sodium_mg" else ()), "fdc", "oews2025", "osufic", "fsanz2026", "canada2022", "jaenke2017", "fop", "gras",
+                        sources=(*(("usgssalt", "saltsub", "fmap", "pho") if nutrient == "sodium_mg" else ()), "fdc", "oews2025", "osufic", "fsanz2026", "canada2022", "jaenke2017", "fop", "gras",
                                  *(("uksugar",) if "sugars" in nutrient else ()), "dailyvalues"),
                         notes=("The model asks which products on sale since 2023 are over the limit. It does not predict who would "
                                "shrink a serving or accept a warning label instead.",

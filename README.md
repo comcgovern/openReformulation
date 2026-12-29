@@ -23,7 +23,7 @@ Cost to industry, 2025 dollars. Brackets show the 5th to 95th percentile. These 
 |---|---|---|---|
 | H.R. 5027, proposed ban on nine dyes and titanium dioxide | $1.9B ($0.9B to $3.7B) | $1.1B ($0.6B to $1.6B) | $10.5B ($6.5B to $15.6B) |
 | FDA's draft sodium targets, if every packaged product over the upper limit complied | $2.0B ($0.9B to $4.0B) | $0.3B ($0.1B to $0.7B) | $12.0B ($7.2B to $18.3B) |
-| The same, if each food also met FDA's lower target for its average | $4.0B ($1.9B to $8.1B) | $0.6B ($0.1B to $1.4B) | $25.9B ($15.6B to $39.5B) |
+| The same, if each food also met FDA's lower target for its average | $4.0B ($1.9B to $8.1B) | $0.7B ($0.2B to $1.5B) | $25.9B ($15.6B to $39.5B) |
 | 2024 school meals rule, added sugars limits on yogurt and flavored milk | $30M ($16M to $57M) | $9M ($2M to $18M) | $234M ($137M to $374M) |
 | West Virginia's dye ban, if it takes effect | $64M ($35M to $113M) | $2M ($0M to $7M) | $9.1B ($5.6B to $13.5B) |
 

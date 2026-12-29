@@ -14,6 +14,7 @@ Last reviewed December 2026. Items marked **tested** were checked with data or a
 - **State laws,** with West Virginia's dye ban as the test case
 - **Recipe changes already planned** measured from USDA's product history. The effect is small. [How](methodology.md#recipe-changes-already-planned)
 - **Overlapping laws** and **versions of a rule** can be compared in the app. [How](methodology.md#overlapping-laws)
+- **Food prices by category** now set the yearly cost of cutting sodium. The total barely moved
 - **Mix of dyed products** corrected. Candy had too much weight
 
 ## Do first
@@ -50,7 +51,6 @@ A cookie with half the sugar may not be a cookie. In Chile only 5% of cookies ov
 - **Find a second source for the price ratio of natural to synthetic colors.** Both routes to the dye figure use Sensient's 10 to 1. The only other supplier figure found is a maximum, 15 to 1
 - **Work out sugar and fat the way sodium is done.** Taking sugar out saves money, but replacing its bulk costs more. This needs prices for fibers and low-calorie sugars
 - **Find what equipment costs.** No public figure was found in federal analyses, a UK industry survey or RTI's reports
-- **Use food prices by category for sodium.** One price now stands for all foods. USDA's [area price data](https://ers.usda.gov/data-products/food-at-home-monthly-area-prices/documentation) covers 90 food groups
 - **Check the allowance for flavor and shelf life** in low-sodium foods, which is judgment and larger than the cost of the substitute
 
 ### 4. State laws are not in the baseline

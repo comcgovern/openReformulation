@@ -328,12 +328,12 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
     if policy.limits and not policy.substances and all(limit["nutrient"] == "sodium_mg" for limit in policy.limits):
         salt = products.salt_removed(policy.active_limits)
 
-    def ongoing_share(role: str, own: tuple[float, float, float] | None) -> np.ndarray:
+    def ongoing_share(category: str, role: str, own: tuple[float, float, float] | None) -> np.ndarray:
         if method != "expanded":
             return np.zeros(draws)
         default = tuple(ongoing_params["cost_share"][k][role] for k in ("low", "value", "high"))
         if salt:
-            default = products.sodium_cost_share(salt[role], role)
+            default = products.sodium_cost_share(salt.get((category, role), 0.0), role, category)
         return costs.triangular_ppf(ongoing_u, own or policy.ongoing_cost_share or default)
 
     kept_u, label_loss_u = rng.uniform(size=draws), rng.uniform(size=draws)
@@ -364,7 +364,7 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
         taken = {"reformulate": np.ones(draws)}  # share of products by response
         sold = {"reformulate": np.ones(draws)}  # share of sales by response
         if sales is not None:
-            yearly = ongoing_share(role, own_share)
+            yearly = ongoing_share(category, role, own_share)
             ingredient_hit = yearly_hit(yearly * over_time)
             if "product_exit" in active:
                 more = "responses" in active

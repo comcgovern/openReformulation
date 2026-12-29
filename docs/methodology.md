@@ -245,9 +245,9 @@ A new recipe can cost more to make every year. The model counts this as a share 
 | Easy minor ingredient | 0 | 0.2% | 1% | Judgment |
 | Functional minor ingredient | 0 | 1% | 4% | Judgment |
 | Major ingredient | 0 | 2% | 5.5% | High end from Chile, below |
-| Sodium, easy cut | 0 | 0.01% | 0.2% | Worked out from salt removed, below |
-| Sodium, functional cut | 0 | 0.2% | 1.2% | Same |
-| Sodium, major cut | 0 | 0.6% | 2.8% | Same |
+| Sodium, easy cut | 0 | up to 0.04% | 0.2% to 0.3% | Worked out from salt removed, below |
+| Sodium, functional cut | 0 | 0.2% to 0.4% | 1.2% to 1.6% | Same |
+| Sodium, major cut | 0 | 0.5% to 1.2% | 2.6% to 4.2% | Same |
 | School yogurt | 0 | 3% | 12% | High end from USDA's price gap |
 | School milk | 0 | 1% | 3% | Judgment |
 
@@ -265,10 +265,10 @@ The second route is not fully independent, because the ratio of 10 still comes f
 
     added cost = salt removed × salt price × (substitute price ÷ salt price − 1) ÷ food price, plus an allowance
 
-- *Salt removed* comes from product labels. For FDA's draft targets, the typical product must lose 0.7 grams of salt per kilogram of food for an easy cut, 3.6 for a functional one and 15 for a major one.
+- *Salt removed* comes from product labels. For FDA's draft targets, a functional cut takes out 2 to 6 grams of salt per kilogram of food, depending on the category, and a major one 11 to 24.
 - *Salt* sells for about [$260 a metric ton](https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-salt.pdf), or 26 cents a kilogram.
 - *Substitutes* cost "between 1.1 to 14.6 times that of regular salt," according to comments [FDA quotes](https://www.fda.gov/media/195699/download). The model uses 7 as the center.
-- *Food price* is $7.90 a kilogram to the maker, from the median of seven average retail prices published by the Bureau of Labor Statistics ([bread](https://fred.stlouisfed.org/series/APU0000702111), for example). Cheap foods such as bread would see about three times the percentage increase.
+- *Food price* is what makers receive per kilogram in each category, from $2.50 for packaged produce to $9.20 for cheese. It comes from [USDA prices](https://www.ers.usda.gov/data-products/food-at-home-monthly-area-prices) for 2018, raised 31% for food inflation, times an assumed 65%. The cost is a bigger share of the price of cheap, salty foods, so sauces and canned vegetables are hit hardest.
 - *The allowance* covers flavor boosters, shorter shelf life and lower yields. It is mostly judgment, and it is larger than the cost of the substitute itself. The high end for a functional cut is 1%, a figure FDA tested in its [trans fat analysis](https://www.fda.gov/media/170845/download) for lost value from changed products.
 
 An earlier version used a flat 0.5%, up to 2%, by judgment. That was too high. The new figures cut the yearly cost of the sodium scenario from about $0.6 billion to $0.3 billion.

@@ -432,15 +432,18 @@ def test_yearly_cost_drifts_within_bounds(dyes):
 
 def test_sodium_cost_share_by_hand():
     p = load()["ongoing"]["sodium"]
-    low, middle, high = products.sodium_cost_share(4.0, "minor_functional")
+    low, middle, high = products.sodium_cost_share(4.0, "minor_functional", "Dairy")
     # 4 grams of salt from a kilogram of food, replaced at 7 times the price of salt
-    assert middle == pytest.approx(0.004 * 0.26 * 6 / 7.9 + 0.001)
+    assert middle == pytest.approx(0.004 * 0.26 * 6 / 9.2 + 0.001)
+    # The same cut is a bigger share of the price of a cheaper food.
+    assert products.sodium_cost_share(4.0, "minor_functional", "Packaged fruit/vegetable")[1] > middle
+    assert set(p["food_price"]["value"]) == set(load()["categories"]["values"])
     assert low < middle < high < 0.05
     assert p["substitute_multiple"]["low"] >= 1
 
 
 def test_tighter_sodium_limits_cost_more_each_year():
-    grams = [products.salt_removed([limit(max=m, foods=["Cheese"])])["major"] for m in (300, 100)]
+    grams = [products.salt_removed([limit(max=m, foods=["Cheese"])])["Dairy", "major"] for m in (300, 100)]
     assert 0 < grams[0] < grams[1]
     # A policy that states its own yearly share keeps it.
     policy = Policy(name="t", compliance_months=36, ingredient_role="by_cut", limits=(limit(max=300, foods=["Cheese"]),))

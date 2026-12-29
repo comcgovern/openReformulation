@@ -198,8 +198,8 @@ def _difficulty(cut: pd.Series, nutrient: str, table: pd.DataFrame) -> np.ndarra
     return np.select([cut <= 1e-4, cut <= easy, cut <= functional], [0, 1, 2], 3)
 
 
-def salt_removed(limits: Iterable[dict]) -> dict[str, float]:
-    """Median grams of salt that must come out of a kilogram of food, by kind of change.
+def salt_removed(limits: Iterable[dict]) -> dict[tuple[str, str], float]:
+    """Median grams of salt that must come out of a kilogram of food, by category and kind of change.
 
     The median, because a few labels carry impossible sodium values.
     """
@@ -207,17 +207,17 @@ def salt_removed(limits: Iterable[dict]) -> dict[str, float]:
     cut = required_cut(limits)
     level = _difficulty(cut, "sodium_mg", table)
     grams = cut * table["sodium_mg"] / 1000 * SALT_PER_SODIUM * 10
-    medians = grams[level > 0].groupby(np.array(ROLES)[level[level > 0] - 1]).median()
-    return {r: float(medians.get(r, 0.0)) for r in ROLES}
+    over = level > 0
+    return grams[over].groupby([table["category"][over].astype(str), np.array(ROLES)[level[over] - 1]]).median().to_dict()
 
 
-def sodium_cost_share(grams: float, role: str) -> tuple[float, float, float]:
+def sodium_cost_share(grams: float, role: str, category: str) -> tuple[float, float, float]:
     """Added yearly cost of a sodium limit as a share of makers' sales: low, central, high."""
     p = load()["ongoing"]["sodium"]
 
     def share(end: str) -> float:
         extra = grams / 1000 * p["salt_price"]["value"] * (p["substitute_multiple"][end] - 1)
-        return extra / p["food_price"]["value"] + p["other"][end][role]
+        return extra / p["food_price"]["value"][category] + p["other"][end][role]
 
     return share("low"), share("value"), share("high")
 
