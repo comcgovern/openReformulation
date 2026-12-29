@@ -53,8 +53,9 @@ def from_ingredients(substances: Iterable[str], already_banned: Iterable[str] = 
     only_certified = hits["substances"].map(lambda s: (s & targets) <= PLEDGED_SUBSTANCES).astype(bool)
     hits["pledged"] = hits["dye_pledge"] & only_certified
     out = hits.groupby(["category", "private_label", "pledged"], as_index=False)["upcs"].sum()
-    out["share_of_category"] = out["upcs"] / out["category"].map(totals)
-    out["upcs"] = out["share_of_category"] * out["category"].map(universe)
+    # astype(float): with no matches, some pandas versions return the lookup as text.
+    out["share_of_category"] = out["upcs"] / out["category"].map(totals).astype(float)
+    out["upcs"] = out["share_of_category"] * out["category"].map(universe).astype(float)
     return out
 
 
@@ -130,7 +131,7 @@ def from_limits(limits: Iterable[dict]) -> pd.DataFrame:
     over = table.loc[level > 0, ["category", "private_label"]]
     over = over.assign(role=np.array(ROLES)[level[level > 0] - 1])
     out = over.groupby(["category", "private_label", "role"], as_index=False).size().rename(columns={"size": "upcs"})
-    out["share_of_category"] = out["upcs"] / out["category"].map(table["category"].value_counts())
+    out["share_of_category"] = out["upcs"] / out["category"].map(table["category"].value_counts()).astype(float)
     universe = {c: v["upcs"] for c, v in load()["categories"]["values"].items()}
-    out["upcs"] = out["share_of_category"] * out["category"].map(universe)
+    out["upcs"] = out["share_of_category"] * out["category"].map(universe).astype(float)
     return out
