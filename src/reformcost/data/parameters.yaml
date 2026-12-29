@@ -28,6 +28,7 @@ sources:
   upfcov: {title: "Covington, HHS and USDA Propose Federal Research Definition of Ultra-Processed Food (December 2026)", url: "https://www.cov.com/en/news-and-insights/insights/2026/12/hhs-and-usda-propose-federal-research-definition-of-ultra-processed-food"}
   healthy: {title: "FDA, conditions for the claim healthy, 21 CFR 101.65(d)", url: "https://www.ecfr.gov/current/title-21/chapter-I/subchapter-B/part-101/subpart-D/section-101.65"}
   effects: {title: "FDA, physical or technical functional effects of food ingredients, 21 CFR 170.3(o)", url: "https://www.ecfr.gov/current/title-21/chapter-I/subchapter-B/part-170/subpart-A/section-170.3"}
+  scarborough2020: {title: "Scarborough et al., Impact of the UK Soft Drinks Industry Levy on sugar content, PLOS Medicine, 2020 (via PubMed)", url: "https://doi.org/10.1371/journal.pmed.1003025"}
   nfltiming: {title: "Hatton et al., Product Reformulation in Response to the 2016 FDA Updated Nutrition Facts Label, JAMA Health Forum, 2026, supplement (via PubMed), and USDA FoodData Central label dates", url: "https://doi.org/10.1001/jamahealthforum.2026.1253"}
   canadarule: {title: "Food and Drug Regulations, SOR/2022-168, section B.01.350, and Health Canada's Table of Reference Amounts for Food, October 2024", url: "https://www.canada.ca/en/health-canada/services/technical-documents-labelling-requirements/table-reference-amounts-food/nutrition-labelling.html"}
   canadapop: {title: "Statistics Canada, population estimates, July 1, 2025 (41,651,653)", url: "https://www150.statcan.gc.ca/n1/daily-quotidien/250924/dq250924a-eng.htm"}
@@ -125,6 +126,8 @@ reformulation:
     note: "Cost multiplier at 12, 24 and 36 months. The model draws straight lines between them and holds the 12-month value below that. FDA has also applied the large-firm 1.5 to every firm size."
     months: [12, 24, 36]
     values: {small: [1.75, 1.0, 1.0], medium: [2.25, 1.0, 1.0], large: [3.0, 1.5, 1.0]}
+    # Used only as a sensitivity test. The base estimate has no rushed work when the law gives enough time.
+    most_rushed: {value: 0.6, source: scarborough2020, grade: D, note: "Upper bound on the share of recipe work rushed into the last year. About 80% of UK soft drinks that got under the 2018 sugar levy's limit before it started did so in its last 12 months, read off a chart. An even pace over the 25 months would put about half there, which leaves about 60%. It is an upper bound because recipes that change late may have been started on time."}
 
 # Cost of reformulating one recipe, step by step. Expanded method only: it replaces RTI's
 # blended_cost, role_factor and size_factor. Every triple is [low, central, high].

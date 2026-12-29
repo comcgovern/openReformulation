@@ -92,7 +92,7 @@ The reported ranges do not include most of these. They should be widened, and th
 
 ## What needs deeper research
 
-1. **When companies change labels.** The model uses one US rule whose deadline moved. The bioengineered food label (2022) or dated photos of Canadian packages could check it. Whether late changes were part of planned redesigns is unknown.
+1. **When companies change labels.** The model uses one US rule whose deadline moved. The bioengineered food label (2022) or dated photos of Canadian packages could check it. Whether late changes were part of planned redesigns is unknown. The same question matters more for recipes: companies finish them late, but whether they rush, and what that costs, is unknown. If 60% were rushed, the sodium scenario would cost $3.4B, not $2.0B. [Evidence](methodology.md#when-companies-change-their-recipes)
 2. **What reformulation actually cost, after the fact.** Trans fat, UK salt and sugar targets, Chile, Mexico and Canada are the best places to look. A review of 28 rules, many of them on pollution and worker safety, found total costs were [overestimated for 14 and underestimated for 3](https://econpapers.repec.org/RePEc:wly:jpamgt:v:19:y:2000:i:2:p:297-322).
 3. **Food safety.** Salt, sugar and preservatives keep food safe. Removing them can require new safety testing, shorter shelf life or refrigeration. This may be a separate cost for preservatives, nitrites and sodium.
 4. **Lost sales when taste changes.** [One study](https://www.ftc.gov/system/files/ftc_gov/pdf/lee-product-reformulation-a-suitable-substitute.pdf) found little change in sales after most recipe changes, but companies chose those changes. Evidence on forced ones is missing.

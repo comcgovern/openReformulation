@@ -149,6 +149,12 @@ with st.sidebar:
                               "how fast FDA's 2016 Nutrition Facts label spread. Canada's government assumed 100%.")
         low, high = late[0] / 100, late[1] / 100
         policy = policy.with_(late_label_share=(low, min(max(low, default["value"]), high), high))
+    if not policy.definition and months > 12:
+        rushed = st.slider("Recipe work rushed into the last year (%)", 0, 100, 0, step=5, key=f"rushed-{preset}",
+                           help="Rushed work is charged at the 12-month deadline cost, about two to three times as much. UK drinks "
+                                "makers finished most changes in the last year, which would support up to 60%. The default is 0 "
+                                "because finishing late does not show that the work was rushed. Applies to the expanded method.")
+        policy = policy.with_(rushed_recipe_share=rushed / 100)
     if not policy.product_groups and not policy.definition:
         covered = st.number_input("Share of US sales covered (%)", 0.1, 100.0, 100 * policy.market_share, step=5.0,
                                   format="%.1f", key=f"share-{preset}",

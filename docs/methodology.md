@@ -153,7 +153,7 @@ The 2014 column is a medium firm. Some tests were optional extras in 2002, so pa
 
 **RTI assumptions that were kept, with doubts:**
 
-- *Deadline multipliers.* No better evidence was found. They apply to every cost, including ones a deadline should not affect.
+- *Deadline multipliers.* No better evidence was found, and FDA has recorded industry calling 12 months "reasonable" for one ingredient (see [below](#when-companies-change-their-recipes)). They apply to every cost, including ones a deadline should not affect.
 - *Ingredient role set by weight.* RTI calls anything over 2% of a recipe a major ingredient. That was written for swapping ingredients, not for using less of one. The school meals case departs from it for milk.
 - *No overlap with planned changes.* RTI's experts said reformulation "rarely can be coordinated" with planned work. Its 2002 model assumed some could be.
 - *Low, medium and high complexity.* FDA's category averages already reflect this. RTI also rates foods with a federal standard of identity, such as yogurt, as simple because they have "limited ability for reformulation." Fewer options could just as easily make a change harder, so the model does not use the lower yogurt cost.
@@ -361,7 +361,7 @@ A new label costs about $14,000 on its own, but only $2,300 if it is folded into
 
 - FDA moved the deadline. It was July 2018 until an extension was proposed in 2017. Some companies probably paused, so a fixed date might show less waiting.
 - Small companies had an extra year, so some that look late were not.
-- A label changed in the last year may still have been part of a planned redesign. No data show which were.
+- A label changed in the last year may still have been part of a planned redesign, and then it cost no more. No data show which were. The model charges all of the excess as late, so its label costs may be too high.
 
 **What research on deadlines says.** It supports some delay, but not that everyone waits:
 
@@ -372,6 +372,33 @@ A new label costs about $14,000 on its own, but only $2,300 if it is folded into
 - *Individuals* do rush. The classic "deadline rush" study had [fewer than 30 students](https://physicstoday.aip.org/letters/a-universal-law-of-procrastination), so it says little about companies.
 
 None of these is about food labels, so none is used to set the number.
+
+## When companies change their recipes
+
+RTI's rush cost matters more here. It charges 1.75 to 3 times as much for recipe work with 12 months to go. The model charges that only when the law itself gives little time.
+
+**Companies do finish late.**
+
+- *UK sugar levy.* This is the best evidence. It was announced in March 2016 and began in April 2018. The share of drinks over the sugar limit fell ["only slowly at first but with rapid changes just prior to the implementation"](https://doi.org/10.1371/journal.pmed.1003025) (via PubMed). Reading the paper's chart, about 80% of the drop before the start date came in the last 12 months. An even pace would put about half there. The rates were not confirmed until 13 months before the start.
+- *Chile's warning labels.* The rules were [published in June 2015](https://cambridge.org/core/journals/european-journal-of-risk-regulation/article/chiles-black-stop-sign-for-foods-high-in-fat-salt-or-sugar/1FDF4956DC819D121C3CFBDF7E542214) and began a year later. Four months before they began, [fewer than 2% of products](https://doi.org/10.1111/obr.12870) had changed enough to avoid a warning. Seven months after, products with a warning-level nutrient had fallen [from 51% to 44%](https://doi.org/10.1371/journal.pmed.1003220) (both via PubMed).
+
+**But finishing late is not the same as rushing.**
+
+- Recipe work takes time. A trade article on dyes says two of the steps alone ["normally eat six months to two years"](https://foodindustryexecutive.com/2026/08/wk-kellogg-pulled-artificial-colors-a-year-early-heres-what-that-costs-a-line/) per product. A project started on day one of a two-year deadline can easily finish in the last year.
+- Rushing is expensive, so a company with enough time has good reason to avoid it. Waiting a year saves perhaps 7% in financing. RTI's rush cost adds 75% to 200%.
+- Twelve months may not be a rush. When FDA ended the use of partially hydrogenated oils, it noted that ["Industry has indicated that 12 months could be a reasonable timeframe for reformulation activities."](https://www.govinfo.gov/content/pkg/FR-2018-05-21/html/2018-10714.htm)
+
+**How the model uses it.** The base estimate has no rushed work when the law gives enough time. The app has a slider, and the "What changes the answer" tab shows a test at 60%. That is the UK's excess over an even pace, treated as if all of it were rushed, so it is an upper bound:
+
+| | Base | 60% rushed | All rushed |
+|---|---|---|---|
+| Dye ban | $1.9B | $2.7B | $3.2B |
+| Sodium targets | $2.0B | $3.4B | $4.2B |
+| School meals | $30M | $31M | $32M |
+
+**What would settle it.** Start dates for real projects, or costs for the same change at different speeds. Neither was found. USDA's file cannot help. Many of its records still listed partially hydrogenated oils years after the deadline, and too few records are updated after 2023 to follow Red 3, whose deadline is January 2027.
+
+**Why labels are treated differently.** A late label costs about $12,000 more, which a company might accept to use up old stock. Rushing a recipe costs far more. This is a judgment.
 
 ## Front-of-package labels
 
@@ -600,3 +627,4 @@ The front-of-package *labeling* total was not reproduced exactly: $1.0B against 
 15. **Some foods cannot meet a limit at any price.** The model treats every cut as possible. For cookies and candy, that is doubtful. The app and command line warn when a limit looks out of reach.
 16. **Matching by name makes mistakes.** About 1 in 12 products in a hand check was put in the wrong food type.
 17. **How many companies leave labels to the last year is uncertain.** The figure comes from one US rule whose deadline moved. For the ultra-processed label, the one-time cost would be $1.8B if none waited and $3.8B if all did.
+18. **Rushed recipe work is left out of the base estimate.** Companies finish recipe changes late, but no data show whether that costs more. If 60% of the work were rushed, the sodium scenario would cost $3.4B, not $2.0B.

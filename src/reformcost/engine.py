@@ -102,6 +102,9 @@ class Policy:
     # (low, central, high) share of products whose labels are left to the last year before the deadline, when few can
     # be folded into a planned redesign. None means the share in parameters.yaml.
     late_label_share: tuple[float, float, float] | None = None
+    # Share of recipe work rushed into the last year, at the 12-month deadline cost. Zero by default: recipes do
+    # change late, but nothing shows that the work started late or cost more. Expanded method only.
+    rushed_recipe_share: float = 0.0
     label_change: bool = True
     formulas_per_family: float = 1.0
     repeat_cost_share: float | None = None  # fixes the expanded method's value; None draws from parameters.yaml
@@ -121,6 +124,8 @@ class Policy:
         if self.late_label_share is not None and not (
                 0 <= self.late_label_share[0] <= self.late_label_share[1] <= self.late_label_share[2] <= 1):
             raise ValueError("late_label_share must be low <= central <= high, between 0 and 1")
+        if not 0 <= self.rushed_recipe_share <= 1:
+            raise ValueError("rushed_recipe_share must be between 0 and 1")
         if (self.products_on_market is not None or self.market_size != 1) and not self.definition:
             raise ValueError("products_on_market and market_size need a definition")
         if not (self.products_on_market is None or self.products_on_market > 0) or self.market_size <= 0:
@@ -361,6 +366,9 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
                     * costs.deadline_multiplier(policy.compliance_months, size))
         else:
             cost = costs.reformulation_cost(role, policy.compliance_months, dollar_year, category, size) * rti_error
+        if method == "expanded" and policy.compliance_months > LAST_YEAR:
+            on_time, rushed = (costs.deadline_multiplier(months, size) for months in (policy.compliance_months, LAST_YEAR))
+            cost = cost * (1 + policy.rushed_recipe_share * (rushed / on_time - 1))
         if "shared_work" in active and n > 1:
             repeat = policy.repeat_cost_share
             if repeat is None:
@@ -566,6 +574,8 @@ def _label_cases(policy: Policy, options: dict) -> dict[str, tuple[Policy, dict]
                   for loss in (0.0, 0.05, 0.1, 0.26)}
     if policy.compliance_months > LAST_YEAR and options["method"] == "expanded":
         cases["Every company leaves labels to the last year"] = (policy.with_(late_label_share=(1.0, 1.0, 1.0)), options)
+        most = load()["reformulation"]["short_deadline"]["most_rushed"]["value"]
+        cases[f"{most:.0%} of recipe work is rushed into the last year"] = (policy.with_(rushed_recipe_share=most), options)
     return cases
 
 

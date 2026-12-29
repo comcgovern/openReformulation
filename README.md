@@ -48,6 +48,8 @@ For scale, products with these dyes had about $57.8 billion in US retail sales i
 
 **When companies change their labels matters a lot for label rules.** Labels done in a hurry cost about six times as much as those folded into a planned redesign. The model has 10% to 60% left to the last year, based on how fast FDA's 2016 Nutrition Facts label spread. [Evidence](docs/methodology.md#when-companies-change-their-labels)
 
+**Rushed recipe work is not in the base estimate.** Companies often finish recipe changes in the last year, but no data show whether that costs more. If 60% of the work were rushed, the dye ban would cost $2.7B and the sodium targets $3.4B. [Evidence](docs/methodology.md#when-companies-change-their-recipes)
+
 **Tested against Canada's front-of-package symbol, the model looks right on recipes and less sure on labels.** Canada's government assumed 20% of affected products would be reformulated. The model says about 1%, and surveys up to 2025 found little change. The model puts the cost at $0.2B, against the government's $1.9B in US dollars. If every company left its labels to the last year, as the government expected, the model says $0.4B. No one has published what companies actually paid. [Details](docs/methodology.md#testing-the-model-on-canada)
 
 **Small changes in a limit can matter a lot.** If FDA's sodium limits were 20% lower, the one-time cost would more than double, to $4.4B.

@@ -33,7 +33,8 @@ def test_warning_option_adds_a_response():
     app = AppTest.from_file(APP, default_timeout=30).run()
     app.sidebar.checkbox[0].check().run()
     assert not app.exception
-    assert len(app.sidebar.slider) == 2
+    assert [s.label for s in app.sidebar.slider] == [
+        "Months to comply", "Recipe work rushed into the last year (%)", "Sales lost to the warning (%)"]
 
 
 def test_second_law_shows_the_overlap():
