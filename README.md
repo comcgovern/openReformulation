@@ -94,6 +94,8 @@ pip install -e ".[dev,app]"
 pytest
 ```
 
+GitHub runs the same tests on every push and pull request, on Python 3.10 and 3.13.
+
 One test is marked as an expected failure. It records a known gap: the FDA method is about a third below FDA's cost figure for small infant formula firms.
 
 ## License
