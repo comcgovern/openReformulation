@@ -1,0 +1,19 @@
+name: "H.R. 5027, Ban Harmful Food Dyes Act (proposed)"
+description: >-
+  Deems food adulterated if it contains any of nine synthetic dyes or titanium
+  dioxide. Introduced August 22, 2025 and referred to the House Energy and
+  Commerce Committee.
+compliance_months: 24
+ingredient_role: minor_functional
+substances: [red_40, red_3, yellow_5, yellow_6, blue_1, blue_2, green_3, orange_b, citrus_red_2, titanium_dioxide]
+# FDA has already revoked these, so removing them is not a cost of this bill.
+already_banned: [red_3, orange_b]
+# Dyed products in FoodData Central: 14,810 formulas in 3,115 brand-owner-by-category families.
+formulas_per_family: 4.75
+sources: [hr5027, fdc, fop, gras, tracker]
+notes:
+  - "The bill as written takes effect January 1, 2027. That is not a realistic compliance date, so the scenario assumes 24 months from enactment."
+  - "Titanium dioxide is undercounted: it may be declared only as 'artificial color' or 'color added'."
+  - "The bill also covers 'substantially similar' additives. These are not counted."
+  - "The incremental baseline removes companies whose pledge on FDA's tracker covers their retail portfolio. Pledges are treated as fully kept."
+  - "Dyes are treated as a minor functional ingredient because replacements differ in heat, light and pH stability."

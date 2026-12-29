@@ -1,0 +1,35 @@
+"""Command line: reformcost hr5027_food_dyes --baseline incremental"""
+from __future__ import annotations
+
+import argparse
+
+from .engine import BASELINES, METHODS, estimate, load_policy, sensitivity
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(prog="reformcost", description="Estimate industry compliance cost of a policy.")
+    parser.add_argument("policy", help="built-in policy name or path to a YAML file")
+    parser.add_argument("--baseline", choices=BASELINES, default="incremental")
+    parser.add_argument("--dollars", type=int, default=2025, help="dollar year")
+    parser.add_argument("--method", choices=METHODS, default="expanded")
+    parser.add_argument("--sensitivity", action="store_true")
+    args = parser.parse_args()
+
+    policy = load_policy(args.policy)
+    result = estimate(policy, args.baseline, args.dollars, method=args.method)
+    print(f"{policy.name}\nBaseline: {args.baseline}. Method: {args.method}. One-time cost, millions of {args.dollars} dollars.\n")
+    print(f"Products (UPCs): {result.counts['upcs']:,.0f}   Formulas: {result.counts['formulas']:,.0f}   "
+          f"Dropped: {result.counts['dropped']:,.0f}\n")
+    print((result.summary() / 1e6).round(1).to_string(), "\n")
+    table = result.by_group.copy()
+    table[["reformulation", "labeling", "lost_products", "total", "sales_per_product", "breakeven_sales"]] /= 1e6
+    print(table.round(2).to_string(index=False), "\n")
+    for rate in (0.03, 0.07):
+        print(f"Annualized over 10 years at {rate:.0%}: {result.annualized(rate)['median'] / 1e6:,.1f}")
+    if args.sensitivity:
+        table = sensitivity(policy, args.baseline, args.dollars, method=args.method).set_index("case") / 1e6
+        print("\n" + table.round(1).to_string())
+
+
+if __name__ == "__main__":
+    main()

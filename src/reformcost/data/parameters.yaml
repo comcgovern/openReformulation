@@ -1,0 +1,101 @@
+# Every number the model uses, with its source and an evidence grade.
+#
+# Grades: A  published statistic or statute
+#         B  published federal agency estimate (itself usually expert judgment)
+#         C  derived here from published figures; derivation given in note
+#         D  analyst judgment with little or no direct evidence
+#
+# RTI's model reports are cited in docs/sources.md for method history. No RTI
+# table, code or dataset is reproduced here: see docs/sources.md.
+
+sources:
+  fop: {title: "FDA, Front-of-Package Nutrition Information, Preliminary Regulatory Impact Analysis (FDA-2024-N-2910)", url: "https://www.fda.gov/media/185202/download"}
+  gras: {title: "FDA, Substances Generally Recognized as Safe, Preliminary Regulatory Impact Analysis (FDA-2025-N-3262)", url: "https://www.fda.gov/media/194138/download"}
+  infant: {title: "FDA, Infant Formula Nutrient Requirements, Preliminary Regulatory Impact Analysis (FDA-2026-N-10832)", url: "https://www.fda.gov/media/196128/download"}
+  bvo: {title: "FDA, Brominated Vegetable Oil Final Rule, Regulatory Impact Analysis (FDA-2023-N-0937)", url: "https://www.fda.gov/media/179832/download"}
+  pho: {title: "FDA, Partially Hydrogenated Oils Direct Final Rule, Regulatory Impact Analysis", url: "https://www.fda.gov/media/170845/download"}
+  fns2024: {title: "USDA FNS, Child Nutrition Programs final rule, 89 FR 31962 (April 25, 2024)", url: "https://www.govinfo.gov/content/pkg/FR-2024-04-25/html/2024-08098.htm"}
+  hr5027: {title: "H.R. 5027, Ban Harmful Food Dyes Act, 119th Congress (as introduced)", url: "https://www.govinfo.gov/content/pkg/BILLS-119hr5027ih/html/BILLS-119hr5027ih.htm"}
+  tracker: {title: "FDA, Tracking Food Industry Pledges to Remove Petroleum Based Food Dyes (content current as of 10/16/2026)", url: "https://www.fda.gov/food/color-additives-information-consumers/tracking-food-industry-pledges-remove-petroleum-based-food-dyes"}
+  certification: {title: "FDA, Report on the Certification of Color Additives, 4th Quarter FY2026", url: "https://www.fda.gov/industry/color-certification-reports/report-certification-color-additives-4th-quarter-fiscal-year-2026-july-1-september-30"}
+  fdc: {title: "USDA FoodData Central, Branded Foods, October 2026 release (CC0)", url: "https://fdc.nal.usda.gov/download-datasets"}
+  bea: {title: "BEA, Personal Consumption Expenditures by Type of Product, Underlying Detail Table 2.4.5U (published December 23, 2026)", url: "https://apps.bea.gov/national/Release/XLS/Underlying/Section2All_xls.xlsx"}
+  qfr: {title: "Census Quarterly Financial Report, food manufacturing, via FRED (QFR104311USNO and QFR101311USNO)", url: "https://fred.stlouisfed.org/series/QFR104311USNO"}
+  worldbank: {title: "World Bank, GDP deflator, United States (NY.GDP.DEFL.ZS), CC BY 4.0", url: "https://data.worldbank.org/indicator/NY.GDP.DEFL.ZS?locations=US"}
+  model: {title: "This project", url: ""}
+
+deflator:
+  source: worldbank
+  grade: A
+  values: {2012: 88.429, 2013: 89.934, 2014: 91.501, 2015: 92.350, 2016: 93.227, 2017: 94.897, 2018: 97.071,
+           2019: 98.673, 2020: 100.0, 2021: 104.563, 2022: 112.000, 2023: 116.144, 2024: 119.027, 2025: 122.362}
+
+categories:
+  source: fop
+  grade: B
+  dollar_year: 2023
+  note: "upcs: Table 3. major_cost: Table 9 primary estimate for substituting a major ingredient; used only as a relative index across categories."
+  values:
+    Bakery: {upcs: 37268, major_cost: 1226336}
+    Beverages: {upcs: 19302, major_cost: 1030544}
+    Breakfast Cereal: {upcs: 9096, major_cost: 1507614}
+    Confectionary/Dessert/Sweeteners and Sugars: {upcs: 69680, major_cost: 1370071}
+    Dairy: {upcs: 33974, major_cost: 1163294}
+    Dressings/Sauce/Seasoning/Savory and Sweet Spreads: {upcs: 31823, major_cost: 927424}
+    Main Dishes and Meals: {upcs: 28538, major_cost: 1236525}
+    Packaged fruit/vegetable: {upcs: 27057, major_cost: 1039841}
+    Processed fish/meat/egg: {upcs: 10287, major_cost: 1118925}
+    Snacks and Soup: {upcs: 55301, major_cost: 1316904}
+
+reformulation:
+  blended_cost: {value: 530000, dollar_year: 2024, source: gras, grade: B, note: "FDA's average per reformulation across firm sizes, complexity and ingredient roles (text following Table 24)."}
+  low_ratio: {value: 0.476, source: fop, grade: C, note: "Table 9 low divided by primary; about the same in every category."}
+  high_ratio: {value: 1.80, source: fop, grade: C, note: "Table 9 high divided by primary; about the same in every category."}
+  role_factor:
+    grade: C
+    source: model
+    note: "Relative to the all-role average, constrained to average 1. Fitted by hand to three published anchors; see tests/test_validation.py."
+    values: {minor_nonfunctional: 0.13, minor_functional: 0.65, major: 2.22}
+  size_factor:
+    grade: C
+    source: gras
+    note: "Table 24 column means (small $0.024M, medium $0.418M, large $1.048M) divided by the blended cost. FDA's NNN analysis gives the underlying revenue cutoffs as $1M and $500M."
+    values: {small: 0.045, medium: 0.789, large: 1.977}
+  size_share: {values: {small: 0.28, medium: 0.36, large: 0.36}, source: model, grade: D, note: "Share of products by firm size. Chosen so the size factors average to 1; many other splits would too."}
+  repeat_cost_share: {low: 0.25, value: 0.5, high: 1.0, source: model, grade: D, note: "Expanded method only. Cost of each further formula in a company's product family relative to the first. FDA's convention is 1.0 (nothing shared). No public measurement was found."}
+  short_deadline: {multiplier: 1.5, max_months: 24, source: infant, grade: B, note: "FDA applies 1.5 for compliance periods of two years or fewer."}
+
+formulas_per_upc: {low: 0.7, value: 0.8, high: 0.9, source: fop, grade: B, note: "FDA assumes 0.8. Distinct owner-and-ingredient-list combinations per UPC among dyed products in FoodData Central give 0.82. The range is judgment."}
+
+labeling:
+  uncoordinated: {low: 3780, value: 7360, high: 12820, dollar_year: 2024, source: bvo, grade: B, note: "Per UPC, minor (single color plate) change, Table 10."}
+  coordinated: {low: 226, value: 836, high: 1942, dollar_year: 2025, source: infant, grade: B, note: "Per UPC, minor change folded into a planned redesign."}
+  uncoordinated_share:
+    source: fop
+    grade: B
+    note: "FDA gives 12 months: 89% branded, 95% private label; 36 months: 0% and 43%. The model interpolates with a square-root curve that reaches zero at the month shown and reproduces those four points."
+    zero_at_months: {branded: 24, private_label: 42}
+  private_label_share: {value: 0.23, source: fdc, grade: C, note: "Share of 2023+ products whose brand owner is a retailer or wholesaler. Only used when a policy does not supply its own split."}
+
+prevalence_uncertainty: {low: 0.8, value: 1.0, high: 1.3, source: model, grade: D, note: "Multiplier on the share of products affected. FoodData Central is voluntary, not sales weighted, and lags the market."}
+
+# A company will not spend more to keep a product than the product is worth to it.
+# This block puts a value on keeping a product; see docs/methodology.md, "Product exit".
+exit:
+  retail_sales:
+    source: bea
+    grade: C
+    dollar_year: 2025
+    note: "Household spending in millions, matched to FDA categories. Lines with no clean match (cereals, fats and oils, other meats, fish, foods not elsewhere classified: $435.9 billion) are spread evenly over the products in the remaining five categories."
+    values:
+      Bakery: 129351
+      Beverages: 144774
+      Confectionary/Dessert/Sweeteners and Sugars: 77807
+      Dairy: 106220
+      Packaged fruit/vegetable: 48635
+    pooled: 435899
+  manufacturer_share: {value: 0.65, source: model, grade: D, note: "Manufacturer price as a share of retail price."}
+  # Profit lost if a product is dropped, as a multiple of its annual manufacturer sales.
+  loss_multiple: {low: 0.2, value: 0.5, high: 1.4, source: qfr, grade: D, note: "Center: 6.7% operating margin (Q3 2025 to Q3 2026) over 10 years at 7%. Low: 3 years. High: 20% contribution margin over 10 years."}
+  # Spread of sales across products (standard deviation of log sales).
+  sales_spread: {low: 1.2, value: 1.6, high: 2.0, source: model, grade: D, note: "Judgment. Product sales are heavily skewed; no public source was found that measures this for US packaged food."}

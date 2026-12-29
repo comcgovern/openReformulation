@@ -1,0 +1,99 @@
+"""Unit costs: one formula reformulated, one label changed."""
+from __future__ import annotations
+
+import math
+
+import numpy as np
+
+from .params import inflate, load
+
+ROLES = ("minor_nonfunctional", "minor_functional", "major")
+SIZES = ("small", "medium", "large")
+
+
+def category_index(category: str) -> float:
+    """Cost of a category relative to the UPC-weighted average category."""
+    values = load()["categories"]["values"]
+    if category not in values:
+        raise ValueError(f"Unknown category {category!r}; expected one of {sorted(values)}")
+    total = sum(v["upcs"] for v in values.values())
+    average = sum(v["upcs"] * v["major_cost"] for v in values.values()) / total
+    return values[category]["major_cost"] / average
+
+
+def reformulation_cost(role: str, months: int, dollar_year: int, category: str | None = None,
+                       size: str | None = None) -> float:
+    """Central one-time cost per formula. With no size, FDA's mix of firm sizes."""
+    p = load()["reformulation"]
+    if role not in p["role_factor"]["values"]:
+        raise ValueError(f"Unknown ingredient role {role!r}; expected one of {ROLES}")
+    cost = inflate(p["blended_cost"]["value"], p["blended_cost"]["dollar_year"], dollar_year)
+    cost *= p["role_factor"]["values"][role]
+    if category is not None:
+        cost *= category_index(category)
+    if size is not None:
+        if size not in p["size_factor"]["values"]:
+            raise ValueError(f"Unknown firm size {size!r}; expected one of {SIZES}")
+        cost *= p["size_factor"]["values"][size]
+    if months <= p["short_deadline"]["max_months"]:
+        cost *= p["short_deadline"]["multiplier"]
+    return cost
+
+
+def uncoordinated_share(months: int, private_label: bool) -> float:
+    """Share of label changes that cannot be folded into a planned redesign."""
+    zero_at = load()["labeling"]["uncoordinated_share"]["zero_at_months"]
+    end = zero_at["private_label" if private_label else "branded"]
+    if months <= 9:
+        return 1.0
+    return math.sqrt(max(0.0, end - months) / (end - 9))
+
+
+def label_cost(kind: str, dollar_year: int) -> tuple[float, float, float]:
+    """(low, central, high) cost per UPC; kind is 'uncoordinated' or 'coordinated'."""
+    p = load()["labeling"][kind]
+    return tuple(inflate(p[k], p["dollar_year"], dollar_year) for k in ("low", "value", "high"))
+
+
+def sales_per_upc(category: str, dollar_year: int) -> float:
+    """Average annual manufacturer sales of one product."""
+    p = load()["exit"]
+    upcs = {c: v["upcs"] for c, v in load()["categories"]["values"].items()}
+    direct = p["retail_sales"]["values"]
+    if category in direct:
+        retail = direct[category] / upcs[category]
+    else:
+        retail = p["retail_sales"]["pooled"] / sum(n for c, n in upcs.items() if c not in direct)
+    return inflate(retail * 1e6 * p["manufacturer_share"]["value"], p["retail_sales"]["dollar_year"], dollar_year)
+
+
+_GRID = np.linspace(-9, 9, 6001)
+_CDF = np.array([0.5 * math.erfc(-x / math.sqrt(2)) for x in _GRID])
+
+
+def _normal_cdf(x: np.ndarray | float) -> np.ndarray:
+    return np.interp(x, _GRID, _CDF)
+
+
+def cost_with_exit(cost_by_tier: list[tuple[float, np.ndarray]], mean_value: np.ndarray,
+                   spread: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Average cost per product when owners may drop it instead of complying.
+
+    Product value is lognormal with the given mean and log standard deviation.
+    `cost_by_tier` lists (share of products, compliance cost), smallest sellers
+    first: small firms have the low-selling products and the low costs.
+    Returns per-product averages of (compliance spending, profit lost on dropped
+    products) and the share of products dropped.
+    """
+    mu = np.log(mean_value) - spread**2 / 2
+    spending, lost, dropped = np.zeros_like(mean_value), np.zeros_like(mean_value), np.zeros_like(mean_value)
+    start = 0.0
+    for share, cost in cost_by_tier:
+        stop = min(start + share, 1.0)
+        low, high = np.interp([start, stop], _CDF, _GRID)
+        breakeven = np.clip((np.log(cost) - mu) / spread, low, high)
+        spending += cost * (_normal_cdf(high) - _normal_cdf(breakeven))
+        lost += mean_value * (_normal_cdf(breakeven - spread) - _normal_cdf(low - spread))
+        dropped += _normal_cdf(breakeven) - _normal_cdf(low)
+        start = stop
+    return spending, lost, dropped

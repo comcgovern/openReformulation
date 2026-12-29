@@ -1,0 +1,12 @@
+{
+  "source": "USDA FoodData Central, Branded Foods",
+  "url": "https://fdc.nal.usda.gov/download-datasets",
+  "release": "FoodData_Central_branded_food_csv_2026-10-29",
+  "license": "CC0 1.0",
+  "unique_us_products_used": 435789,
+  "dyed_2023plus": {
+    "upcs": 18064,
+    "formulas": 14810,
+    "owner_category_families": 3115
+  }
+}
