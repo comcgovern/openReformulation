@@ -19,6 +19,7 @@ import pandas as pd
 from .costs import ROLES
 from .ingredients import CERTIFIED_COLORS, SUBSTANCES
 from .params import load
+from .upf import READINGS, change_needed, is_upf
 
 PLEDGED_SUBSTANCES = frozenset(CERTIFIED_COLORS.values())  # pledges cover certified colors only
 
@@ -32,14 +33,22 @@ def prevalence_table() -> pd.DataFrame:
     return table
 
 
-def from_ingredients(substances: Iterable[str], already_banned: Iterable[str] = (),
-                     vintage: str = "2023+") -> pd.DataFrame:
-    """Affected UPCs by category, split by private label and voluntary pledge."""
+def _targets(substances: Iterable[str], already_banned: Iterable[str]) -> frozenset[str]:
     targets = frozenset(substances)
-    unknown = targets - set(SUBSTANCES)
-    if unknown:
+    if unknown := targets - set(SUBSTANCES):
         raise ValueError(f"Untracked substances {sorted(unknown)}; available: {sorted(SUBSTANCES)}")
-    targets -= frozenset(already_banned)
+    return targets - frozenset(already_banned)
+
+
+def from_ingredients(substances: Iterable[str], already_banned: Iterable[str] = (),
+                     vintage: str = "2023+", file_mix: bool = False) -> pd.DataFrame:
+    """Affected UPCs by category, split by private label and voluntary pledge.
+
+    With `file_mix`, the total stays the same but is spread across categories the way the
+    affected products are in USDA's file. FDA's counts give candy and desserts more weight
+    than store data on dyed products support.
+    """
+    targets = _targets(substances, already_banned)
 
     table = prevalence_table()
     table = table[table["vintage"] == vintage]
@@ -53,13 +62,25 @@ def from_ingredients(substances: Iterable[str], already_banned: Iterable[str] = 
     only_certified = hits["substances"].map(lambda s: (s & targets) <= PLEDGED_SUBSTANCES).astype(bool)
     hits["pledged"] = hits["dye_pledge"] & only_certified
     out = hits.groupby(["category", "private_label", "pledged"], as_index=False)["upcs"].sum()
-    out["share_of_category"] = out["upcs"] / out["category"].map(totals)
-    out["upcs"] = out["share_of_category"] * out["category"].map(universe)
+    # astype(float): with no matches, some pandas versions return the lookup as text.
+    out["share_of_category"] = out["upcs"] / out["category"].map(totals).astype(float)
+    listed = out["upcs"]
+    out["upcs"] = out["share_of_category"] * out["category"].map(universe).astype(float)
+    if file_mix and len(out):
+        out["upcs"] = listed / listed.sum() * out["upcs"].sum()
     return out
 
 
-NUTRIENTS = {"sodium_mg": "sodium", "added_sugars_g": "added sugars", "saturated_fat_g": "saturated fat"}
+NUTRIENTS = {"sodium_mg": "sodium", "added_sugars_g": "added sugars", "total_sugars_g": "total sugars",
+             "saturated_fat_g": "saturated fat"}
 DAILY_VALUES = {"sodium_mg": 2300, "added_sugars_g": 50, "saturated_fat_g": 20}  # 21 CFR 101.9(c)
+# USDA food groups that are mostly the nutrient itself. No recipe change could bring them under a limit.
+_SUGARS = ("Granulated, Brown & Powdered Sugar", "Honey", "Syrups & Molasses")
+MOSTLY_THE_NUTRIENT = {
+    "sodium_mg": ("Seasoning Mixes, Salts, Marinades & Tenderizers",),
+    "added_sugars_g": _SUGARS, "total_sugars_g": _SUGARS,
+    "saturated_fat_g": ("Butter & Spread", "Butter/Butter Substitutes", "Vegetable & Cooking Oils", "Fats Edible"),
+}
 BASES = ("serving", "100g", "100kcal")
 
 
@@ -68,12 +89,88 @@ def nutrient_table() -> pd.DataFrame:
     """One row per product posted since 2023. Nutrients are per 100 g, or per 100 mL for liquids."""
     data = resources.files("reformcost").joinpath("data")
     with resources.as_file(data.joinpath("fdc_nutrients.csv.gz")) as path:
-        table = pd.read_csv(path, dtype={"food": "category"})
+        table = pd.read_csv(path, dtype={"food": "category", "type": "category"})
     with data.joinpath("fdc_category_map.csv").open(encoding="utf-8") as handle:
         groups = pd.read_csv(handle).set_index("fdc_category")["model_category"]
     table["category"] = table["food"].astype(str).map(groups)
     table["private_label"] = table["private_label"].astype(bool)
+    table["dye_pledge"] = table["dye_pledge"].astype(bool)
+    lists = {s: frozenset(s.split(";")) for s in table["substances"].dropna().unique()}
+    table["substances"] = [lists.get(s, frozenset()) for s in table["substances"]]
+    reasons = {s: frozenset(s.split(";")) for s in table["triggers"].dropna().unique()}
+    table["triggers"] = [reasons.get(s, frozenset()) for s in table["triggers"]]
+    table["let_off"] = table["let_off"].astype(bool)
     return table
+
+
+EVERY_PRODUCT = "every_product"
+DEFINITIONS = (*READINGS, EVERY_PRODUCT)
+
+
+def labeled_products(definition: str) -> pd.Series:
+    """Which products a front-of-package label would go on."""
+    table = nutrient_table()
+    if definition == EVERY_PRODUCT:
+        return pd.Series(True, index=table.index)
+    return pd.Series([is_upf(t, off, definition) for t, off in zip(table["triggers"], table["let_off"])], index=table.index)
+
+
+@lru_cache(maxsize=8)
+def from_definition(definition: str, smallest: int = 20) -> pd.DataFrame:
+    """UPCs that need a label, by category, private label, kind of change and whether a change could work.
+
+    `can_change` is false for foods in which hardly any product avoids the label today, such as
+    cookies when sugar counts. `labeled` is the average share of labeled products among those
+    sold as the same food.
+    """
+    table = nutrient_table()
+    hit = labeled_products(definition)
+    food = table["type"].astype(object).fillna(table["food"].astype(object))
+    by_food = hit.groupby(food).agg(["mean", "size"])
+    least = load()["front_label"]["unlabeled_share_needed"]["value"]
+    share = food.map(by_food["mean"]).astype(float)
+    # Too few products to judge: go by the category.
+    judged = share.where(food.map(by_food["size"]) >= smallest, table["category"].map(hit.groupby(table["category"]).mean()).astype(float))
+    if definition == EVERY_PRODUCT:
+        role = pd.Series("major", index=table.index)
+    else:
+        kinds = {t: change_needed(t, definition) for t in set(table["triggers"])}
+        role = table["triggers"].map(kinds)
+    over = table.loc[hit, ["category", "private_label"]].assign(
+        role=role[hit], can_change=judged[hit] <= 1 - least, labeled=share[hit], pledged=False)
+    keys = ["category", "private_label", "role", "can_change", "pledged"]
+    out = over.groupby(keys, as_index=False).agg(upcs=("labeled", "size"), labeled=("labeled", "mean"))
+    out["share_of_category"] = out["upcs"] / out["category"].map(table["category"].value_counts()).astype(float)
+    universe = {c: v["upcs"] for c, v in load()["categories"]["values"].items()}
+    out["upcs"] = out["share_of_category"] * out["category"].map(universe).astype(float)
+    return out
+
+
+def _matched(table: pd.DataFrame, foods: Iterable[str]) -> pd.Series:
+    """Which of the named foods each product falls under, if any.
+
+    A product's finer type is tried first, then its USDA group, then its model category.
+    """
+    foods = set(foods)
+    known = set(table["category"]) | set(table["food"].cat.categories) | set(table["type"].cat.categories)
+    if unknown := foods - known:
+        raise ValueError(f"Unknown foods {sorted(unknown)}; see data/fdc_category_map.csv and food_types.py")
+    out = pd.Series(None, index=table.index, dtype=object)
+    for column in ("category", "food", "type"):
+        names = table[column].astype(object)
+        out = out.where(~names.isin(foods), names)
+    return out
+
+
+def _cap_for_mean(amounts: np.ndarray, target: float) -> float:
+    """The lowest cap that brings the average down to the target if every product above it is cut to it."""
+    if amounts.mean() <= target:
+        return np.inf
+    ordered = np.sort(amounts)
+    below = np.concatenate([[0], np.cumsum(ordered)])[:-1]  # total of the products under each one
+    left = len(ordered) - np.arange(len(ordered))
+    caps = (target * len(ordered) - below) / left
+    return float(caps[np.argmax(caps <= ordered)])
 
 
 def required_cut(limits: Iterable[dict]) -> pd.Series:
@@ -97,40 +194,104 @@ def required_cut(limits: Iterable[dict]) -> pd.Series:
             amount = amount * table["serving"] / 100
         elif per == "100kcal":
             amount = amount / table["kcal"].where(table["kcal"] > 0) * 100
-        known = set(table["category"]) | set(table["food"].cat.categories)
         if "max" in limit:
             ceiling = pd.Series(float(limit["max"]), index=table.index)
-            foods = set(limit.get("foods") or known)
-            ceiling = ceiling.where(table["food"].isin(foods) | table["category"].isin(foods))
-        else:
-            foods = set(limit["max_by_food"])
-            ceiling = table["food"].astype(str).map(limit["max_by_food"]).astype(float)
-            ceiling = ceiling.fillna(table["category"].map(limit["max_by_food"]).astype(float))
-        if unknown := foods - known:
-            raise ValueError(f"Unknown foods {sorted(unknown)}; see data/fdc_category_map.csv")
+            if limit.get("foods"):
+                ceiling = ceiling.where(_matched(table, limit["foods"]).notna())
+        else:  # a food set to None is exempt
+            ceilings = {k: np.inf if v is None else float(v) for k, v in limit["max_by_food"].items()}
+            matched = _matched(table, ceilings)
+            ceiling = matched.map(ceilings).astype(float)
+            for food, target in limit.get("mean_by_food", {}).items():
+                # An average can be met in many ways. Cutting only the highest products touches the fewest.
+                inside = (matched == food) & amount.notna()
+                if inside.any():
+                    capped = np.fmin(amount[inside], ceiling[inside]).to_numpy()
+                    ceiling[inside] = np.fmin(ceiling[inside], _cap_for_mean(capped, target))
+        if limit.get("exempt"):
+            ceiling = ceiling.mask(_matched(table, limit["exempt"]).notna())
         if (ceiling < 0).any():
             raise ValueError("Limits cannot be negative")
         cut = np.fmax(cut, (1 - ceiling / amount.where(amount > 0)).to_numpy())
     return pd.Series(cut, index=table.index)
 
 
-def from_limits(limits: Iterable[dict]) -> pd.DataFrame:
-    """UPCs over a nutrient limit, by category, private label and difficulty of the change.
+SALT_PER_SODIUM = 2.54
 
-    A product over several limits gets the hardest of the changes it needs.
+
+def rarely_met(limits: Iterable[dict], share: float = 0.05, smallest: int = 20) -> tuple[float, list[str]]:
+    """Where a limit may be out of reach: foods in which fewer than `share` of products meet it today.
+
+    Returns the share of over-limit products in those foods, and the foods, largest first.
+    Foods with fewer than `smallest` products are not judged.
     """
     table = nutrient_table()
+    over = required_cut(limits) > 1e-4
+    food = table["type"].astype(object).fillna(table["food"].astype(object))
+    by_food = over.groupby(food).agg(["mean", "sum", "size"])
+    rare = by_food[(by_food["mean"] > 1 - share) & (by_food["size"] >= smallest)].sort_values("sum", ascending=False)
+    return float(rare["sum"].sum() / max(over.sum(), 1)), list(rare.index)
+
+
+def _difficulty(cut: pd.Series, nutrient: str, table: pd.DataFrame) -> np.ndarray:
+    """0 for products that comply, then 1 to 3 for the roles in order."""
     steps = load()["nutrient_cut"]
-    level = np.zeros(len(table), dtype=int)  # 0 means it complies, then one per role
+    easy, functional = steps["easy_up_to"], steps["functional_up_to"][nutrient]
+    if nutrient in ("added_sugars_g", "total_sugars_g"):
+        bulk = steps["sugar_as_bulk"]
+        inside = table["category"].isin(bulk["categories"])
+        easy, functional = np.where(inside, bulk["easy_up_to"], easy), np.where(inside, bulk["functional_up_to"], functional)
+    # A hundredth of a percent of slack keeps rounded label values at the limit from counting.
+    return np.select([cut <= 1e-4, cut <= easy, cut <= functional], [0, 1, 2], 3)
+
+
+def salt_removed(limits: Iterable[dict]) -> dict[tuple[str, str], float]:
+    """Median grams of salt that must come out of a kilogram of food, by category and kind of change.
+
+    The median, because a few labels carry impossible sodium values.
+    """
+    table = nutrient_table()
+    cut = required_cut(limits)
+    level = _difficulty(cut, "sodium_mg", table)
+    grams = cut * table["sodium_mg"] / 1000 * SALT_PER_SODIUM * 10
+    over = level > 0
+    return grams[over].groupby([table["category"][over].astype(str), np.array(ROLES)[level[over] - 1]]).median().to_dict()
+
+
+def sodium_cost_share(grams: float, role: str, category: str) -> tuple[float, float, float]:
+    """Added yearly cost of a sodium limit as a share of makers' sales: low, central, high."""
+    p = load()["ongoing"]["sodium"]
+
+    def share(end: str) -> float:
+        extra = grams / 1000 * p["salt_price"]["value"] * (p["substitute_multiple"][end] - 1)
+        return extra / p["food_price"]["value"][category] + p["other"][end][role]
+
+    return share("low"), share("value"), share("high")
+
+
+def from_limits(limits: Iterable[dict], substances: Iterable[str] = (), already_banned: Iterable[str] = (),
+                ban_role: str = "minor_functional") -> pd.DataFrame:
+    """UPCs over a nutrient limit, by category, private label and difficulty of the change.
+
+    `substances` adds a ban, counting products that break either rule once. A product that
+    needs several changes gets the hardest of them.
+    """
+    table = nutrient_table()
+    level = np.zeros(len(table), dtype=int)
     for limit in limits:
-        cut = required_cut([limit])
-        # A hundredth of a percent of slack keeps rounded label values at the limit from counting.
-        level = np.maximum(level, np.select(
-            [cut <= 1e-4, cut <= steps["easy_up_to"], cut <= steps["functional_up_to"][limit["nutrient"]]], [0, 1, 2], 3))
+        level = np.maximum(level, _difficulty(required_cut([limit]), limit["nutrient"], table))
+    over_limit = level > 0
+    if targets := _targets(substances, already_banned):
+        banned = np.array([bool(s & targets) for s in table["substances"]])
+        only_certified = np.array([(s & targets) <= PLEDGED_SUBSTANCES for s in table["substances"]])
+        level = np.maximum(level, banned * (ROLES.index(ban_role) + 1))
+        pledged = banned & only_certified & table["dye_pledge"].to_numpy() & ~over_limit
+    else:
+        pledged = np.zeros(len(table), dtype=bool)
     over = table.loc[level > 0, ["category", "private_label"]]
-    over = over.assign(role=np.array(ROLES)[level[level > 0] - 1])
-    out = over.groupby(["category", "private_label", "role"], as_index=False).size().rename(columns={"size": "upcs"})
-    out["share_of_category"] = out["upcs"] / out["category"].map(table["category"].value_counts())
+    over = over.assign(role=np.array(ROLES)[level[level > 0] - 1], pledged=pledged[level > 0])
+    out = over.groupby(["category", "private_label", "role", "pledged"], as_index=False).size().rename(columns={"size": "upcs"})
+    out["share_of_category"] = out["upcs"] / out["category"].map(table["category"].value_counts()).astype(float)
     universe = {c: v["upcs"] for c, v in load()["categories"]["values"].items()}
-    out["upcs"] = out["share_of_category"] * out["category"].map(universe)
+    out["upcs"] = out["share_of_category"] * out["category"].map(universe).astype(float)
     return out

@@ -1,0 +1,28 @@
+name: "West Virginia HB 2354, statewide ban on seven dyes, BHA and propylparaben"
+description: >-
+  Bans the sale in West Virginia of food with any of seven synthetic dyes, BHA or propylparaben from
+  January 1, 2028. A federal court paused enforcement in December 2025 and the state has appealed. The estimate
+  assumes the law takes effect and no other state or federal rule applies.
+# Signed March 2025, in force January 2028. Rounded to the nearest half year.
+compliance_months: 36
+ingredient_role: minor_functional
+substances: [red_40, red_3, yellow_5, yellow_6, blue_1, blue_2, green_3, bha, propylparaben]
+# FDA has already revoked it.
+already_banned: [red_3]
+# West Virginia had 1,766,147 of the country's 341,784,857 people in July 2025 (census2025).
+market_share: 0.0052
+# The next four are taken from the H.R. 5027 scenario, which covers nearly the same products.
+formulas_per_family: 4.75
+ongoing_cost_share: [0.015, 0.035, 0.07]
+count_adjustment: [0.65, 0.72, 0.80]
+file_mix: true
+retail_sales_per_upc:
+  Confectionary/Dessert/Sweeteners and Sugars: 930000
+  default: 1600000
+sources: [wv2354, wvcourt, census2025, removals, policynav, nca2026, sensient2025, fdacert, oews2025, osufic, fsanz2026, canada2022, alm2024, fdc, fop, gras, tracker]
+notes:
+  - "Every company decides alone. In practice large stores may refuse to carry a product they cannot sell in every state, which would push more companies to reformulate."
+  - "The model looks at one law at a time. Several states with the same rule add up to a bigger market, which makes reformulating worthwhile for more products. Raise the share of sales covered to see this."
+  - "RTI's 2026 report for the candy industry expects companies to reformulate all products rather than make versions for single states."
+  - "Products that no company sells in West Virginia today are counted as if they were sold there."
+  - "Sales are assumed to follow population."

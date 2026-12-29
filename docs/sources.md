@@ -10,13 +10,13 @@ This is a plain account of what was used, not legal advice.
 | [FDA GRAS analysis](https://www.fda.gov/media/194138/download) | Average cost per reformulation | Same |
 | [FDA infant formula analysis](https://www.fda.gov/media/196128/download) | Label cost, check on cost by firm size | Same |
 | [FDA brominated vegetable oil analysis](https://www.fda.gov/media/179832/download) | Label cost, check on cost per formula | Same |
-| [FDA trans fat analysis](https://www.fda.gov/media/170845/download) | Check on the core cost | Same |
+| [FDA trans fat analysis](https://www.fda.gov/media/170845/download) | Check on the core cost, change in yearly costs over time | Same |
 | [USDA school meals final rule, 2024](https://www.govinfo.gov/content/pkg/FR-2024-04-25/html/2024-08098.htm) | School yogurt and milk | Same |
 | [H.R. 5027](https://www.govinfo.gov/content/pkg/BILLS-119hr5027ih/html/BILLS-119hr5027ih.htm) | Dye ban scenario | Same |
 | [FDA dye pledge tracker](https://www.fda.gov/food/color-additives-information-consumers/tracking-food-industry-pledges-remove-petroleum-based-food-dyes) | Voluntary baseline, content as of October 16, 2026 | Same |
 | [BEA consumer spending, table 2.4.5U](https://apps.bea.gov/national/Release/XLS/Underlying/Section2All_xls.xlsx) | Sales per product | Same |
 | [Census Quarterly Financial Report, via FRED](https://fred.stlouisfed.org/series/QFR104311USNO) | Operating margin | Same |
-| [USDA FoodData Central](https://fdc.nal.usda.gov/) | Share of products with each ingredient or over a nutrient limit | CC0 1.0 |
+| [USDA FoodData Central](https://fdc.nal.usda.gov/) | Share of products with each ingredient or over a nutrient limit, how often recipes change | CC0 1.0 |
 | [RTI report for the National Confectioners Association, 2026](https://candyusa.com/wordpress/wp-content/uploads/2026/07/Natural-Colorant-Roadmap_Digital.pdf) | Count and sales of dyed products in 2025 | Copyrighted. A few facts cited, no tables or text copied |
 | [RTI Reformulation Cost Model report, 2015](https://downloads.regulations.gov/FDA-2012-N-1210-0882/content.pdf) | Cost by ingredient role and firm size (FDA method only), deadline multipliers, mix of firm sizes | Public docket. Prepared under FDA contract, no copyright notice found. Ratios and averages worked out for this project, plus single facts |
 | [Argente, Lee and Moreira, 2024](https://economics.yale.edu/sites/default/files/paper_accessible.pdf) and [Hottman, Redding and Weinstein, 2016](https://www.princeton.edu/~reddings/papers/SourcesFirmSuccess.pdf) | Spread of sales, product turnover | Copyrighted. Statistics cited |
@@ -33,13 +33,32 @@ This is a plain account of what was used, not legal advice.
 | [Collins et al., 2014, author manuscript](https://researchonline.gcu.ac.uk/ws/files/3796757/UK_Salt_Paper_resubmission_2_with_tables_H._Mason_.pdf) | Check on the core cost | Copyrighted. One figure cited |
 | [National Science Foundation business R&D survey, 2022](https://ncses.nsf.gov/pubs/nsf24335/assets/data-tables/tables/nsf24335-tab017.pdf) | Check on the core cost | Federal work, public domain in the US |
 | [Sensient earnings call, July 2025](https://s202.q4cdn.com/397383768/files/doc_events/2025/Jul/25/SXT-Q2-2025-Call-Transcript.pdf) | Yearly cost of natural colors | Copyrighted. A few facts cited |
+| [Sensient earnings call, October 2026](https://www.fool.com/earnings/call-transcripts/2026/10/30/sensient-sxt-q3-2026-earnings-call-transcript/) | Same | Copyrighted. A few facts cited |
+| [Food Ingredients First, August 2026](https://www.foodingredientsfirst.com/news/us-brands-weigh-higher-costs-with-consumer-expectations-in-the-fdc-dye-shift.html) | Second supplier on the cost of natural colors | Copyrighted. One figure cited |
+| FDA color certification reports, fiscal years [2025](https://www.fda.gov/industry/color-certification-reports/report-certification-color-additives-4th-quarter-fiscal-year-2025-july-1-september-30) and [2026](https://www.fda.gov/industry/color-certification-reports/report-certification-color-additives-4th-quarter-fiscal-year-2026-july-1-september-30) | Check on the yearly cost of dyes | Federal work, public domain in the US |
+| [Binmei](https://www.binmei-color.com/insight/why-replacing-synthetic-food-dyes-is-so-challenging-is-cost-in-use-the-real-barrier/), a color supplier | Bulk dye prices, for the same check | Copyrighted. One price range cited |
+| [US Geological Survey, salt, 2026](https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-salt.pdf), [FDA salt substitutes analysis](https://www.fda.gov/media/195699/download) and [BLS food price index, via FRED](https://fred.stlouisfed.org/series/CUUR0000SAF11) | Yearly cost of cutting sodium | Federal work, public domain in the US |
+| [USDA food-at-home prices, 2012 to 2018](https://www.ers.usda.gov/data-products/food-at-home-monthly-area-prices) | Food price per kilogram, by category | Federal work based on Circana store data. Ten averages worked out for this project |
 | [Barahona, Otero and Otero](https://mpra.ub.uni-muenchen.de/114597/), [Ziraldo et al., 2024](https://www.cambridge.org/core/journals/public-health-nutrition/article/investigating-reformulation-in-the-canadian-food-supply-between-2017-and-2020-and-its-impact-on-food-prices/AC7F77359B3D66851625E62AB4922C04) and [Sangani, 2026](https://www.nber.org/digest/202608/when-input-prices-rise-cheaper-varieties-see-higher-inflation) | Yearly ingredient costs and who pays them | Copyrighted. Findings cited |
 | [FDA draft sodium targets, 2024](https://www.fda.gov/media/180794/download) | Limits in the sodium scenario | Federal work, public domain in the US |
 | [Jaenke et al., 2017](https://doi.org/10.1080/10408398.2015.1118009), via PubMed | How much salt can come out before taste suffers | Copyrighted. Findings cited |
+| [UK sugar reduction report, 2022](https://assets.publishing.service.gov.uk/media/6388cd71d3bf7f328c0ded27/Sugar-reduction-and-reformulation-progress-report-2015-to-2020.pdf) | How much sugar came out, by food | UK government publication. Figures cited |
+| [Lee, Tuchman and Wang, 2025, slides](https://www.ftc.gov/system/files/ftc_gov/pdf/lee-product-reformulation-a-suitable-substitute.pdf) | How often popular products change, sales after a change | Copyrighted. Findings cited |
+| [Product removals working paper](https://nmummalaneni.people.wm.edu/Product_removal.pdf) | Sales a brand keeps after dropping a product | Copyrighted. Findings cited |
+| [Barahona et al., food labeling policies](https://business.columbia.edu/sites/default/files-efs/citation_file_upload/foodlabels_policy.pdf) | Sales lost to a warning, who reformulated in Chile | Copyrighted. Findings cited |
+| [Policy Navigation Group, 2026](https://americansforingredienttransparency.com/wp-content/uploads/2026/02/COSTS-OF-RECENT-STATE-NUTRITION-LAWS.pdf), industry funded | High end for the cost of a separate state version | Copyrighted. One figure cited |
+| [West Virginia HB 2354](https://www.wvlegislature.gov/bill_status/bills_text.cfm?billdoc=hb2354%20sub%20enr.htm&yr=2025&sesstype=RS&billtype=B&houseorig=H&i=2354) and [its court case](https://nationalaglawcenter.org/preliminary-injunction-halts-enforcement-of-west-virginias-food-dye-ban/) | State dye ban scenario | State law, and one article cited |
+| [Census state population estimates, 2025](https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/state/totals/NST-EST2025-ALLDATA.csv) | Share of US sales in a state | Federal work, public domain in the US |
 | [Collins et al., 2019](https://www.milbank.org/wp-content/uploads/mq/Volume-97/Issue-03/COLLINS_et_al-2019-The_Milbank_Quarterly.pdf) | Check on the sodium scenario | Copyrighted. One result cited |
 | [Federal Reserve exchange rates](https://www.federalreserve.gov/releases/g5a/current/) | Converting foreign costs | Federal work, public domain in the US |
 | [Park Hill School District milk prices, 2025-2026](https://boe.parkhill.k12.mo.us/attachments/bf23e34e-3247-47c3-83a1-d23104a9ee23.pdf) | School milk price | Public record. Prices cited |
 | [World Bank GDP deflator](https://data.worldbank.org/indicator/NY.GDP.DEFL.ZS?locations=US) | Inflation | CC BY 4.0, attribution required |
+
+| [HHS and USDA draft definition of ultra-processed food, 2026](https://www.foodsafetynews.com/2026/12/link-available-to-file-comments-on-proposed-definition-of-ultra-processed-foods/), as printed by Food Safety News | Which products a theoretical label covers | Federal text, public domain in the US |
+| [21 CFR 101.65(d)](https://www.ecfr.gov/current/title-21/chapter-I/subchapter-B/part-101/subpart-D/section-101.65) and [21 CFR 170.3(o)](https://www.ecfr.gov/current/title-21/chapter-I/subchapter-B/part-170/subpart-A/section-170.3) | The "healthy" exception and the list of functional effects | Same |
+| [Covington summary](https://www.cov.com/en/news-and-insights/insights/2026/12/hhs-and-usda-propose-federal-research-definition-of-ultra-processed-food) | What the agencies say the definition is for | Copyrighted. Findings cited |
+| [Philipson, Fisher and Zhang, 2026](https://bpb-us-w2.wpmucdn.com/voices.uchicago.edu/dist/d/3128/files/2026/10/Economic-Costs-of-UPF-Labels-Oct-18th.pdf) | Cost of checking a product, comparison for the ultra-processed label | Copyrighted. Single figures cited |
+| Trials in the [US](https://doi.org/10.1016/j.amepre.2026.108643) and [Brazil](https://doi.org/10.1186/s12966-024-01664-w), and [Rebolledo et al., 2025](https://doi.org/10.1186/s12916-025-03878-6) (all via PubMed) | Effect of an ultra-processed warning, products changed in Chile | Copyrighted. Findings cited |
 
 US federal works are not protected by US copyright ([17 U.S.C. 105](https://www.law.cornell.edu/uscode/text/17/105)). Copyright can still apply abroad, and federal documents can contain third-party material.
 
@@ -59,4 +78,4 @@ The project uses only material open to any member of the public.
 
 ## Rebuilding the product data
 
-`src/reformcost/data/fdc_prevalence.csv` is a summary of about 436,000 products. It holds counts only, with no product or brand names. `fdc_nutrients.csv.gz` has one row for each of 152,605 products posted since 2023, with food type, serving size, calories, sodium, added sugars and saturated fat, also without names. To rebuild them from the full USDA download, see `scripts/build_fdc_extract.py`.
+`src/reformcost/data/fdc_prevalence.csv` is a summary of about 436,000 products. It holds counts only, with no product or brand names. `fdc_nutrients.csv.gz` has one row for each of 152,605 products posted since 2023, with food type, serving size, calories, sodium, added and total sugars, saturated fat, private label, dye pledge and any of the 17 tracked additives, along with the kinds of ingredient that could make it ultra-processed, also without names. To rebuild them from the full USDA download, see `scripts/build_fdc_extract.py`.

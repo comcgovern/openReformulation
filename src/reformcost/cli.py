@@ -3,8 +3,8 @@ from __future__ import annotations
 
 import argparse
 
-from . import steps
-from .engine import BASELINES, METHODS, estimate, load_policy, sensitivity
+from . import products, steps
+from .engine import BASELINES, METHODS, estimate, load_policy, overlap, sensitivity
 
 
 def main() -> None:
@@ -15,6 +15,7 @@ def main() -> None:
     parser.add_argument("--method", choices=METHODS, default="expanded")
     parser.add_argument("--sensitivity", action="store_true")
     parser.add_argument("--steps", action="store_true", help="show the hours and costs behind one recipe change")
+    parser.add_argument("--with", dest="other", metavar="POLICY", help="a second law, to see what the two cost together")
     args = parser.parse_args()
 
     policy = load_policy(args.policy)
@@ -23,12 +24,26 @@ def main() -> None:
     print("Total is one-time. Ongoing is per year once the rule is in force.\n")
     print(f"Products (UPCs): {result.counts['upcs']:,.0f}   Formulas: {result.counts['formulas']:,.0f}   "
           f"Dropped: {result.counts['dropped']:,.0f}\n")
-    print((result.summary() / 1e6).round(1).to_string(), "\n")
+    summary = result.summary()
+    print((summary[summary["p95"] > 0] / 1e6).round(1).to_string(), "\n")
+    if summary.loc["label_shift", "p95"] > 0:
+        print("label_shift is profit labeled products lose over their lives, mostly to unlabeled rivals. It is not in the total.\n")
     table = result.by_group.copy()
-    table[["reformulation", "labeling", "lost_products", "total", "ongoing", "sales_per_product", "breakeven_sales"]] /= 1e6
+    table[["reformulation", "labeling", "checking", "lost_products", "total", "ongoing", "sales_per_product", "breakeven_sales"]] /= 1e6
     print(table.round(2).to_string(index=False), "\n")
+    if len(result.by_response):
+        print(result.by_response.round(3).to_string(index=False), "\n")
     for rate in (0.03, 0.07):
         print(f"One-time and ongoing, per year over 10 years at {rate:.0%}: {result.annualized(rate)['median'] / 1e6:,.1f}")
+    if policy.limits:
+        share, foods = products.rarely_met(policy.active_limits)
+        print(f"\nOver-limit products in foods where under 5% of products comply today: {share:.0%}"
+              + (f" ({', '.join(foods[:5])})" if foods else ""))
+    if args.other:
+        both = overlap(policy, load_policy(args.other), args.baseline, args.dollars, args.method).set_index("case")
+        both[["p5", "median", "p95"]] /= 1e6
+        print("\nOne-time cost of two laws, both due at the sooner deadline. General assumptions on counts and sales.")
+        print(both.round(0).to_string())
     if args.steps:
         for role in result.by_role["role"]:
             print(f"\nOne recipe, firm with $10M to $500M in sales, {role.replace('_', ' ')} change, central values:")

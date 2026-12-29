@@ -12,12 +12,15 @@ from __future__ import annotations
 import argparse
 import gzip
 import json
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import pandas as pd
 import polars as pl
 
+from reformcost.food_types import food_type
 from reformcost.ingredients import find_substances, formula_key
+from reformcost.upf import could_be_healthy, find_triggers, single_ingredient
 
 DATA = Path(__file__).resolve().parents[1] / "src" / "reformcost" / "data"
 
@@ -77,8 +80,16 @@ NUTRIENT_IDS = {"1008": "kcal", "1093": "sodium_mg", "1235": "added_sugars_g", "
 SWEETENED = r"sugar|syrup|honey|dextrose|fructose|sucrose|maltose|molasses|agave|juice concentrate|cane juice|nectar"
 
 
+def _definition(row: tuple) -> tuple[str, bool]:
+    """Reasons a product could be ultra-processed, and whether it may be let off."""
+    category, food, ingredients, *amounts = row
+    return (";".join(sorted(find_triggers(ingredients))),
+            single_ingredient(ingredients) or could_be_healthy(category, food, ingredients, *amounts))
+
+
 def nutrient_extract(release_dir: Path, products: pl.DataFrame) -> dict:
-    """Write one row per product posted since 2023: food, private label, serving size and four nutrients.
+    """Write one row per product posted since 2023: food, finer type, private label,
+    dye pledge, tracked substances, serving size, calories, four nutrients and what upf.py needs.
 
     A third of labels have no added sugars entry. These are filled in: zero if no sweetener
     is listed or total sugars are zero, otherwise total sugars times the usual added share
@@ -111,11 +122,21 @@ def nutrient_extract(release_dir: Path, products: pl.DataFrame) -> dict:
         .otherwise(0.0).alias("added_sugars_g"),
         pl.when((pl.col("serving") > 0) & (pl.col("serving") <= 1000)).then(pl.col("serving")).alias("serving"),
     )
+    names = pl.read_csv(release_dir / "food.csv", infer_schema=False, columns=["fdc_id", "description"])
+    t = t.join(names, on="fdc_id", how="left")
+    types = [food_type(group, name) for group, name in zip(t["branded_food_category"], t["description"])]
+    rows = t.select("category", "branded_food_category", "ingredients", "serving", pl.col("kcal").cast(pl.Float64, strict=False),
+                    pl.col("added_sugars_g").fill_null(0), pl.col("sodium_mg").fill_null(0), pl.col("saturated_fat_g").fill_null(0)).rows()
+    with ProcessPoolExecutor() as pool:
+        definition = list(pool.map(_definition, rows, chunksize=2000))
     out = t.select(
-        pl.col("branded_food_category").alias("food"), pl.col("private_label").cast(pl.Int8),
+        pl.col("branded_food_category").alias("food"), pl.Series("type", types, dtype=pl.String), pl.col("private_label").cast(pl.Int8),
+        pl.col("dye_pledge").cast(pl.Int8), pl.col("substances"),
         pl.col("serving").round(1), pl.col("kcal").round(0).cast(pl.Int32, strict=False),
         pl.col("sodium_mg").fill_null(0).round(0).cast(pl.Int64), pl.col("added_sugars_g").round(1),
+        pl.max_horizontal(pl.col("total").fill_null(0), "added_sugars_g").round(1).alias("total_sugars_g"),
         pl.col("saturated_fat_g").fill_null(0).round(1),
+        pl.Series("triggers", [d[0] for d in definition]), pl.Series("let_off", [int(d[1]) for d in definition]),
     )
     out = out.sort(out.columns)
     with gzip.GzipFile(DATA / "fdc_nutrients.csv.gz", "wb", mtime=0) as handle:
