@@ -39,7 +39,7 @@ INK = "#efefef" if dark else "#191919"
 
 def money(value: float) -> str:
     # The dollar sign is escaped because Streamlit reads $...$ as math.
-    return rf"\${value / 1e9:,.1f}B" if abs(value) >= 1e9 else rf"\${value / 1e6:,.0f}M"
+    return rf"\${value / 1e9:,.1f}B" if abs(value) >= 9.995e8 else rf"\${value / 1e6:,.0f}M"
 
 
 @st.cache_data(show_spinner="Running the model")
