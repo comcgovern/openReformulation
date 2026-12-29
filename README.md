@@ -10,7 +10,7 @@ It can model:
 - a limit on sodium, added sugars, total sugars or saturated fat, per serving, per 100 grams or per 100 calories
 - a state law, given the share of US sales it covers
 - a law that lets companies add a warning instead of changing the recipe
-- a label on the front of the package, for every product or for ultra-processed foods
+- a label on the front of the package, for every product, for ultra-processed foods or for foods high in fat, sugars or sodium
 - two laws at once, without counting the same product twice
 - any other rule, if you supply the product counts
 
@@ -46,6 +46,8 @@ For scale, products with these dyes had about $57.8 billion in US retail sales i
 
 **No one has proposed the ultra-processed label.** It applies the December 2026 federal draft definition, which the agencies say is for research and should not be used in state laws. Read as drafted, the definition covers about four in five packaged foods, since sugar and spices count. Most companies would carry the label instead of changing the recipe. The result depends mostly on how much less a labeled product sells, which no study has measured. If the label moves no sales, the one-time cost is $1.2B and nothing after. If it costs 26% of sales, as Chile's warnings did for cereal, it is $4.3B and $3.7B a year.
 
+**Tested against Canada's front-of-package symbol, the model looks right on recipes and unsure on labels.** Canada's government assumed 20% of affected products would be reformulated. The model says about 1%, and surveys up to 2025 found little change. The model puts the cost at $0.1B, against the government's $1.9B in US dollars. If companies left label work to the last year, as the government expected, the model says $0.4B. No one has published what companies actually paid. [Details](docs/methodology.md#testing-the-model-on-canada)
+
 **Small changes in a limit can matter a lot.** If FDA's sodium limits were 20% lower, the one-time cost would more than double, to $4.3B.
 
 The school meals estimate rests on judgments about how many processors and products are affected. Treat it as an order of magnitude. It is lower under the expanded method because many products sell too little to schools to justify the change. [Methodology](docs/methodology.md#rules-that-cover-only-part-of-a-market) explains the break-even test.
@@ -66,6 +68,7 @@ reformcost sodium_targets_2024
 reformcost wv_hb2354
 reformcost upf_label --sensitivity
 reformcost fda_nutrition_box_2025
+reformcost canada_front_label
 reformcost hr5027_food_dyes --with sodium_targets_2024    # two laws together
 reformcost hr5027_food_dyes --steps    # hours and costs behind one recipe change
 ```

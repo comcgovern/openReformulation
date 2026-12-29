@@ -17,6 +17,7 @@ Last reviewed December 2026. Items marked **tested** were checked with data or a
 - **Food prices by category** now set the yearly cost of cutting sodium. The total barely moved
 - **Mix of dyed products** corrected. Candy had too much weight
 - **Front-of-package labels:** FDA's proposed box, and a theoretical label on ultra-processed foods. [How](methodology.md#front-of-package-labels)
+- **A test against Canada's label rule.** [Results](methodology.md#testing-the-model-on-canada)
 
 ## Do first
 
@@ -90,12 +91,13 @@ The reported ranges do not include most of these. They should be widened, and th
 
 ## What needs deeper research
 
-1. **What reformulation actually cost, after the fact.** Trans fat, UK salt and sugar targets, Chile, Mexico and Canada are the best places to look. A review of 28 rules, many of them on pollution and worker safety, found total costs were [overestimated for 14 and underestimated for 3](https://econpapers.repec.org/RePEc:wly:jpamgt:v:19:y:2000:i:2:p:297-322).
-2. **Food safety.** Salt, sugar and preservatives keep food safe. Removing them can require new safety testing, shorter shelf life or refrigeration. This may be a separate cost for preservatives, nitrites and sodium.
-3. **Lost sales when taste changes.** [One study](https://www.ftc.gov/system/files/ftc_gov/pdf/lee-product-reformulation-a-suitable-substitute.pdf) found little change in sales after most recipe changes, but companies chose those changes. Evidence on forced ones is missing.
-4. **Restaurants, cafeterias and store bakeries,** which RTI leaves out. No cost per recipe was found.
-5. **Imports and ingredient suppliers.** Suppliers of a banned ingredient lose sales, and sellers of its replacement gain.
-6. **Shortages when a whole industry changes at once,** in ingredients, laboratories and staff. One comment on the trans fat ban said replacement oils would need [at least three years](https://www.govinfo.gov/content/pkg/FR-2015-06-17/html/2015-14883.htm) to scale up.
+1. **When companies start on label changes.** Waiting until the last year makes labels three to four times as expensive. Photos of packages over time, as in Québec's and Toronto's surveys, could show it.
+2. **What reformulation actually cost, after the fact.** Trans fat, UK salt and sugar targets, Chile, Mexico and Canada are the best places to look. A review of 28 rules, many of them on pollution and worker safety, found total costs were [overestimated for 14 and underestimated for 3](https://econpapers.repec.org/RePEc:wly:jpamgt:v:19:y:2000:i:2:p:297-322).
+3. **Food safety.** Salt, sugar and preservatives keep food safe. Removing them can require new safety testing, shorter shelf life or refrigeration. This may be a separate cost for preservatives, nitrites and sodium.
+4. **Lost sales when taste changes.** [One study](https://www.ftc.gov/system/files/ftc_gov/pdf/lee-product-reformulation-a-suitable-substitute.pdf) found little change in sales after most recipe changes, but companies chose those changes. Evidence on forced ones is missing.
+5. **Restaurants, cafeterias and store bakeries,** which RTI leaves out. No cost per recipe was found.
+6. **Imports and ingredient suppliers.** Suppliers of a banned ingredient lose sales, and sellers of its replacement gain.
+7. **Shortages when a whole industry changes at once,** in ingredients, laboratories and staff. One comment on the trans fat ban said replacement oils would need [at least three years](https://www.govinfo.gov/content/pkg/FR-2015-06-17/html/2015-14883.htm) to scale up.
 
 ## New ideas
 
@@ -114,13 +116,14 @@ Dyes, school dairy and sodium exercise only part of the model. These would cover
 
 | Case | What it tests | Benchmark |
 |---|---|---|
-| Canada's front-of-package label | Choosing between a label and a new recipe | Canada assumed 20% of products would be reformulated |
 | A preservative ban | Food safety and shelf life | None found |
 | A new allergen | Cleaning, separate production lines, adding the allergen | None found |
 | Selling limits on ultra-processed foods, as in schools | Several ingredients at once, with no option to add a label | None found |
 | USDA's [proposed school meals rule](https://www.govinfo.gov/content/pkg/FR-2026-12-04/html/2026-24643.htm), December 2026 | Overlapping limits in one market | USDA estimates $1.5 billion a year for the whole rule, which is not a cost to manufacturers |
 
 USDA's proposal covers grains high in added sugars, a lower weekly sugar limit, sweeteners, fried foods and more whole grains. It cites industry feedback that reformulating takes about three years. Comments close January 4, 2027. The federal [draft definition of ultra-processed food](https://www.traceone.com/resources/plm-compliance-blog/proposed-us-ultra-processed-food-definition-formulas) closes the same day. The label case should be rerun if the final version differs.
+
+**To rerun:** Canada, when surveys of products after January 2026 are published.
 
 **Tested:** a simple word search shows how many products posted since 2023 list other ingredients that laws may target:
 

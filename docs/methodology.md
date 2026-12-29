@@ -340,7 +340,7 @@ FDA sets separate limits for 163 kinds of food, and USDA's file has one group fo
 
 ## Front-of-package labels
 
-A policy can require a label on the front of the package, for every product or for those that meet a definition. Two are built in.
+A policy can require a label on the front of the package, for every product or for those that meet a definition. Three are built in. The third, Canada's, is a [test of the model](#testing-the-model-on-canada).
 
 **FDA's proposed Nutrition Info box (2025).** Every product gets a new label. FDA put this at [$1.3 billion](https://www.fda.gov/media/185202/download), or $0.9 to $1.8 billion, in 2023 dollars. The model's FDA method gives $1.0 billion in the same dollars. The gap is mostly store brands, whose labels are harder to change on schedule. The model counts 23% of products as store brands, from USDA's file. FDA used shares from its labeling model that it did not publish. The model leaves out recipe changes made to escape a "high" rating.
 
@@ -409,6 +409,91 @@ A company can carry the label, change the recipe to avoid it, or drop the produc
 
 If 26% of all recipes did change, at this model's cost, recipe changes alone would come to about $15 billion once, or $1.8 billion a year over 10 years, plus higher ingredient costs. So the count of recipes matters a great deal, and this model could be too low. Chile's limits could often be met by cutting one nutrient. This label would mean removing every trigger, which points the other way.
 
+## Testing the model on Canada
+
+Canada requires a symbol on packaged foods high in saturated fat, sugars or sodium. The rule was [published in July 2022](https://gazette.gc.ca/rp-pr/p2/2022/2022-07-20/html/sor-dors168-eng.html) and took effect on January 1, 2026. It is a useful test because Health Canada published its own estimate and researchers have tracked what companies did.
+
+**No one has published what it cost.** So the test covers what companies did, not what they paid. The other cost figures here are forecasts, like the model's.
+
+**How the case is built.** The model applies Canada's thresholds to USDA's file of US products, then scales to Canada's 80,000 products and to a population 12.2% the size of the US. The threshold depends on Health Canada's [reference amount](https://www.canada.ca/en/health-canada/services/technical-documents-labelling-requirements/table-reference-amounts-food/nutrition-labelling.html) for each food. Foods are matched to those amounts by name, and some matches are rough. Many of the amounts were read from an automated summary of that page, because the page could not be downloaded.
+
+### Products that need the symbol
+
+| | Share |
+|---|---|
+| Model | 56% |
+| [Health Canada](https://gazette.gc.ca/rp-pr/p2/2022/2022-07-20/html/sor-dors168-eng.html) | 57.5% |
+| [Toronto study](https://doi.org/10.1371/journal.pone.0330720) of 17,008 products (via PubMed) | 54% |
+| [Québec's food observatory](https://doi.org/10.60918/37582), 15 kinds of food | 60% |
+
+This is less of a test than it looks. The rule uses the serving on the package if it is larger than the reference amount. A US serving is not a Canadian one, so the model uses the reference amount alone. That choice was made after comparing with Québec's figures. With US servings where they are larger, the share is 62%.
+
+By kind of food, the model is within 10 points of Québec on average. It is far too low for crackers (8% against 35%) and too high for bread (60% against 37%).
+
+### How many recipes changed
+
+| | Products reformulated |
+|---|---|
+| Health Canada's assumption | 20% |
+| Model | 0.7%, holding 12% of sales |
+
+What happened before the deadline looks more like the model:
+
+- The observatory compared about 5,100 products with about 5,800 roughly five years later. The share on sale that needed the symbol went from 58.9% to 60.3%. If 20% had been changed to avoid it, the share would have dropped by about 12 points.
+- Weighted by sales, the share fell from 59.2% to 53.8%. The largest drop, 40 points, was in sliced bread, measured in 2021, before the rule was final. Milk and plant drinks (12 points) and snacks (9 points) also fell.
+- A [Toronto study](https://doi.org/10.1017/S136898002400226X) of 5,774 products from 2017 to 2020, also before the final rule, found changes were "minimal and bidirectional".
+
+**This does not settle it.** The surveys ended in 2025, and Health Canada expected companies to wait until the last year. In Chile most of the change came once the law was in force. No study of products after January 2026 was found.
+
+### What the label did to sales
+
+[NielsenIQ](https://nielseniq.com/global/en/wp-content/uploads/sites/4/2026/05/How-Health-Regulation-and-Longevity-are-Reshaping-Canadian-FMCG-Demand.pdf) tracked products that need the symbol up to April 18, 2026. The number sold fell 5.6% over the year, and 4.8% in the last 12 weeks. All food and drink fell 0.1% over the year. So these products were already declining, and the decline did not speed up after the deadline.
+
+The model uses 0 to 8%, most likely 4%:
+
+- *Zero:* there was no visible new drop.
+- *8%:* the whole gap between labeled and other products over the year. NielsenIQ says labeled products are over a third of sales. At one third, other products grew about 2.7%, so the gap is about 8 points.
+- *4%:* halfway. This is a judgment.
+
+Labels appeared gradually during 2025, so some of the earlier decline could be the label's doing. NielsenIQ itself says "the jury is still out".
+
+### Cost
+
+In millions of 2025 US dollars:
+
+| | Labels | Recipes | One-time total |
+|---|---|---|---|
+| Health Canada | $990 | $920 | $1,910 |
+| Model | $85 | $9 | $103 ($52 to $192) |
+| Model, if label work waits until the last year | $351 | $10 | $415 ($261 to $620) |
+| Model, if labeled products sell up to 26% less, as in Chile | $83 | $102 | $192 ($73 to $589) |
+
+The model is about a twentieth of Health Canada's figure. Cost per recipe is not the reason: Health Canada used about $100,000, close to the model's.
+
+**Recipes.** Health Canada multiplied its cost by 9,205 products. The model finds that most products sell too little to repay a new recipe. It puts the typical one at about $28,000 a year in Canada. That is a rough figure, scaled from US sales by population.
+
+**Labels.** Average label costs fall in steps:
+
+| Step | Labels, $ millions |
+|---|---|
+| Health Canada: 46,023 products at $21,600 | 994 |
+| The model's cost for a label changed on its own, about $14,000 | 653 |
+| Most labels changed during a redesign that was coming anyway | 124 |
+| Products due to be retired, or not worth relabeling, left out | 87 |
+
+**Timing is the big one, and the evidence is against the model's default.** The model, like FDA, assumes companies use the whole period, so new labels can ride along with planned redesigns. Health Canada assumed they would "opt to wait until the final year" to use up old labels. Waiting makes labels about four times as expensive. The policy setting `label_months` and a checkbox in the app cover this. No data on when labels actually changed was found.
+
+Health Canada's unit cost is also the top of its range, which starts at C$13,473. An [earlier draft](https://gazette.gc.ca/rp-pr/p1/2018/2018-02-10/html/reg2-eng.html) explains that it averaged what industry submitted, then gave extra weight to the higher answers.
+
+### What this changes
+
+- **Turnover holds up.** The observatory found 45% of products gone after about 4.8 years, or 12% a year. The model uses 9%. Those that left held 6% of sales, which supports treating them as low sellers. Using 12% moves the estimates by less than 10%, so 9% stays.
+- **Routine recipe changes may be too low.** In the Toronto study, sodium changed in 17.8% of products over three years, or about 6% a year. The model uses 4%, from 2% to 8%. Some of those changes could be new lab results or rounding, so 4% stays. At 6%, no estimate tested moves by more than 3%.
+- **The ultra-processed label may be too high.** It assumes labeled products sell up to 26% less, from Chile. Canada's 0 to 8% would cut it from $1.8B to $1.2B, with yearly costs most likely near zero. The base case still uses Chile, because Canada's data cover less than four months after the deadline.
+- **Late label work would raise it.** If companies waited until the last year, the ultra-processed label would cost $3.8B.
+
+This should be rerun when the observatory's next survey comes out.
+
 ## Overlapping laws
 
 A product that breaks two rules can be changed once for both. The model can combine two national laws and count each product once, using the harder of the two changes. Both are treated as due at the sooner deadline.
@@ -437,13 +522,16 @@ Nutrient limits have one baseline, because there is no list of pledges for them.
 | FDA's sodium targets, FDA method | $12.0B | $7.4B (3.3 to 13.6), different targets | No |
 | FDA's Nutrition Info box, new labels only (2023 dollars) | $1.0B | $1.3B (0.9 to 1.8) | No |
 | Share of products with ultra-processed additives | 71% | 72%, a similar definition | No |
-| Canada's front-of-package label rule, one label | $7,600 | about $21,600 | No |
+| Canada's front-of-package label rule, one label | $14,000 alone, $2,300 with a redesign | about $21,600 | No |
+| The same, share of products that need it | 56% | 54% to 60% | Partly |
+| The same, share of products reformulated | 0.7% | 20% assumed, little seen by 2025 | No |
+| The same, total | $0.1B ($0.4B if companies wait) | $1.9B | No |
 
 The product counts come from 2025 scanner data in RTI's [report for the National Confectioners Association](https://candyusa.com/wordpress/wp-content/uploads/2026/07/Natural-Colorant-Roadmap_Digital.pdf). Before scaling, the model was about 40% too high for the four most common dyes.
 
 The first three show the model is set up as intended. The infant formula and vegetable oil figures were not used to set anything, but FDA got them from RTI's model. They test whether this model reproduces RTI's costs, not whether RTI is right. [The core cost](#the-core-cost) compares it with figures from elsewhere. All costs in this table are RTI's, before the expanded method lowers them.
 
-[Canada's label figure](https://gazette.gc.ca/rp-pr/p2/2022/2022-07-20/html/sor-dors168-eng.html) is the top of its range, converted to 2025 US dollars at about 1.25 Canadian dollars to one.
+[Canada's label figure](https://gazette.gc.ca/rp-pr/p2/2022/2022-07-20/html/sor-dors168-eng.html) is the top of its range, converted to 2025 US dollars at about 1.25 Canadian dollars to one. [More on Canada](#testing-the-model-on-canada).
 
 The gaps on vegetable oil and small infant formula firms have the same cause. RTI has separate costs for simple and complex foods. This model uses an average.
 
@@ -472,6 +560,7 @@ The front-of-package *labeling* total was not reproduced exactly: $1.0B against 
 11. **Only the first round is modeled.** The model does not cover price changes, shifts in what people buy, or health benefits.
 12. **The ultra-processed label rests on two guesses:** how much less a labeled product sells, and how many products could avoid the label. Ingredient lists also do not say why an ingredient was added, which is what the draft definition turns on.
 13. **The core cost is built from judgments.** Prices and pay are current, but most of the hours are estimates. Doubling every hour raises the dye ban's one-time cost by 36%. Halving them lowers it by 21%.
-13. **The three levels of difficulty are RTI's.** They were written for swapping an ingredient. Using them for nutrient cuts is a stretch.
-14. **Some foods cannot meet a limit at any price.** The model treats every cut as possible. For cookies and candy, that is doubtful. The app and command line warn when a limit looks out of reach.
-15. **Matching by name makes mistakes.** About 1 in 12 products in a hand check was put in the wrong food type.
+14. **The three levels of difficulty are RTI's.** They were written for swapping an ingredient. Using them for nutrient cuts is a stretch.
+15. **Some foods cannot meet a limit at any price.** The model treats every cut as possible. For cookies and candy, that is doubtful. The app and command line warn when a limit looks out of reach.
+16. **Matching by name makes mistakes.** About 1 in 12 products in a hand check was put in the wrong food type.
+17. **Companies may start on labels late.** The model assumes they use the whole period. If they wait until the last year, labels cost several times as much. This matters most for label rules.

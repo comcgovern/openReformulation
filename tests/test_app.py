@@ -8,13 +8,13 @@ from streamlit.testing.v1 import AppTest  # noqa: E402
 APP = str(Path(__file__).resolve().parents[1] / "app" / "streamlit_app.py")
 
 
-@pytest.mark.parametrize("scenario", range(8))
+@pytest.mark.parametrize("scenario", range(9))
 def test_each_scenario_renders(scenario):
     app = AppTest.from_file(APP, default_timeout=90).run()
     app.sidebar.selectbox[0].select_index(scenario).run()
     assert not app.exception
     assert len(app.metric) == 4
-    if scenario in (2, 4, 5, 7):  # nutrient limits and labels have no voluntary baseline to choose
+    if scenario in (2, 4, 5, 6, 8):  # nutrient limits and labels have no voluntary baseline to choose
         assert len(app.sidebar.radio) == 1
     else:
         app.sidebar.radio[0].set_value("gross").run()
@@ -52,3 +52,11 @@ def test_label_controls():
     assert any("packaged foods" in m.value for m in app.markdown)
     app.sidebar.checkbox[0].uncheck().run()
     assert not app.exception
+
+
+def test_canada_controls():
+    app = AppTest.from_file(APP, default_timeout=60).run()
+    app.sidebar.selectbox[0].select_index(6).run()
+    before = app.metric[0].value
+    app.sidebar.checkbox[0].check().run()  # label work waits until the last year
+    assert not app.exception and app.metric[0].value != before

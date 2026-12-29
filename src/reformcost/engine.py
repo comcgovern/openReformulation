@@ -93,6 +93,13 @@ class Policy:
     definition: str | None = None
     # Count the cost of finding out which products need the label, for every product on the market.
     check_every_product: bool = False
+    # Another country's market. `products_on_market` is how many packaged products it has, spread over
+    # categories as in the US. `market_size` is its food spending as a share of US spending. Used with `definition`.
+    products_on_market: float | None = None
+    market_size: float = 1.0
+    # Months before the deadline when companies start on labels. None means they use the whole period, so more
+    # new labels fall in with redesigns they had already planned.
+    label_months: int | None = None
     label_change: bool = True
     formulas_per_family: float = 1.0
     repeat_cost_share: float | None = None  # fixes the expanded method's value; None draws from parameters.yaml
@@ -109,6 +116,12 @@ class Policy:
             raise ValueError("A front-of-package label can only be modeled for the whole country")
         if self.check_every_product and not self.definition:
             raise ValueError("check_every_product needs a definition")
+        if self.label_months is not None and not 0 < self.label_months <= self.compliance_months:
+            raise ValueError("label_months must be positive and no longer than compliance_months")
+        if (self.products_on_market is not None or self.market_size != 1) and not self.definition:
+            raise ValueError("products_on_market and market_size need a definition")
+        if not (self.products_on_market is None or self.products_on_market > 0) or self.market_size <= 0:
+            raise ValueError("products_on_market and market_size must be positive")
         if self.ban_role not in costs.ROLES:
             raise ValueError(f"ban_role must be one of {costs.ROLES}")
         if self.ingredient_role not in costs.ROLES and not (
@@ -134,6 +147,17 @@ class Policy:
             raise ValueError("retail_sales_per_upc needs a 'default' entry")
         if self.formulas_per_family < 1:
             raise ValueError("formulas_per_family must be at least 1")
+
+    @property
+    def months_for_labels(self) -> int:
+        return self.label_months or self.compliance_months
+
+    @property
+    def count_scale(self) -> float:
+        """Products on this market for each product on the US market."""
+        if self.products_on_market is None:
+            return 1.0
+        return self.products_on_market / sum(v["upcs"] for v in load()["categories"]["values"].values())
 
     @property
     def active_limits(self) -> tuple[dict[str, Any], ...]:
@@ -245,6 +269,7 @@ def _groups(policy: Policy, baseline: str, dollar_year: int, rng: np.random.Gene
     share = _triangular(rng, policy.count_adjustment or _bounds(p["prevalence_uncertainty"]), n)
     if policy.definition:
         table = products.from_definition(policy.definition)
+        table = table.assign(upcs=table["upcs"] * policy.count_scale)
         if policy.ingredient_role != BY_CUT:
             table = table.assign(role=policy.ingredient_role)
     elif policy.limits:
@@ -265,7 +290,7 @@ def _groups(policy: Policy, baseline: str, dollar_year: int, rng: np.random.Gene
         retail = None
         if policy.retail_sales_per_upc:
             retail = policy.retail_sales_per_upc.get(category, policy.retail_sales_per_upc["default"])
-        sales = np.full(n, costs.sales_per_upc(category, dollar_year, retail))
+        sales = np.full(n, costs.sales_per_upc(category, dollar_year, retail) * policy.market_size / policy.count_scale)
         # No more products can be affected than there are.
         upcs = upcs * (np.minimum(share, 1 / in_category[category]) if policy.definition else share)
         labeled = np.average(rows["labeled"], weights=rows["upcs"])
@@ -382,8 +407,8 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
         unit = {k: unit_cost(role, category, k) for k in shares}
         average_unit = sum(shares[k] * unit[k] for k in shares)
         per_upc = formulas / upcs
-        alone = (private * costs.uncoordinated_share(policy.compliance_months, True)
-                 + (1 - private) * costs.uncoordinated_share(policy.compliance_months, False))
+        alone = (private * costs.uncoordinated_share(policy.months_for_labels, True)
+                 + (1 - private) * costs.uncoordinated_share(policy.months_for_labels, False))
         new_label = alone * label_unit["uncoordinated"] + (1 - alone) * label_unit["coordinated"]
         label_per_upc = new_label if policy.label_change else np.zeros(draws)
         required_label = new_label  # for a product that keeps its recipe
@@ -468,7 +493,7 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
                             load()["front_label"]["checking"]["dollar_year"], dollar_year) for k in ("low", "value", "high")), draws)
         for part in parts:  # products that need no label are checked too, and counted with their category
             covered = sum(other["upcs"] for other in parts if other["group"] == part["group"])
-            part["checking"] = check * load()["categories"]["values"][part["group"]]["upcs"] * part["upcs"] / covered
+            part["checking"] = check * load()["categories"]["values"][part["group"]]["upcs"] * policy.count_scale * part["upcs"] / covered
             part["total"] = part["total"] + part["checking"]
     for part in parts:
         part["dropped_sales"] = part["sales"] * part["sold"].get("leave", 0)
@@ -522,18 +547,21 @@ READING_NAMES = {
     "spices_exempt": "Natural flavors, herbs and spices exempt",
     "additives": "Only industrial additives count",
     "every_product": "Every product",
+    "high_in_canada": "High in saturated fat, sugars or sodium under Canada's rule",
 }
 
 
 def _label_cases(policy: Policy, options: dict) -> dict[str, tuple[Policy, dict]]:
     """Other readings of the definition and other effects of the label on sales."""
     cases = {}
-    if policy.definition != products.EVERY_PRODUCT:
+    if policy.definition in products.READINGS:
         cases |= {f"Reading: {READING_NAMES[r]}": (policy.with_(definition=r), options)
-                  for r in products.DEFINITIONS if r not in (policy.definition, products.EVERY_PRODUCT)}
+                  for r in products.READINGS if r != policy.definition}
     if policy.label_sales_loss:
         cases |= {f"Labeled products sell {loss:.0%} less": (policy.with_(label_sales_loss=(loss,) * 3), options)
                   for loss in (0.0, 0.05, 0.1, 0.26)}
+    if policy.months_for_labels > 12:
+        cases["Label work waits until the last year"] = (policy.with_(label_months=12), options)
     return cases
 
 

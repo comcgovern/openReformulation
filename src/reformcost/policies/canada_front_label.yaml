@@ -1,0 +1,26 @@
+name: "Canada's front-of-package nutrition symbol (2022 rule, in force January 2026)"
+description: >-
+  Packaged foods high in saturated fat, sugars or sodium must say so on the front of the package.
+  Built to test the model against Health Canada's own estimate and against what happened in stores.
+  Amounts are in US dollars.
+# Published July 20, 2022. Companies had until January 1, 2026.
+compliance_months: 41
+definition: high_in_canada
+ingredient_role: by_cut
+formulas_per_family: 1.0
+# Health Canada counted 80,000 packaged products that need a Nutrition Facts table.
+products_on_market: 80000
+# Population: 41,651,653 in Canada and 341,784,857 in the US (canadapop, census2025).
+market_size: 0.122
+# How much less a labeled product sells, from NielsenIQ's sales to April 18, 2026.
+# Low: products that need the symbol were already falling 5.6% over a year, and fell 4.8% in the first
+# 12 weeks measured after the deadline, so there was no sign of a new drop.
+# High: over the year, other products grew by about 2.7% if labeled ones are a third of sales. That is a
+# gap of about 8 points, and part of it predates the label. Center: halfway.
+label_sales_loss: [0.0, 0.04, 0.08]
+sources: [canada2022, canadarule, canadapop, census2025, niq2026, quebec2026, lee2025ca, barahona, fdc, fop, oews2025, alm2024]
+notes:
+  - "Products come from USDA's file of US foods. Canada's own mix differs somewhat."
+  - "Health Canada assumed C$23,146 per label, the top of a range that industry supplied, and 20% of products reformulated at C$107,093 each."
+  - "Many of these foods are also sold in the US. The model charges the whole cost of a new recipe to Canada."
+  - "The model does not count calcium, so it lets off all cheese except cream cheese, brie, plant-based cheese and cheese spreads."

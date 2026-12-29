@@ -28,6 +28,11 @@ sources:
   upfcov: {title: "Covington, HHS and USDA Propose Federal Research Definition of Ultra-Processed Food (December 2026)", url: "https://www.cov.com/en/news-and-insights/insights/2026/12/hhs-and-usda-propose-federal-research-definition-of-ultra-processed-food"}
   healthy: {title: "FDA, conditions for the claim healthy, 21 CFR 101.65(d)", url: "https://www.ecfr.gov/current/title-21/chapter-I/subchapter-B/part-101/subpart-D/section-101.65"}
   effects: {title: "FDA, physical or technical functional effects of food ingredients, 21 CFR 170.3(o)", url: "https://www.ecfr.gov/current/title-21/chapter-I/subchapter-B/part-170/subpart-A/section-170.3"}
+  canadarule: {title: "Food and Drug Regulations, SOR/2022-168, section B.01.350, and Health Canada's Table of Reference Amounts for Food, October 2024", url: "https://www.canada.ca/en/health-canada/services/technical-documents-labelling-requirements/table-reference-amounts-food/nutrition-labelling.html"}
+  canadapop: {title: "Statistics Canada, population estimates, July 1, 2025 (41,651,653)", url: "https://www150.statcan.gc.ca/n1/daily-quotidien/250924/dq250924a-eng.htm"}
+  niq2026: {title: "NielsenIQ, How Health, Regulation and Longevity are Reshaping Canadian FMCG Demand, May 2026", url: "https://nielseniq.com/global/en/wp-content/uploads/sites/4/2026/05/How-Health-Regulation-and-Longevity-are-Reshaping-Canadian-FMCG-Demand.pdf"}
+  quebec2026: {title: "Guillemette et al., Portrait de 15 catégories d'aliments transformés, Observatoire de la qualité de l'offre alimentaire, Université Laval, 2026", url: "https://doi.org/10.60918/37582"}
+  lee2025ca: {title: "Lee et al., share of 17,008 Canadian packaged foods that need the symbol, PLOS One, 2025 (via PubMed)", url: "https://doi.org/10.1371/journal.pone.0330720"}
   chilebest: {title: "Rebolledo et al., best-selling packaged foods in Chile after full implementation of its label law, BMC Medicine 23:46, 2025 (via PubMed)", url: "https://doi.org/10.1186/s12916-025-03878-6"}
   upftrial: {title: "Trial of ultra-processed food warnings with 4,107 US Latino adults, American Journal of Preventive Medicine (via PubMed)", url: "https://doi.org/10.1016/j.amepre.2026.108643"}
   upfbrazil: {title: "Trial of adding an ultra-processed food warning to nutrient warnings in Brazil (via PubMed)", url: "https://doi.org/10.1186/s12966-024-01664-w"}
