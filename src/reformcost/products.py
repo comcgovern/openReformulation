@@ -32,14 +32,22 @@ def prevalence_table() -> pd.DataFrame:
     return table
 
 
-def from_ingredients(substances: Iterable[str], already_banned: Iterable[str] = (),
-                     vintage: str = "2023+") -> pd.DataFrame:
-    """Affected UPCs by category, split by private label and voluntary pledge."""
+def _targets(substances: Iterable[str], already_banned: Iterable[str]) -> frozenset[str]:
     targets = frozenset(substances)
-    unknown = targets - set(SUBSTANCES)
-    if unknown:
+    if unknown := targets - set(SUBSTANCES):
         raise ValueError(f"Untracked substances {sorted(unknown)}; available: {sorted(SUBSTANCES)}")
-    targets -= frozenset(already_banned)
+    return targets - frozenset(already_banned)
+
+
+def from_ingredients(substances: Iterable[str], already_banned: Iterable[str] = (),
+                     vintage: str = "2023+", file_mix: bool = False) -> pd.DataFrame:
+    """Affected UPCs by category, split by private label and voluntary pledge.
+
+    With `file_mix`, the total stays the same but is spread across categories the way the
+    affected products are in USDA's file. FDA's counts give candy and desserts more weight
+    than store data on dyed products support.
+    """
+    targets = _targets(substances, already_banned)
 
     table = prevalence_table()
     table = table[table["vintage"] == vintage]
@@ -55,7 +63,10 @@ def from_ingredients(substances: Iterable[str], already_banned: Iterable[str] = 
     out = hits.groupby(["category", "private_label", "pledged"], as_index=False)["upcs"].sum()
     # astype(float): with no matches, some pandas versions return the lookup as text.
     out["share_of_category"] = out["upcs"] / out["category"].map(totals).astype(float)
+    listed = out["upcs"]
     out["upcs"] = out["share_of_category"] * out["category"].map(universe).astype(float)
+    if file_mix and len(out):
+        out["upcs"] = listed / listed.sum() * out["upcs"].sum()
     return out
 
 
@@ -82,6 +93,9 @@ def nutrient_table() -> pd.DataFrame:
         groups = pd.read_csv(handle).set_index("fdc_category")["model_category"]
     table["category"] = table["food"].astype(str).map(groups)
     table["private_label"] = table["private_label"].astype(bool)
+    table["dye_pledge"] = table["dye_pledge"].astype(bool)
+    lists = {s: frozenset(s.split(";")) for s in table["substances"].dropna().unique()}
+    table["substances"] = [lists.get(s, frozenset()) for s in table["substances"]]
     return table
 
 
@@ -194,18 +208,28 @@ def sodium_cost_share(grams: float, role: str) -> tuple[float, float, float]:
     return share("low"), share("value"), share("high")
 
 
-def from_limits(limits: Iterable[dict]) -> pd.DataFrame:
+def from_limits(limits: Iterable[dict], substances: Iterable[str] = (), already_banned: Iterable[str] = (),
+                ban_role: str = "minor_functional") -> pd.DataFrame:
     """UPCs over a nutrient limit, by category, private label and difficulty of the change.
 
-    A product over several limits gets the hardest of the changes it needs.
+    `substances` adds a ban, counting products that break either rule once. A product that
+    needs several changes gets the hardest of them.
     """
     table = nutrient_table()
     level = np.zeros(len(table), dtype=int)
     for limit in limits:
         level = np.maximum(level, _difficulty(required_cut([limit]), limit["nutrient"], table))
+    over_limit = level > 0
+    if targets := _targets(substances, already_banned):
+        banned = np.array([bool(s & targets) for s in table["substances"]])
+        only_certified = np.array([(s & targets) <= PLEDGED_SUBSTANCES for s in table["substances"]])
+        level = np.maximum(level, banned * (ROLES.index(ban_role) + 1))
+        pledged = banned & only_certified & table["dye_pledge"].to_numpy() & ~over_limit
+    else:
+        pledged = np.zeros(len(table), dtype=bool)
     over = table.loc[level > 0, ["category", "private_label"]]
-    over = over.assign(role=np.array(ROLES)[level[level > 0] - 1])
-    out = over.groupby(["category", "private_label", "role"], as_index=False).size().rename(columns={"size": "upcs"})
+    over = over.assign(role=np.array(ROLES)[level[level > 0] - 1], pledged=pledged[level > 0])
+    out = over.groupby(["category", "private_label", "role", "pledged"], as_index=False).size().rename(columns={"size": "upcs"})
     out["share_of_category"] = out["upcs"] / out["category"].map(table["category"].value_counts()).astype(float)
     universe = {c: v["upcs"] for c, v in load()["categories"]["values"].items()}
     out["upcs"] = out["share_of_category"] * out["category"].map(universe).astype(float)

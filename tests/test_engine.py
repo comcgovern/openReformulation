@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 
 from reformcost.engine import RESPONSES
-from reformcost import Policy, costs, estimate, load_policy, products, sensitivity, steps
+from reformcost import Policy, costs, estimate, load_policy, overlap, products, scale_limits, sensitivity, steps
 from reformcost.params import inflate, load
 
 POLICIES = ("hr5027_food_dyes", "school_added_sugars_2024", "sodium_targets_2024", "wv_hb2354")
@@ -466,3 +466,36 @@ def test_planned_changes_save_more_with_a_later_deadline():
         return 1 - median(policy) / median(policy, without=("routine",))
 
     assert 0 < saving(12) < saving(48) < 0.15
+
+
+def test_two_laws_cost_less_together_than_apart():
+    dyes, sodium = load_policy("hr5027_food_dyes"), load_policy("sodium_targets_2024")
+    table = overlap(dyes, sodium).set_index("case")
+    first, second, both = (table.loc[c] for c in ("First law alone", "Second law alone", "Both together"))
+    for column in ("upcs", "median"):
+        assert max(first[column], second[column]) < both[column] < first[column] + second[column]
+    same = overlap(dyes, dyes).set_index("case")
+    assert same.loc["Both together", "median"] == pytest.approx(same.loc["First law alone", "median"])
+
+
+def test_overlap_needs_two_national_laws():
+    with pytest.raises(ValueError):
+        overlap(load_policy("hr5027_food_dyes"), load_policy("wv_hb2354"))
+    with pytest.raises(ValueError):
+        overlap(load_policy("school_added_sugars_2024"), load_policy("sodium_targets_2024"))
+
+
+def test_scaling_a_limit():
+    policy = load_policy("sodium_targets_2024")
+    assert median(scale_limits(policy, 0.8)) > median(policy) > median(scale_limits(policy, 1.2))
+    assert scale_limits(policy, 0.5).limits[0]["max_by_food"]["Bagels"] == 230
+
+
+def test_file_mix_moves_products_but_keeps_the_total():
+    dyes = ["red_40", "yellow_5"]
+    by_count, by_file = (products.from_ingredients(dyes, file_mix=m) for m in (False, True))
+    assert by_file["upcs"].sum() == pytest.approx(by_count["upcs"].sum())
+    candy = "Confectionary/Dessert/Sweeteners and Sugars"
+    share = by_file[by_file["category"] == candy]["upcs"].sum() / by_file["upcs"].sum()
+    # Candy alone is 33.4% of dyed products in 2025 store data. This category also holds desserts.
+    assert 0.33 < share < 0.42

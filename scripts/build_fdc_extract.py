@@ -79,7 +79,8 @@ SWEETENED = r"sugar|syrup|honey|dextrose|fructose|sucrose|maltose|molasses|agave
 
 
 def nutrient_extract(release_dir: Path, products: pl.DataFrame) -> dict:
-    """Write one row per product posted since 2023: food, finer type, private label, serving size, calories and four nutrients.
+    """Write one row per product posted since 2023: food, finer type, private label,
+    dye pledge, tracked substances, serving size, calories and four nutrients.
 
     A third of labels have no added sugars entry. These are filled in: zero if no sweetener
     is listed or total sugars are zero, otherwise total sugars times the usual added share
@@ -117,6 +118,7 @@ def nutrient_extract(release_dir: Path, products: pl.DataFrame) -> dict:
     types = [food_type(group, name) for group, name in zip(t["branded_food_category"], t["description"])]
     out = t.select(
         pl.col("branded_food_category").alias("food"), pl.Series("type", types, dtype=pl.String), pl.col("private_label").cast(pl.Int8),
+        pl.col("dye_pledge").cast(pl.Int8), pl.col("substances"),
         pl.col("serving").round(1), pl.col("kcal").round(0).cast(pl.Int32, strict=False),
         pl.col("sodium_mg").fill_null(0).round(0).cast(pl.Int64), pl.col("added_sugars_g").round(1),
         pl.max_horizontal(pl.col("total").fill_null(0), "added_sugars_g").round(1).alias("total_sugars_g"),

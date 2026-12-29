@@ -15,6 +15,7 @@ market_share: 0.0052
 formulas_per_family: 4.75
 ongoing_cost_share: [0.015, 0.035, 0.07]
 count_adjustment: [0.65, 0.72, 0.80]
+file_mix: true
 retail_sales_per_upc:
   Confectionary/Dessert/Sweeteners and Sugars: 930000
   default: 1600000

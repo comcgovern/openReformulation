@@ -5,7 +5,7 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from reformcost import Policy, estimate, load_policy, sensitivity, steps
+from reformcost import Policy, estimate, load_policy, overlap, scale_limits, sensitivity, steps
 from reformcost.ingredients import SUBSTANCES
 from reformcost.params import load
 from reformcost.products import DAILY_VALUES, MOSTLY_THE_NUTRIENT, NUTRIENTS
@@ -54,6 +54,11 @@ def run(policy: Policy, baseline: str, method: str, year: int, changes: dict):
 @st.cache_data(show_spinner="Testing assumptions")
 def run_sensitivity(policy: Policy, baseline: str, method: str, year: int, changes: dict):
     return sensitivity(policy, baseline, year, method, changes)
+
+
+@st.cache_data(show_spinner="Comparing laws")
+def run_overlap(first: Policy, second: Policy, baseline: str, method: str, year: int):
+    return overlap(first, second, baseline, year, method)
 
 
 with st.sidebar:
@@ -244,7 +249,8 @@ def ranges(frame: pd.DataFrame) -> alt.LayerChart:
     return (line + dot).properties(height=alt.Step(30))
 
 
-breakdown, what_if, assumptions = st.tabs(["Where the cost falls", "What changes the answer", "Assumptions and sources"])
+breakdown, what_if, versions, assumptions = st.tabs(
+    ["Where the cost falls", "What changes the answer", "Compare versions", "Assumptions and sources"])
 
 with breakdown:
     by_group = result.by_group.assign(cost=result.by_group["total"] / 1e6)
@@ -298,6 +304,43 @@ with what_if:
     st.dataframe(cases.rename(columns={"case": "Change", "p5": "5th percentile ($M)", "median": "Median ($M)",
                                        "p95": "95th percentile ($M)", "ongoing": "Each year after ($M)"}).style.format(precision=0, thousands=","),
                  hide_index=True, width="stretch")
+
+with versions:
+    kinds = {"deadline": "Time to comply"} | ({"limit": "How strict the limit is"} if policy.limits else {})
+    vary = st.radio("Change", list(kinds)[::-1], format_func=kinds.get, horizontal=True) if len(kinds) > 1 else "deadline"
+    if vary == "deadline":
+        options = {f"{m} months": policy.with_(compliance_months=m) for m in (12, 18, 24, 36, 48)}
+        st.write("The same law with different deadlines.")
+    else:
+        options = {name: scale_limits(policy, f) for name, f in {
+            "40% lower": 0.6, "20% lower": 0.8, "As written": 1.0, "20% higher": 1.2, "40% higher": 1.4}.items()}
+        st.write("The same law with every limit moved up or down.")
+    rows = []
+    for name, version in options.items():
+        found = run(version, baseline, method, year, changes)
+        rows.append({"case": name, **found.summary().loc["total", ["p5", "median", "p95"]] / 1e6,
+                     "ongoing": found.summary().loc["ongoing", "median"] / 1e6, "upcs": found.counts["upcs"]})
+    compared = pd.DataFrame(rows)
+    st.altair_chart(ranges(compared), width="stretch")
+    st.dataframe(compared.rename(columns={"case": "Version", "p5": "5th percentile ($M)", "median": "Median ($M)",
+                                          "p95": "95th percentile ($M)", "ongoing": "Each year after ($M)",
+                                          "upcs": "Products"}).style.format(precision=0, thousands=","),
+                 hide_index=True, width="stretch")
+    others = {k: v for k, v in PRESETS.items() if v in ("hr5027_food_dyes", "sodium_targets_2024") and v != preset}
+    if not policy.product_groups and policy.market_share == 1 and policy.ingredient_role in ("by_cut", "minor_functional"):
+        st.subheader("Two laws at once")
+        st.write("A product that breaks two rules can be changed once for both. Adding up separate estimates counts it twice.")
+        second = st.selectbox("Second law", [None, *others], format_func=lambda k: k or "None")
+        if second:
+            pair = run_overlap(policy, load_policy(others[second]), baseline, method, year)
+            alone, both = pair["median"][:2].sum(), pair["median"][2]
+            st.write(f"Separate estimates add up to {money(alone)}. Done together, the two laws cost **{money(both)}**, "
+                     f"or {1 - both / alone:.0%} less.")
+            pair[["p5", "median", "p95"]] /= 1e6
+            st.altair_chart(ranges(pair), width="stretch")
+            st.caption("Both laws are due at the sooner of the two deadlines. These figures use general assumptions about product "
+                       "counts and sales, so they differ from the estimates above. Yearly costs and any edits to the cost of "
+                       "one recipe are left out.")
 
 with assumptions:
     for note in policy.notes:

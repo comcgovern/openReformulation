@@ -55,6 +55,9 @@ class Policy:
     # With ingredient_role "by_cut", difficulty depends on how much must come out.
     limits: tuple[dict[str, Any], ...] = ()
     meet_averages: bool = False
+    # A policy can have both substances and limits. A product that breaks both rules is then
+    # counted once. `ban_role` is the kind of change the banned substances need.
+    ban_role: str = "minor_functional"
     # Direct counts, used when `substances` is empty. Each group is a dict with
     # name, category, optional size, baseline ("incremental" or "voluntary") and
     # `formulas`: named factors, each [low, central, high], multiplied together.
@@ -65,8 +68,10 @@ class Policy:
     product_groups: tuple[dict[str, Any], ...] = ()
     # For ingredient bans: market evidence that replaces the general assumptions in
     # parameters.yaml. `count_adjustment` is [low, central, high] on products affected.
+    # `file_mix` spreads products across categories as in USDA's file, not by FDA's counts.
     # `retail_sales_per_upc` is 2025 dollars by category, with a "default" entry.
     count_adjustment: tuple[float, float, float] | None = None
+    file_mix: bool = False
     retail_sales_per_upc: dict[str, float] | None = None
     # Added yearly cost as a share of the affected products' manufacturer sales,
     # [low, central, high]. A product group can carry its own.
@@ -88,8 +93,10 @@ class Policy:
     notes: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
-        if sum(map(bool, (self.substances, self.limits, self.product_groups))) != 1:
-            raise ValueError("Give exactly one of substances, limits or product_groups")
+        if bool(self.product_groups) == bool(self.substances or self.limits):
+            raise ValueError("Give either product_groups, or substances, limits or both")
+        if self.ban_role not in costs.ROLES:
+            raise ValueError(f"ban_role must be one of {costs.ROLES}")
         if self.ingredient_role not in costs.ROLES and not (self.limits and self.ingredient_role == BY_CUT):
             raise ValueError(f"ingredient_role must be one of {costs.ROLES}, or {BY_CUT!r} with limits")
         shares = [("ongoing_cost_share", self.ongoing_cost_share), ("label_sales_loss", self.label_sales_loss)]
@@ -220,15 +227,15 @@ def _groups(policy: Policy, baseline: str, dollar_year: int, rng: np.random.Gene
                    group.get("sales_kept_on_exit"))
         return
     share = _triangular(rng, policy.count_adjustment or _bounds(p["prevalence_uncertainty"]), n)
-    if policy.substances:
-        table = products.from_ingredients(policy.substances, policy.already_banned)
-        if baseline == "incremental":
-            table = table[~table["pledged"]]
-        table = table.assign(role=policy.ingredient_role)
-    else:
-        table = products.from_limits(policy.active_limits)
+    if policy.limits:
+        table = products.from_limits(policy.active_limits, policy.substances, policy.already_banned, policy.ban_role)
         if policy.ingredient_role != BY_CUT:
             table = table.assign(role=policy.ingredient_role)
+    else:
+        table = products.from_ingredients(policy.substances, policy.already_banned, file_mix=policy.file_mix)
+        table = table.assign(role=policy.ingredient_role)
+    if baseline == "incremental":  # there are no pledge data for nutrients
+        table = table[~table["pledged"]]
     for (category, role), rows in table.groupby(["category", "role"]):
         upcs = rows["upcs"].sum()
         private = rows.loc[rows["private_label"], "upcs"].sum() / upcs
@@ -318,7 +325,7 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
     unrecovered = 1 - _triangular(rng, _bounds(ongoing_params["pass_through"]), draws)
     drift = _triangular(rng, _bounds(ongoing_params["change_after_10_years"]), draws)
     salt = {}
-    if policy.limits and all(limit["nutrient"] == "sodium_mg" for limit in policy.limits):
+    if policy.limits and not policy.substances and all(limit["nutrient"] == "sodium_mg" for limit in policy.limits):
         salt = products.salt_removed(policy.active_limits)
 
     def ongoing_share(role: str, own: tuple[float, float, float] | None) -> np.ndarray:
@@ -494,7 +501,7 @@ def sensitivity(policy: Policy, baseline: str = "incremental", dollar_year: int 
             cases["If the law covered the whole country"] = (policy.with_(market_share=1.0), base)
         if not policy.equipment_per_recipe:
             cases["With $25,000 of equipment per recipe"] = (policy.with_(equipment_per_recipe=25_000.0), base)
-    if not policy.limits:  # no pledge data for nutrients, so both baselines are the same
+    if policy.substances or policy.product_groups:  # there are no pledge data for nutrients
         other = "gross" if baseline == "incremental" else "incremental"
         cases[f"Baseline: {other}"] = (policy, base | {"baseline": other})
     rows = []
@@ -502,4 +509,58 @@ def sensitivity(policy: Policy, baseline: str = "incremental", dollar_year: int 
         summary = estimate(case, dollar_year=dollar_year, **options).summary()
         rows.append({"case": label, **summary.loc["total", ["p5", "median", "p95"]],
                      "ongoing": summary.loc["ongoing", "median"]})
+    return pd.DataFrame(rows)
+
+
+def scale_limits(policy: Policy, factor: float) -> Policy:
+    """The same policy with every nutrient limit multiplied by `factor`. Below 1 is stricter."""
+    def scaled(limit: dict) -> dict:
+        out = dict(limit)
+        if "max" in out:
+            out["max"] = out["max"] * factor
+        for key in ("max_by_food", "mean_by_food"):
+            if key in out:
+                out[key] = {food: None if v is None else v * factor for food, v in out[key].items()}
+        return out
+
+    if factor < 0:
+        raise ValueError("factor cannot be negative")
+    return policy.with_(limits=tuple(scaled(limit) for limit in policy.limits))
+
+
+def overlap(first: Policy, second: Policy, baseline: str = "incremental", dollar_year: int = 2025,
+            method: str = "expanded") -> pd.DataFrame:
+    """Cost of two national laws alone, and of both when each product is changed once for both.
+
+    The two must be ingredient bans or nutrient limits. All three rows use the sooner of the
+    two deadlines and the general assumptions on product counts, sales and yearly cost, so
+    they differ from each law's own estimate. Yearly cost is left out: one figure cannot
+    stand for two kinds of change.
+    """
+    if any(p.product_groups or p.market_share < 1 for p in (first, second)):
+        raise ValueError("Only national ingredient bans and nutrient limits can be combined")
+    months = min(first.compliance_months, second.compliance_months)
+
+    def plain(p: Policy, **more: Any) -> Policy:
+        return p.with_(compliance_months=months, count_adjustment=None, retail_sales_per_upc=None, file_mix=False,
+                       ongoing_cost_share=None, **more)
+
+    def ban_role(p: Policy) -> str:
+        return p.ban_role if p.ingredient_role == BY_CUT else p.ingredient_role
+
+    bans = [p for p in (first, second) if p.substances]
+    limited = [p for p in (first, second) if p.limits]
+    if len({p.ingredient_role for p in limited}) > 1:
+        raise ValueError("Two nutrient limits need the same ingredient_role")
+    both = plain(
+        first, name=f"{first.name} + {second.name}",
+        substances=tuple(dict.fromkeys(s for p in bans for s in p.substances)),
+        already_banned=tuple(dict.fromkeys(s for p in bans for s in p.already_banned)),
+        limits=tuple(limit for p in limited for limit in p.active_limits), meet_averages=True,
+        ingredient_role=limited[0].ingredient_role if limited else max((ban_role(p) for p in bans), key=costs.ROLES.index),
+        ban_role=max((ban_role(p) for p in bans), key=costs.ROLES.index) if bans else "minor_functional",
+        formulas_per_family=max(first.formulas_per_family, second.formulas_per_family))
+    results = [estimate(p, baseline, dollar_year, method=method) for p in (plain(first), plain(second), both)]
+    rows = [{"case": label, "upcs": r.counts["upcs"], **r.summary().loc["total", ["p5", "median", "p95"]]}
+            for label, r in zip(("First law alone", "Second law alone", "Both together"), results)]
     return pd.DataFrame(rows)

@@ -34,3 +34,10 @@ def test_warning_option_adds_a_response():
     app.sidebar.checkbox[0].check().run()
     assert not app.exception
     assert len(app.sidebar.slider) == 2
+
+
+def test_second_law_shows_the_overlap():
+    app = AppTest.from_file(APP, default_timeout=60).run()
+    app.main.selectbox[0].select_index(1).run()
+    assert not app.exception
+    assert any("Done together" in m.value for m in app.markdown)
