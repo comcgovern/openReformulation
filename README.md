@@ -10,6 +10,7 @@ It can model:
 - a limit on sodium, added sugars, total sugars or saturated fat, per serving, per 100 grams or per 100 calories
 - a state law, given the share of US sales it covers
 - a law that lets companies add a warning instead of changing the recipe
+- a label on the front of the package, for every product or for ultra-processed foods
 - two laws at once, without counting the same product twice
 - any other rule, if you supply the product counts
 
@@ -26,6 +27,8 @@ Cost to industry, 2025 dollars. Brackets show the 5th to 95th percentile. These 
 | The same, if each food also met FDA's lower target for its average | $4.0B ($1.9B to $8.1B) | $0.7B ($0.2B to $1.5B) | $25.9B ($15.6B to $39.5B) |
 | 2024 school meals rule, added sugars limits on yogurt and flavored milk | $30M ($16M to $57M) | $9M ($2M to $18M) | $234M ($137M to $374M) |
 | West Virginia's dye ban, if it takes effect | $64M ($35M to $113M) | $2M ($0M to $7M) | $9.1B ($5.6B to $13.5B) |
+| *Theoretical:* a front-of-package label on [ultra-processed foods](docs/methodology.md#front-of-package-labels) | $1.8B ($0.9B to $4.9B) | $1.6B ($0B to $5.7B) | $1.4B ($0.9B to $2.0B) |
+| FDA's proposed front-of-package Nutrition Info box, labels only | $0.8B ($0.4B to $1.2B) | none | $1.0B ($0.6B to $1.6B) |
 
 Counting pledged changes too, the dye ban costs $2.2B once and $1.3B a year, and the school meals rule $38M once and $13M a year.
 
@@ -40,6 +43,8 @@ How hard the change is matters as much as anything in those ranges. If swapping 
 For scale, products with these dyes had about $57.8 billion in US retail sales in 2025, according to an [industry-funded RTI report](https://candyusa.com/wordpress/wp-content/uploads/2026/07/Natural-Colorant-Roadmap_Digital.pdf).
 
 **West Virginia's cost is small because most companies would stop selling there,** not because the change is cheap. The model expects them to take products worth about 84% of affected sales out of the state and make separate versions of the rest. The FDA method assumes every product is changed nationwide. The law is [on hold in court](https://nationalaglawcenter.org/preliminary-injunction-halts-enforcement-of-west-virginias-food-dye-ban/).
+
+**No one has proposed the ultra-processed label.** It applies the December 2026 federal draft definition, which the agencies say is for research and should not be used in state laws. Read as drafted, the definition covers about four in five packaged foods, since sugar and spices count. Most companies would carry the label instead of changing the recipe. The result depends mostly on how much less a labeled product sells, which no study has measured. If the label moves no sales, the one-time cost is $1.2B and nothing after. If it costs 26% of sales, as Chile's warnings did for cereal, it is $4.3B and $3.7B a year.
 
 **Small changes in a limit can matter a lot.** If FDA's sodium limits were 20% lower, the one-time cost would more than double, to $4.3B.
 
@@ -59,6 +64,8 @@ reformcost hr5027_food_dyes --sensitivity
 reformcost school_added_sugars_2024 --baseline gross
 reformcost sodium_targets_2024
 reformcost wv_hb2354
+reformcost upf_label --sensitivity
+reformcost fda_nutrition_box_2025
 reformcost hr5027_food_dyes --with sodium_targets_2024    # two laws together
 reformcost hr5027_food_dyes --steps    # hours and costs behind one recipe change
 ```
@@ -95,6 +102,12 @@ A state law, or a law that allows a warning:
 ```python
 policy = load_policy("hr5027_food_dyes").with_(market_share=0.09)                  # a state with 9% of US sales
 policy = load_policy("hr5027_food_dyes").with_(label_sales_loss=(0.0, 0.1, 0.26))  # share of sales a warning costs
+```
+
+A front-of-package label. `definition` can be `as_written`, `spices_exempt`, `additives` or `every_product`:
+
+```python
+policy = load_policy("upf_label").with_(definition="additives", label_sales_loss=(0.0, 0.05, 0.1))
 ```
 
 To model another policy, copy a file in `src/reformcost/policies/`, edit it, and pass its path to `reformcost`.

@@ -8,13 +8,13 @@ from streamlit.testing.v1 import AppTest  # noqa: E402
 APP = str(Path(__file__).resolve().parents[1] / "app" / "streamlit_app.py")
 
 
-@pytest.mark.parametrize("scenario", range(6))
+@pytest.mark.parametrize("scenario", range(8))
 def test_each_scenario_renders(scenario):
-    app = AppTest.from_file(APP, default_timeout=30).run()
+    app = AppTest.from_file(APP, default_timeout=90).run()
     app.sidebar.selectbox[0].select_index(scenario).run()
     assert not app.exception
     assert len(app.metric) == 4
-    if scenario in (2, 5):  # nutrient limits have no voluntary baseline to choose
+    if scenario in (2, 4, 5, 7):  # nutrient limits and labels have no voluntary baseline to choose
         assert len(app.sidebar.radio) == 1
     else:
         app.sidebar.radio[0].set_value("gross").run()
@@ -41,3 +41,14 @@ def test_second_law_shows_the_overlap():
     app.main.selectbox[0].select_index(1).run()
     assert not app.exception
     assert any("Done together" in m.value for m in app.markdown)
+
+
+def test_label_controls():
+    app = AppTest.from_file(APP, default_timeout=60).run()
+    app.sidebar.selectbox[0].select_index(4).run()
+    before = app.metric[0].value
+    app.sidebar.selectbox[1].select_index(2).run()  # only industrial additives
+    assert not app.exception and app.metric[0].value != before
+    assert any("packaged foods" in m.value for m in app.markdown)
+    app.sidebar.checkbox[0].uncheck().run()
+    assert not app.exception

@@ -101,7 +101,7 @@ def test_factor_named_twice_uses_one_draw():
              "annual_sales": {"dollars": [1e7, 1e7, 1e7], "share": [0.1, 0.5, 0.9]}}
     from reformcost.engine import _groups
     policy = Policy(name="t", compliance_months=36, ingredient_role="major", product_groups=(group,))
-    *_, upcs, formulas, sales, _, _ = next(_groups(policy, "gross", 2025, np.random.default_rng(0), 1000))
+    *_, upcs, formulas, sales, _, _, _, _ = next(_groups(policy, "gross", 2025, np.random.default_rng(0), 1000))
     assert np.allclose(sales, 1e7 / 10 * formulas / upcs)
 
 

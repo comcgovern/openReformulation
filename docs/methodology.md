@@ -338,6 +338,77 @@ FDA sets separate limits for 163 kinds of food, and USDA's file has one group fo
 
 **Limits that may be out of reach.** The model flags foods where fewer than 1 in 20 products meets a limit today. FDA's draft sodium limits flag none. At 40% lower, 11% of the products over a limit are in flagged foods, including cheddar, mozzarella and pizza. A cap of 5 grams of added sugars per 100 grams flags candy, cookies and cakes. This is only a warning: the cost still assumes each product can be fixed.
 
+## Front-of-package labels
+
+A policy can require a label on the front of the package, for every product or for those that meet a definition. Two are built in.
+
+**FDA's proposed Nutrition Info box (2025).** Every product gets a new label. FDA put this at [$1.3 billion](https://www.fda.gov/media/185202/download), or $0.9 to $1.8 billion, in 2023 dollars. The model's FDA method gives $1.0 billion in the same dollars. The gap is mostly store brands, whose labels are harder to change on schedule. The model counts 23% of products as store brands, from USDA's file. FDA used shares from its labeling model that it did not publish. The model leaves out recipe changes made to escape a "high" rating.
+
+**A label on ultra-processed foods.** This one is theoretical. No one has proposed it.
+
+### The definition
+
+HHS and USDA [proposed a research definition](https://www.foodsafetynews.com/2026/12/link-available-to-file-comments-on-proposed-definition-of-ultra-processed-foods/) in December 2026. A processed food is ultra-processed if it:
+
+- (a) "contains a certified color" or "a nonnutritive sweetener", or
+- (b) contains "a chemical preservative" or "an added ingredient with the physical or technical functional effects described in 21 CFR 170.3(o) that imparts sweetness, flavor, or texture to a food."
+
+Four kinds of food are let off (b), but not (a): infant and medical formula, foods that meet FDA's definition of "healthy", whole foods and combinations of them, and foods with a single ingredient.
+
+The agencies say the definition is for research. According to [Covington](https://www.cov.com/en/news-and-insights/insights/2026/12/hhs-and-usda-propose-federal-research-definition-of-ultra-processed-food), they say it does not by itself establish that a food is harmful, and that states should not rely on it in laws. Comments close January 4, 2027, so it may change. The docket's own copy could not be opened. The text above is from a news site that printed it in full.
+
+**The draft can be read more than one way.** Sugar is a "nutritive sweetener" and spices are "flavoring agents" under [21 CFR 170.3(o)](https://www.ecfr.gov/current/title-21/chapter-I/subchapter-B/part-170/subpart-A/section-170.3), so both seem to count. The agencies also ask whether to exempt "natural herbs, spices, and flavorings", which suggests they do. Others [read it more narrowly](https://www.marlerblog.com/case-news/the-federal-definition-of-ultra-processed-food-is-out-it-is-for-research-only-it-counts-every-sucralose-soda-and-keeps-nitrite-cured-meat-in-and-it-will-not-say-the-word-harm-here-is-the-scorecard/), so that a food made of refined starch, oil, sugar and salt is not ultra-processed. The model offers three readings:
+
+| Reading | What counts | Products covered | One-time cost | Each year after |
+|---|---|---|---|---|
+| As drafted (base case) | Certified colors, low-calorie sweeteners, preservatives, flavors, emulsifiers, thickeners and other texture additives, sugars and syrups, spices, plain starch | 81% | $1.8B | $1.6B |
+| Spices exempt | The same, without spices, herbs and natural flavors | 78% | $1.8B | $1.8B |
+| Additives only | The same, without sugars, spices and plain starch | 72% | $2.0B | $2.0B |
+
+Covering fewer foods does not lower the cost, because more companies then find it possible to escape the label.
+
+**How products are sorted.** The model searches the ingredient lists of 152,605 products. Three calls matter:
+
+- *Not counted:* salt, vinegar, citric acid, cultures, enzymes, natural colors, vitamins, minerals and baking powder. A strict reader might count acids as flavoring.
+- *Whole foods:* the model has no separate test. A food with none of the ingredients above passes by default. Plain bread, cheese and milk do.
+- *Healthy:* the model uses FDA's limits on added sugars, sodium and saturated fat, and requires a whole food first on the list. Labels do not show how much of each food group a product holds, so it lets off somewhat too many.
+
+**Checks.** With additives only, 71% of products in USDA's file are covered. The Chicago paper below found 72% in the same file, using an earlier definition of that kind. In 70 random products read by hand, 2 were clearly sorted wrong. Both causes are fixed. That sample is small, and one person's reading is not a test of the law.
+
+### What companies do
+
+A company can carry the label, change the recipe to avoid it, or drop the product.
+
+**Avoiding the label means removing every reason for it.** Only 10% of covered products have a single reason. One color, preservative, flavor or additive counts as a functional change. Sugar, low-calorie sweeteners, or two or more reasons count as a major one. This is a judgment.
+
+**Some foods cannot avoid it.** Where fewer than 1 in 20 products goes without the label today, the model rules out a recipe change. That covers 60% of labeled products, such as cookies, candy, ice cream and flavored chips. The cut-off is a judgment.
+
+**How much less a labeled product sells** drives the choice. No study of real sales under an ultra-processed label was found. The model uses 0 to 26%, most likely 10%, compared with an unlabeled product of the same kind:
+
+- In Chile, warnings on sugar, calories, sodium and saturated fat cut sales by 26% for cereal and 10% for soft drinks ([Barahona et al.](https://business.columbia.edu/sites/default/files-efs/citation_file_upload/foodlabels_policy.pdf)).
+- In Ecuador, labels had almost no effect on what people bought, according to the Chicago paper.
+- Trials measure what people say they would buy. A warning lowered that among 4,107 US Latino adults ([DOI](https://doi.org/10.1016/j.amepre.2026.108643)). Adding one to existing nutrient warnings made no significant difference in Brazil ([DOI](https://doi.org/10.1186/s12966-024-01664-w)). Both are from PubMed.
+
+| Labeled products sell | One-time cost | Each year after | Sales reformulated |
+|---|---|---|---|
+| The same | $1.2B | none | 0% |
+| 5% less | $1.3B | $0.02B | 6% |
+| 10% less | $1.6B | $1.2B | 17% |
+| 26% less | $4.3B | $3.7B | 35% |
+
+**Lost sales are not in the total.** When a label moves shoppers from one cereal to another, one company's loss is another's gain. In the base case labeled products lose about $3.5B in profit over their lives. The model shows this separately. It assumes people still buy as much cereal, which is what Barahona et al. found in Chile. Once most rivals carry the label too, a labeled product loses less compared with today, but escaping the label is still worth as much.
+
+**Checking every product.** Companies must work out which products need the label, including those that do not. The model uses $1,500 per product, from $376 to $3,084. The range is USDA's for simple cases under its bioengineered food rule, as reported in the Chicago paper. USDA's own document was not checked. This adds about $0.5B, and is probably high for companies with many similar recipes.
+
+### Comparison with the Chicago estimate
+
+[Philipson, Fisher and Zhang](https://bpb-us-w2.wpmucdn.com/voices.uchicago.edu/dist/d/3128/files/2026/10/Economic-Costs-of-UPF-Labels-Oct-18th.pdf) (October 2026) estimated a similar label before the federal draft came out. They got $14.2 billion a year, or $6.7 to $7.7 billion at first-year rates of change. This model gives $1.3 billion a year on the same terms (10 years at 3%), with a range of $0.1 to $4.0 billion. Two things explain most of the gap:
+
+- **Cost per recipe.** They use FDA's $1.2 million. This model's average is about $275,000. [Why](#why-rtis-costs-are-high)
+- **How many recipes change.** They apply Chile's rate, 26% of labeled products, to all of about 260,000 recipes. That rate comes from [a study](https://doi.org/10.1186/s12916-025-03878-6) (via PubMed) of "the best-selling packaged foods and beverages". This model has about 1% of products changing, but they hold 19% of sales. The two may be closer than they look, since both say it is best sellers that change.
+
+If 26% of all recipes did change, at this model's cost, recipe changes alone would come to about $15 billion once, or $1.8 billion a year over 10 years, plus higher ingredient costs. So the count of recipes matters a great deal, and this model could be too low. Chile's limits could often be met by cutting one nutrient. This label would mean removing every trigger, which points the other way.
+
 ## Overlapping laws
 
 A product that breaks two rules can be changed once for both. The model can combine two national laws and count each product once, using the harder of the two changes. Both are treated as due at the sooner deadline.
@@ -364,6 +435,8 @@ Nutrient limits have one baseline, because there is no list of pledges for them.
 | Brominated vegetable oil, cost per formula, matching FDA's scope | $103,000 | $88,000 | No |
 | Candy's share of dyed products, 2025 | 37%, including desserts | 33%, candy only | Yes |
 | FDA's sodium targets, FDA method | $12.0B | $7.4B (3.3 to 13.6), different targets | No |
+| FDA's Nutrition Info box, new labels only (2023 dollars) | $1.0B | $1.3B (0.9 to 1.8) | No |
+| Share of products with ultra-processed additives | 71% | 72%, a similar definition | No |
 | Canada's front-of-package label rule, one label | $7,600 | about $21,600 | No |
 
 The product counts come from 2025 scanner data in RTI's [report for the National Confectioners Association](https://candyusa.com/wordpress/wp-content/uploads/2026/07/Natural-Colorant-Roadmap_Digital.pdf). Before scaling, the model was about 40% too high for the four most common dyes.
@@ -378,7 +451,7 @@ FDA's vegetable oil total is $106,000. The table leaves out $18,000 of extra tes
 
 **A labeling problem in FDA's GRAS analysis.** [Table 24](https://www.fda.gov/media/194138/download) is marked as 2024 dollars, but all nine figures match averages of RTI's costs in 2014 dollars. FDA's text applies the inflation update afterward, to reach $0.53 million. An earlier version of this model mixed the two and understated costs by firm size.
 
-The front-of-package *labeling* total was not reproduced exactly. It depends on private-label shares by category that FDA did not publish. With private label at 33% of products, the model comes to about $1.2B against FDA's $1.3B.
+The front-of-package *labeling* total was not reproduced exactly: $1.0B against FDA's $1.3B. It depends on private-label shares by category that FDA did not publish. With private label at 33% of products, the model comes to about $1.2B against FDA's $1.3B.
 
 ## Evidence considered and not used
 
@@ -397,7 +470,8 @@ The front-of-package *labeling* total was not reproduced exactly. It depends on 
 9. **Yearly costs rest on thin evidence.** One supplier's price ratio for dyes and one cereal study for major changes. For sodium, the price of salt is solid but the allowance for flavor and shelf life is judgment. For other changes, all judgment.
 10. **Restaurants and other food service are not counted,** except for school yogurt and milk.
 11. **Only the first round is modeled.** The model does not cover price changes, shifts in what people buy, or health benefits.
-12. **The core cost is built from judgments.** Prices and pay are current, but most of the hours are estimates. Doubling every hour raises the dye ban's one-time cost by 36%. Halving them lowers it by 21%.
+12. **The ultra-processed label rests on two guesses:** how much less a labeled product sells, and how many products could avoid the label. Ingredient lists also do not say why an ingredient was added, which is what the draft definition turns on.
+13. **The core cost is built from judgments.** Prices and pay are current, but most of the hours are estimates. Doubling every hour raises the dye ban's one-time cost by 36%. Halving them lowers it by 21%.
 13. **The three levels of difficulty are RTI's.** They were written for swapping an ingredient. Using them for nutrient cuts is a stretch.
 14. **Some foods cannot meet a limit at any price.** The model treats every cut as possible. For cookies and candy, that is doubtful. The app and command line warn when a limit looks out of reach.
 15. **Matching by name makes mistakes.** About 1 in 12 products in a hand check was put in the wrong food type.

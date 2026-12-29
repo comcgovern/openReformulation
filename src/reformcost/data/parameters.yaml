@@ -24,6 +24,13 @@ sources:
   alm2024: {title: "Argente, Lee and Moreira, The Life Cycle of Products: Evidence and Implications, Journal of Political Economy 132(2), 2024 (figures from the working paper, Table 1 and section 4)", url: "https://economics.yale.edu/sites/default/files/paper_accessible.pdf"}
   hrw2016: {title: "Hottman, Redding and Weinstein, Quantifying the Sources of Firm Heterogeneity, Quarterly Journal of Economics 131(3), 2016 (figures from the working paper, Table 1)", url: "https://www.princeton.edu/~reddings/papers/SourcesFirmSuccess.pdf"}
   ucupf: {title: "Philipson, Fisher and Zhang, An Analysis of the Economic Effects of a Federal Ultra-Processed Food Label (October 2026)", url: "https://bpb-us-w2.wpmucdn.com/voices.uchicago.edu/dist/d/3128/files/2026/10/Economic-Costs-of-UPF-Labels-Oct-18th.pdf"}
+  upfdraft: {title: "HHS and USDA, proposed research definition of ultra-processed food (December 2026, docket FDA-2025-N-1793), as printed in full by Food Safety News", url: "https://www.foodsafetynews.com/2026/12/link-available-to-file-comments-on-proposed-definition-of-ultra-processed-foods/"}
+  upfcov: {title: "Covington, HHS and USDA Propose Federal Research Definition of Ultra-Processed Food (December 2026)", url: "https://www.cov.com/en/news-and-insights/insights/2026/12/hhs-and-usda-propose-federal-research-definition-of-ultra-processed-food"}
+  healthy: {title: "FDA, conditions for the claim healthy, 21 CFR 101.65(d)", url: "https://www.ecfr.gov/current/title-21/chapter-I/subchapter-B/part-101/subpart-D/section-101.65"}
+  effects: {title: "FDA, physical or technical functional effects of food ingredients, 21 CFR 170.3(o)", url: "https://www.ecfr.gov/current/title-21/chapter-I/subchapter-B/part-170/subpart-A/section-170.3"}
+  chilebest: {title: "Rebolledo et al., best-selling packaged foods in Chile after full implementation of its label law, BMC Medicine 23:46, 2025 (via PubMed)", url: "https://doi.org/10.1186/s12916-025-03878-6"}
+  upftrial: {title: "Trial of ultra-processed food warnings with 4,107 US Latino adults, American Journal of Preventive Medicine (via PubMed)", url: "https://doi.org/10.1016/j.amepre.2026.108643"}
+  upfbrazil: {title: "Trial of adding an ultra-processed food warning to nutrient warnings in Brazil (via PubMed)", url: "https://doi.org/10.1186/s12966-024-01664-w"}
   fdf2026: {title: "Argon & Co for the Food and Drink Federation, Operational Realities of Healthier Product Innovation (UK, September 2026)", url: "https://www.fdf.org.uk/fdf/resources/publications/reports/operational-realities-of-healthier-product-innovation/"}
   milkbids: {title: "Park Hill School District (MO), Dairy/Juice Pricing 2025-2026", url: "https://boe.parkhill.k12.mo.us/attachments/bf23e34e-3247-47c3-83a1-d23104a9ee23.pdf"}
   bea: {title: "BEA, Personal Consumption Expenditures by Type of Product, Underlying Detail Table 2.4.5U (published December 23, 2026)", url: "https://apps.bea.gov/national/Release/XLS/Underlying/Section2All_xls.xlsx"}
@@ -284,6 +291,15 @@ labeling:
     note: "FDA gives 12 months: 89% branded, 95% private label; 36 months: 0% and 43%. The model interpolates with a square-root curve that reaches zero at the month shown and reproduces those four points."
     zero_at_months: {branded: 24, private_label: 42}
   private_label_share: {value: 0.23, source: fdc, grade: C, note: "Share of 2023+ products whose brand owner is a retailer or wholesaler. Only used when a policy does not supply its own split."}
+
+# Labels on the front of the package.
+front_label:
+  uncoordinated: {low: 6290, value: 12240, high: 21580, dollar_year: 2023, source: fop, grade: B, note: "Per UPC, major label change. Average of FDA's ten food categories, weighted by products."}
+  coordinated: {low: 540, value: 1810, high: 4070, dollar_year: 2023, source: fop, grade: B, note: "The same, when folded into a planned redesign."}
+  # Finding out whether a product needs the label. Paid for every product, labeled or not.
+  checking: {low: 376, value: 1500, high: 3084, dollar_year: 2025, source: ucupf, grade: C, note: "Per UPC, including legal review. The range is USDA's for simple cases under the bioengineered food rule, as reported by ucupf, which picked the center. Not adjusted for inflation, because the dollar year of the center is not stated."}
+  # A recipe change is taken to be possible only for foods where at least this share of products avoids the label today.
+  unlabeled_share_needed: {value: 0.05, source: model, grade: D, note: "Judgment. If almost nobody sells the food without a trigger, removing them all probably makes a different food."}
 
 prevalence_uncertainty: {low: 0.8, value: 1.0, high: 1.3, source: model, grade: D, note: "Multiplier on the share of products affected. FoodData Central is voluntary, not sales weighted, and lags the market. For dyes, where scanner data exist, the unadjusted count is about 40% too high, so bans on other ingredients may be overstated too."}
 

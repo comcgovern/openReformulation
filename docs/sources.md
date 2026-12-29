@@ -54,6 +54,12 @@ This is a plain account of what was used, not legal advice.
 | [Park Hill School District milk prices, 2025-2026](https://boe.parkhill.k12.mo.us/attachments/bf23e34e-3247-47c3-83a1-d23104a9ee23.pdf) | School milk price | Public record. Prices cited |
 | [World Bank GDP deflator](https://data.worldbank.org/indicator/NY.GDP.DEFL.ZS?locations=US) | Inflation | CC BY 4.0, attribution required |
 
+| [HHS and USDA draft definition of ultra-processed food, 2026](https://www.foodsafetynews.com/2026/12/link-available-to-file-comments-on-proposed-definition-of-ultra-processed-foods/), as printed by Food Safety News | Which products a theoretical label covers | Federal text, public domain in the US |
+| [21 CFR 101.65(d)](https://www.ecfr.gov/current/title-21/chapter-I/subchapter-B/part-101/subpart-D/section-101.65) and [21 CFR 170.3(o)](https://www.ecfr.gov/current/title-21/chapter-I/subchapter-B/part-170/subpart-A/section-170.3) | The "healthy" exception and the list of functional effects | Same |
+| [Covington summary](https://www.cov.com/en/news-and-insights/insights/2026/12/hhs-and-usda-propose-federal-research-definition-of-ultra-processed-food) | What the agencies say the definition is for | Copyrighted. Findings cited |
+| [Philipson, Fisher and Zhang, 2026](https://bpb-us-w2.wpmucdn.com/voices.uchicago.edu/dist/d/3128/files/2026/10/Economic-Costs-of-UPF-Labels-Oct-18th.pdf) | Cost of checking a product, comparison for the ultra-processed label | Copyrighted. Single figures cited |
+| Trials in the [US](https://doi.org/10.1016/j.amepre.2026.108643) and [Brazil](https://doi.org/10.1186/s12966-024-01664-w), and [Rebolledo et al., 2025](https://doi.org/10.1186/s12916-025-03878-6) (all via PubMed) | Effect of an ultra-processed warning, products changed in Chile | Copyrighted. Findings cited |
+
 US federal works are not protected by US copyright ([17 U.S.C. 105](https://www.law.cornell.edu/uscode/text/17/105)). Copyright can still apply abroad, and federal documents can contain third-party material.
 
 ## What was left out, and why
@@ -72,4 +78,4 @@ The project uses only material open to any member of the public.
 
 ## Rebuilding the product data
 
-`src/reformcost/data/fdc_prevalence.csv` is a summary of about 436,000 products. It holds counts only, with no product or brand names. `fdc_nutrients.csv.gz` has one row for each of 152,605 products posted since 2023, with food type, serving size, calories, sodium, added and total sugars, saturated fat, private label, dye pledge and any of the 17 tracked additives, also without names. To rebuild them from the full USDA download, see `scripts/build_fdc_extract.py`.
+`src/reformcost/data/fdc_prevalence.csv` is a summary of about 436,000 products. It holds counts only, with no product or brand names. `fdc_nutrients.csv.gz` has one row for each of 152,605 products posted since 2023, with food type, serving size, calories, sodium, added and total sugars, saturated fat, private label, dye pledge and any of the 17 tracked additives, along with the kinds of ingredient that could make it ultra-processed, also without names. To rebuild them from the full USDA download, see `scripts/build_fdc_extract.py`.

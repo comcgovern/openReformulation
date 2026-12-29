@@ -6,9 +6,11 @@ import pandas as pd
 import streamlit as st
 
 from reformcost import Policy, estimate, load_policy, overlap, scale_limits, sensitivity, steps
+from reformcost.engine import READING_NAMES
 from reformcost.ingredients import SUBSTANCES
 from reformcost.params import load
-from reformcost.products import DAILY_VALUES, MOSTLY_THE_NUTRIENT, NUTRIENTS, rarely_met
+from reformcost.products import DAILY_VALUES, MOSTLY_THE_NUTRIENT, NUTRIENTS, from_definition, rarely_met
+from reformcost.upf import READINGS
 
 st.set_page_config(page_title="Food reformulation cost model", layout="wide")
 
@@ -17,12 +19,14 @@ PRESETS = {
     "2024 school meals rule: yogurt and flavored milk": "school_added_sugars_2024",
     "FDA's draft sodium targets": "sodium_targets_2024",
     "West Virginia's dye ban": "wv_hb2354",
+    "A label on ultra-processed foods (theoretical)": "upf_label",
+    "FDA's proposed Nutrition Info box": "fda_nutrition_box_2025",
     "Your own ingredient ban": "ban",
     "Your own nutrient limit": "limit",
 }
 BASES = {"serving": "Per serving", "100g": "Per 100 g or 100 mL", "100kcal": "Per 100 calories"}
 ROLES = {
-    "by_cut": "Set by how much must come out",
+    "by_cut": "Set product by product",
     "minor_nonfunctional": "Minor, easy to replace",
     "minor_functional": "Minor, but affects taste, color or shelf life",
     "major": "Major ingredient",
@@ -96,6 +100,23 @@ with st.sidebar:
                                         "target for the average of all products weighted by sales. The model uses a simple "
                                         "average, since the label data have no sales.")
             policy = policy.with_(meet_averages=averages)
+        if policy.definition in READINGS:
+            readings = {READING_NAMES[r]: r for r in READINGS}
+            reading = st.selectbox("What counts as ultra-processed?", list(readings),
+                                   help="The draft counts ingredients that add sweetness, flavor or texture. Read as written, that "
+                                        "takes in sugar, spices and starch. The agencies ask whether to exempt natural herbs, spices "
+                                        "and flavorings. The last choice counts colors, sweeteners, preservatives, flavors, "
+                                        "emulsifiers and thickeners.")
+            loss = st.slider("How much less does a labeled product sell? (%)", 0, 50, (0, 26), key="upf-loss",
+                             help="Compared with an unlabeled product of the same kind. No study of real sales under this label "
+                                  "was found. Chile's warnings cut sales by 10% for soft drinks and 26% for cereals. In Ecuador, "
+                                  "labels had almost no effect.")
+            low, high = loss[0] / 100, loss[1] / 100
+            policy = policy.with_(
+                definition=readings[reading], label_sales_loss=(low, min(max(low, 0.1), high), high),
+                check_every_product=st.checkbox("Count the cost of checking every product", value=True,
+                                                help="Every product has to be checked against the definition, including those that turn "
+                                                     "out not to need the label."))
     else:
         chosen = st.multiselect("Ingredients to ban", SUBSTANCES, default=["bha", "bht"], format_func=LABELS.get)
         if not chosen:
@@ -106,7 +127,7 @@ with st.sidebar:
                         notes=("Counts include any ingredient that is already banned or being phased out.",))
     months = st.slider("Months to comply", 6, 60, policy.compliance_months, key=f"months-{preset}",
                        help="Costs rise as the deadline gets shorter: from 36 months for large firms and 24 months for others.")
-    roles = [r for r in ROLES if r != "by_cut" or policy.limits]
+    roles = [r for r in ROLES if r != "by_cut" or policy.limits or policy.definition]
     role = st.selectbox("How hard is the change?", roles, index=roles.index(policy.ingredient_role),
                         format_func=ROLES.get, key=f"role-{preset}")
     exceptions = [g["name"] for g in policy.product_groups if g.get("role", policy.ingredient_role) != policy.ingredient_role]
@@ -114,7 +135,7 @@ with st.sidebar:
         st.caption(f"{len(exceptions)} of {len(policy.product_groups)} product groups use a different role. "
                    "Choosing another role here applies it to every group.")
     policy = policy.with_(compliance_months=months)
-    if not policy.product_groups:
+    if not policy.product_groups and not policy.definition:
         covered = st.number_input("Share of US sales covered (%)", 0.1, 100.0, 100 * policy.market_share, step=5.0,
                                   format="%.1f", key=f"share-{preset}",
                                   help="100 for a national law. For a state law, use the state's share of the US "
@@ -132,10 +153,10 @@ with st.sidebar:
 
     st.header("Estimate")
     baseline = "incremental"
-    if not policy.limits:  # no data on voluntary nutrient changes
+    if not policy.limits and not policy.definition:  # no data on voluntary nutrient changes
         baseline = st.radio("Count which changes?", list(BASELINES), format_func=BASELINES.get)
     method = st.radio("Method", list(METHODS), format_func=METHODS.get,
-                      help="FDA method: every product is reformulated at full cost. Expanded: changes several of "
+                      help="FDA method: every product is reformulated at full cost, or relabeled if the policy is a label. Expanded: changes several of "
                            "RTI's assumptions and adds yearly costs. The What changes tab shows the effect of each.")
     year = st.selectbox("Dollar year", sorted(load()["deflator"]["values"], reverse=True))
 
@@ -206,7 +227,7 @@ cols = st.columns([1.1, 1.7, 1.2, 1])
 cols[0].metric("One-time cost to industry", money(total["median"]))
 cols[1].metric("5th to 95th percentile", f"{money(total['p5'])} to {money(total['p95'])}")
 ongoing = result.summary().loc["ongoing"]
-cols[2].metric("Added cost each year after", money(ongoing["median"]) if ongoing["median"] else "Not counted")
+cols[2].metric("Added cost each year after", money(ongoing["median"]) if ongoing["median"] else "None" if policy.definition else "Not counted")
 upcs = result.counts["upcs"]
 cols[3].metric("Products affected", f"{round(upcs, -3 if upcs >= 10_000 else -1):,.0f}")
 
@@ -217,10 +238,26 @@ if ongoing["median"]:
              f"The model expects it to drift to about {money(result.summary().loc['ongoing_year_10', 'median'])} after ten years. "
              f"Over 10 years at a 7% discount rate, one-time and yearly costs together come to "
              f"**{money(result.annualized(0.07)['median'])} a year**.")
-st.write(f"The {'FDA' if other == 'fda' else 'expanded'} method gives **{money(alternative)}** in one-time cost. "
-         "The FDA method reformulates every product at full cost. The expanded method lets companies share work "
-         "across similar products and drop products not worth fixing. It also builds the cost of one recipe from staff "
-         "hours, wages and posted prices, which comes to less than half of RTI's figure for all but the smallest companies.")
+if policy.definition:
+    pieces = result.summary()["median"]
+    if policy.definition in READINGS:
+        table = from_definition(policy.definition)
+        stuck = table.loc[~table["can_change"], "upcs"].sum() / table["upcs"].sum()
+        st.write(f"The label would go on **{table['upcs'].sum() / sum(v['upcs'] for v in load()['categories']['values'].values()):.0%} of packaged foods**. "
+                 f"For {stuck:.0%} of those, the model rules out a recipe change, because fewer than 1 in 20 products of "
+                 "that kind avoids the label today.")
+    if pieces["label_shift"]:
+        st.write(f"Labeled products would also lose about {money(pieces['label_shift'])} in profit over their lives. Most of it would go "
+                 "to unlabeled products, so it is left out of the cost to industry.")
+if policy.definition:
+    st.write(f"The {'FDA' if other == 'fda' else 'expanded'} method gives **{money(alternative)}** in one-time cost. The FDA method "
+             "relabels every product and changes no recipe. The expanded method lets companies change a recipe to avoid the "
+             "label, and leaves out products due to be retired.")
+else:
+    st.write(f"The {'FDA' if other == 'fda' else 'expanded'} method gives **{money(alternative)}** in one-time cost. "
+             "The FDA method reformulates every product at full cost. The expanded method lets companies share work "
+             "across similar products and drop products not worth fixing. It also builds the cost of one recipe from staff "
+             "hours, wages and posted prices, which comes to less than half of RTI's figure for all but the smallest companies.")
 if policy.limits:
     share, foods = rarely_met(policy.active_limits)
     if share >= 0.01:
@@ -261,7 +298,7 @@ breakdown, what_if, versions, assumptions = st.tabs(
 with breakdown:
     by_group = result.by_group.assign(cost=result.by_group["total"] / 1e6)
     st.altair_chart(bars(by_group, "group"), width="stretch")
-    table = by_group.assign(**{c: by_group[c] / 1e6 for c in ("reformulation", "labeling", "lost_products", "ongoing",
+    table = by_group.assign(**{c: by_group[c] / 1e6 for c in ("reformulation", "labeling", "checking", "lost_products", "ongoing",
                                                                   "sales_per_product", "breakeven_sales")})
     table[["share_dropped", "share_of_sales_dropped"]] *= 100
     shown = {"group": "Product group", "upcs": "Products", "reformulation": "Reformulation ($M)",
@@ -272,6 +309,8 @@ with breakdown:
                  "sales_per_product": "Sales per product ($M)", "breakeven_sales": "Break-even sales ($M)",
                  "reformulation": "Reformulation ($M)", "labeling": "Labels ($M)",
                  "lost_products": "Lost profit ($M)"}
+        if policy.check_every_product:
+            shown["checking"] = "Checking ($M)"
         st.caption("Break-even sales are the average yearly sales a product needs before the change is worth making.")
         st.caption("The share of products dropped is the least certain output. Most dropped products are "
                    "very low sellers. Products due to be retired anyway are not counted. Lost profit is what "
@@ -286,13 +325,17 @@ with breakdown:
     table = table[list(shown)].rename(columns=shown)
     st.dataframe(table.style.format({c: "{:,.0f}" if c == "Products" else "{:,.1f}" for c in table.columns[1:]}),
                  hide_index=True, width="stretch")
-    if policy.limits:
+    if policy.limits or policy.definition in READINGS:
         by_role = result.by_role.assign(total=result.by_role["total"] / 1e6, role=result.by_role["role"].map(ROLES),
                                         share_dropped=result.by_role["share_dropped"] * 100)
         by_role = by_role[["role", "upcs", "total", "share_dropped"]].rename(columns={
             "role": "Kind of change", "upcs": "Products", "total": "Total ($M)", "share_dropped": "Dropped (%)"})
         st.dataframe(by_role.style.format({c: "{:,.0f}" for c in by_role.columns[1:]}), hide_index=True, width="stretch")
-        if policy.ingredient_role == "by_cut":
+        if policy.definition:
+            st.caption("Avoiding the label means removing every reason for it. One color, preservative, flavor or additive counts as "
+                       "a minor change. Sugar, low-calorie sweeteners, or two or more reasons count as a major one. This is a "
+                       "judgment.")
+        elif policy.ingredient_role == "by_cut":
             st.caption("Cutting up to 10% of the nutrient counts as easy. Cutting more than 40% of the sodium, or 30% of the "
                        "sugar or saturated fat, counts as a major change. These cut-offs are judgments.")
     st.caption("Each figure is a median, so parts may not add exactly to totals.")
@@ -333,7 +376,7 @@ with versions:
                                           "upcs": "Products"}).style.format(precision=0, thousands=","),
                  hide_index=True, width="stretch")
     others = {k: v for k, v in PRESETS.items() if v in ("hr5027_food_dyes", "sodium_targets_2024") and v != preset}
-    if not policy.product_groups and policy.market_share == 1 and policy.ingredient_role in ("by_cut", "minor_functional"):
+    if not policy.product_groups and not policy.definition and policy.market_share == 1 and policy.ingredient_role in ("by_cut", "minor_functional"):
         st.subheader("Two laws at once")
         st.write("A product that breaks two rules can be changed once for both. Adding up separate estimates counts it twice.")
         second = st.selectbox("Second law", [None, *others], format_func=lambda k: k or "None")

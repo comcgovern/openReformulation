@@ -19,6 +19,7 @@ import pandas as pd
 from .costs import ROLES
 from .ingredients import CERTIFIED_COLORS, SUBSTANCES
 from .params import load
+from .upf import READINGS, change_needed, is_upf
 
 PLEDGED_SUBSTANCES = frozenset(CERTIFIED_COLORS.values())  # pledges cover certified colors only
 
@@ -96,7 +97,53 @@ def nutrient_table() -> pd.DataFrame:
     table["dye_pledge"] = table["dye_pledge"].astype(bool)
     lists = {s: frozenset(s.split(";")) for s in table["substances"].dropna().unique()}
     table["substances"] = [lists.get(s, frozenset()) for s in table["substances"]]
+    reasons = {s: frozenset(s.split(";")) for s in table["triggers"].dropna().unique()}
+    table["triggers"] = [reasons.get(s, frozenset()) for s in table["triggers"]]
+    table["let_off"] = table["let_off"].astype(bool)
     return table
+
+
+EVERY_PRODUCT = "every_product"
+DEFINITIONS = (*READINGS, EVERY_PRODUCT)
+
+
+def labeled_products(definition: str) -> pd.Series:
+    """Which products a front-of-package label would go on."""
+    table = nutrient_table()
+    if definition == EVERY_PRODUCT:
+        return pd.Series(True, index=table.index)
+    return pd.Series([is_upf(t, off, definition) for t, off in zip(table["triggers"], table["let_off"])], index=table.index)
+
+
+@lru_cache(maxsize=8)
+def from_definition(definition: str, smallest: int = 20) -> pd.DataFrame:
+    """UPCs that need a label, by category, private label, kind of change and whether a change could work.
+
+    `can_change` is false for foods in which hardly any product avoids the label today, such as
+    cookies when sugar counts. `labeled` is the average share of labeled products among those
+    sold as the same food.
+    """
+    table = nutrient_table()
+    hit = labeled_products(definition)
+    food = table["type"].astype(object).fillna(table["food"].astype(object))
+    by_food = hit.groupby(food).agg(["mean", "size"])
+    least = load()["front_label"]["unlabeled_share_needed"]["value"]
+    share = food.map(by_food["mean"]).astype(float)
+    # Too few products to judge: go by the category.
+    judged = share.where(food.map(by_food["size"]) >= smallest, table["category"].map(hit.groupby(table["category"]).mean()).astype(float))
+    if definition == EVERY_PRODUCT:
+        role = pd.Series("major", index=table.index)
+    else:
+        kinds = {t: change_needed(t, definition) for t in set(table["triggers"])}
+        role = table["triggers"].map(kinds)
+    over = table.loc[hit, ["category", "private_label"]].assign(
+        role=role[hit], can_change=judged[hit] <= 1 - least, labeled=share[hit], pledged=False)
+    keys = ["category", "private_label", "role", "can_change", "pledged"]
+    out = over.groupby(keys, as_index=False).agg(upcs=("labeled", "size"), labeled=("labeled", "mean"))
+    out["share_of_category"] = out["upcs"] / out["category"].map(table["category"].value_counts()).astype(float)
+    universe = {c: v["upcs"] for c, v in load()["categories"]["values"].items()}
+    out["upcs"] = out["share_of_category"] * out["category"].map(universe).astype(float)
+    return out
 
 
 def _matched(table: pd.DataFrame, foods: Iterable[str]) -> pd.Series:

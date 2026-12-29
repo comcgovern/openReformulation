@@ -72,9 +72,12 @@ def uncoordinated_share(months: int, private_label: bool) -> float:
     return math.sqrt(max(0.0, end - months) / (end - 9))
 
 
-def label_cost(kind: str, dollar_year: int) -> tuple[float, float, float]:
-    """(low, central, high) cost per UPC; kind is 'uncoordinated' or 'coordinated'."""
-    p = load()["labeling"][kind]
+def label_cost(kind: str, dollar_year: int, front: bool = False) -> tuple[float, float, float]:
+    """(low, central, high) cost per UPC; kind is 'uncoordinated' or 'coordinated'.
+
+    `front` is for a redesign of the front of the package, not a change to the small print.
+    """
+    p = (load()["front_label"] if front else load()["labeling"])[kind]
     return tuple(inflate(p[k], p["dollar_year"], dollar_year) for k in ("low", "value", "high"))
 
 
@@ -99,8 +102,15 @@ _GRID = np.linspace(-9, 9, 6001)
 _CDF = np.array([0.5 * math.erfc(-x / math.sqrt(2)) for x in _GRID])
 
 
+_PER_UNIT = (len(_GRID) - 1) / (_GRID[-1] - _GRID[0])
+_RISE = np.append(np.diff(_CDF), 0.0)
+
+
 def normal_cdf(x: np.ndarray | float) -> np.ndarray:
-    return np.interp(x, _GRID, _CDF)
+    # The grid is even, so the position can be worked out instead of searched for as np.interp does.
+    position = np.clip((np.asarray(x, dtype=float) - _GRID[0]) * _PER_UNIT, 0, len(_GRID) - 1)
+    below = position.astype(np.intp)
+    return _CDF[below] + _RISE[below] * (position - below)
 
 
 def choose(tiers: list[tuple[float, list[tuple[np.ndarray, np.ndarray]]]], mean_value: np.ndarray,

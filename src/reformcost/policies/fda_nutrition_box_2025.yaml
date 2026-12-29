@@ -1,0 +1,13 @@
+name: "FDA's proposed front-of-package Nutrition Info box (2025)"
+description: >-
+  FDA proposed in January 2025 that most packaged foods show on the front of the package
+  whether they are low, medium or high in saturated fat, sodium and added sugars. This
+  counts the new labels only. It leaves out recipe changes to escape a "high" rating.
+compliance_months: 36
+# FDA counted 322,326 products. A few kinds of food would be exempt.
+definition: every_product
+ingredient_role: by_cut
+sources: [fop, fdc]
+notes:
+  - "FDA put this at $1.3 billion, or $0.9 to $1.8 billion, in 2023 dollars. The FDA method here gives less, mainly because the model counts fewer store brands, whose labels are harder to change on schedule."
+  - "Chile's warnings led companies to change many recipes. FDA's box might too, at a cost not counted here."

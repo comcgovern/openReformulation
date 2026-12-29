@@ -16,6 +16,7 @@ Last reviewed December 2026. Items marked **tested** were checked with data or a
 - **Overlapping laws** and **versions of a rule** can be compared in the app. [How](methodology.md#overlapping-laws)
 - **Food prices by category** now set the yearly cost of cutting sodium. The total barely moved
 - **Mix of dyed products** corrected. Candy had too much weight
+- **Front-of-package labels:** FDA's proposed box, and a theoretical label on ultra-processed foods. [How](methodology.md#front-of-package-labels)
 
 ## Do first
 
@@ -72,6 +73,8 @@ The model already knows what a change costs at each size of company. It does not
 | Product counts | FDA's count includes discontinued products. Only dyes have been checked against sales | Test the same correction on other ingredients |
 | How companies respond to state laws | Depends on the cost of a separate version, which is a judgment | Accounts from companies that sell state versions |
 | Sales kept after dropping a product | From peanut butter. Moves the dye estimate by 6% to 8% either way | The same study for other foods |
+| Sales lost to an ultra-processed label | No study of real sales. Moves the one-time cost from $1.2B to $4.3B | A study of real purchases |
+| Which foods could avoid that label | A rule of thumb: at least 1 in 20 products does today | Food science evidence by food |
 | School product counts | Mostly judgments | Published district bids and state contracts |
 | Chance of failure | A judgment: 25% extra work. In a [UK industry survey](https://www.fdf.org.uk/fdf/resources/publications/reports/operational-realities-of-healthier-product-innovation/), 69% of companies had a reformulated product fail to launch or be pulled | A failure rate per project |
 | Hours for each step | Mostly judgments. Half to twice the hours moves the dye estimate from -21% to +36% | Review by people who have run projects |
@@ -114,10 +117,10 @@ Dyes, school dairy and sodium exercise only part of the model. These would cover
 | Canada's front-of-package label | Choosing between a label and a new recipe | Canada assumed 20% of products would be reformulated |
 | A preservative ban | Food safety and shelf life | None found |
 | A new allergen | Cleaning, separate production lines, adding the allergen | None found |
-| Ultra-processed food limits | Several ingredients at once | None found |
+| Selling limits on ultra-processed foods, as in schools | Several ingredients at once, with no option to add a label | None found |
 | USDA's [proposed school meals rule](https://www.govinfo.gov/content/pkg/FR-2026-12-04/html/2026-24643.htm), December 2026 | Overlapping limits in one market | USDA estimates $1.5 billion a year for the whole rule, which is not a cost to manufacturers |
 
-USDA's proposal covers grains high in added sugars, a lower weekly sugar limit, sweeteners, fried foods and more whole grains. It cites industry feedback that reformulating takes about three years. Comments close January 4, 2027. The federal [draft definition of ultra-processed food](https://www.traceone.com/resources/plm-compliance-blog/proposed-us-ultra-processed-food-definition-formulas) closes the same day.
+USDA's proposal covers grains high in added sugars, a lower weekly sugar limit, sweeteners, fried foods and more whole grains. It cites industry feedback that reformulating takes about three years. Comments close January 4, 2027. The federal [draft definition of ultra-processed food](https://www.traceone.com/resources/plm-compliance-blog/proposed-us-ultra-processed-food-definition-formulas) closes the same day. The label case should be rerun if the final version differs.
 
 **Tested:** a simple word search shows how many products posted since 2023 list other ingredients that laws may target:
 
