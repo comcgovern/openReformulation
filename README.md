@@ -12,12 +12,14 @@ One-time cost to industry, 2025 dollars. Brackets show the 5th to 95th percentil
 
 | Policy | Added by the policy | Including voluntary changes |
 |---|---|---|
-| H.R. 5027, proposed ban on nine dyes and titanium dioxide, expanded method | $11.5B ($7.1B to $17.9B) | $13.7B ($8.4B to $21.2B) |
-| Same bill, FDA method | $22.5B ($13.6B to $34.6B) | $26.6B ($16.1B to $40.9B) |
-| 2024 school meals rule, added sugars limits on yogurt and flavored milk, expanded method | $91M ($55M to $141M) | $145M ($89M to $226M) |
+| H.R. 5027, proposed ban on nine dyes and titanium dioxide, expanded method | $7.1B ($4.4B to $10.9B) | $8.4B ($5.3B to $12.9B) |
+| Same bill, FDA method | $15.9B ($9.7B to $23.6B) | $18.8B ($11.5B to $27.9B) |
+| 2024 school meals rule, added sugars limits on yogurt and flavored milk, expanded method | $95M ($57M to $147M) | $151M ($94M to $236M) |
 | Same rule, FDA method | $222M ($121M to $402M) | $288M ($163M to $496M) |
 
-One choice matters more than anything in those ranges: whether swapping a dye is treated as an easy or a hard change. If easy, the dye ban costs about $3.0B under the expanded method. If it is as hard as replacing a major ingredient, about $23B. The base case is in between.
+One choice matters more than anything in those ranges: whether swapping a dye is treated as an easy or a hard change. If easy, the dye ban costs about $2.1B under the expanded method. If it is as hard as replacing a major ingredient, about $11.7B. The base case is in between.
+
+For scale, products with these dyes had about $57.8 billion in US retail sales in 2025, according to an [industry-funded RTI report](https://candyusa.com/wordpress/wp-content/uploads/2026/07/Natural-Colorant-Roadmap_Digital.pdf).
 
 The school meals estimate rests on judgments about how many processors and products are affected. Treat it as an order of magnitude. It is lower under the expanded method because many products sell too little to schools to justify the change. [Methodology](docs/methodology.md#rules-that-cover-only-part-of-a-market) explains the break-even test.
 

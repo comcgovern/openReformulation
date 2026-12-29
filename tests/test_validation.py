@@ -6,7 +6,7 @@ tests use published figures that were not used to set anything.
 """
 import pytest
 
-from reformcost import costs
+from reformcost import costs, load_policy, products
 from reformcost.params import load
 
 # FDA front-of-package analysis: UPCs reformulated (Table 8, primary) and
@@ -85,3 +85,10 @@ def test_independent_infant_formula_small_firm():
 ])
 def test_calibration_coordination(months, private, expected):
     assert costs.uncoordinated_share(months, private) == pytest.approx(expected, abs=0.006)
+
+
+@pytest.mark.parametrize("dye, sold_in_2025", [("red_40", 27_253), ("yellow_5", 25_201)])
+def test_calibration_dyed_product_counts(dye, sold_in_2025):
+    """Products sold in 2025 by dye, from scanner data in RTI's report for the candy industry."""
+    adjustment = load_policy("hr5027_food_dyes").count_adjustment[1]
+    assert products.from_ingredients([dye])["upcs"].sum() * adjustment == pytest.approx(sold_in_2025, rel=0.10)

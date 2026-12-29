@@ -37,7 +37,7 @@ product_groups:
       "Flavored share of school milk (industry figure)": [0.6, 0.67, 0.75]
       "Share of volume outside the pledge (industry says under 10%)": [0.05, 0.08, 0.10]
       "Share over the limit (judgment)": [0.4, 0.7, 0.9]
-      "Price per carton, dollars (judgment)": [0.25, 0.30, 0.40]
+      "Price per carton, dollars (district bids)": [0.35, 0.39, 0.46]
   - name: Flavored milk, processors in the industry pledge
     category: Dairy
     baseline: voluntary
@@ -51,12 +51,13 @@ product_groups:
       "Flavored share of school milk (industry figure)": [0.6, 0.67, 0.75]
       "Share of volume in the pledge (industry says over 90%)": [0.90, 0.92, 0.95]
       "Share still over the limit in 2023 (judgment)": [0.1, 0.25, 0.5]
-      "Price per carton, dollars (judgment)": [0.25, 0.30, 0.40]
-sources: [fns2024, fop, gras]
+      "Price per carton, dollars (district bids)": [0.35, 0.39, 0.46]
+sources: [fns2024, milkbids, fop, gras]
 notes:
   - "No open database lists school milk and yogurt products, so counts come from USDA's impact analysis plus stated judgments. Treat this as an order-of-magnitude estimate."
   - "The gross baseline adds the 37 processors that pledged in April 2023 to meet the same 10 g limit. The incremental baseline treats that pledge as voluntary."
+  - "Milk prices reflect a few 2025-2026 district bids, from $0.37 to $0.46 a carton. That is a handful of districts, not a sample."
   - "Product exit compares the cost with school sales only. A company that drops a school product keeps its retail business, and may still sell schools plain milk or a product that already complies, so lost profit is probably overstated."
-  - "The model says over a third of pledged processors' products over the limit would not be worth fixing, yet those companies pledged to fix them. The cost per formula is probably too high for cutting sugar in milk. Treating it as a minor ingredient roughly halves the estimate."
+  - "The model says about a quarter of pledged processors' products over the limit would not be worth fixing, yet those companies pledged to fix them. The cost per formula is probably too high for cutting sugar in milk. Treating it as a minor ingredient roughly halves the estimate."
   - "USDA estimated $107 million a year in higher food costs across cereal, yogurt and milk. That is a price paid by schools, partly to cover these same manufacturer costs. Do not add the two."
   - "The rule's breakfast cereal limit and weekly 10 percent limit are not modeled."

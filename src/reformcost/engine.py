@@ -32,6 +32,11 @@ class Policy:
     # Optional `annual_sales`: factors that multiply to the affected products' yearly
     # sales in the regulated market. Needed for the expanded method's product exit.
     product_groups: tuple[dict[str, Any], ...] = ()
+    # For ingredient bans: market evidence that replaces the general assumptions in
+    # parameters.yaml. `count_adjustment` is [low, central, high] on products affected.
+    # `retail_sales_per_upc` is 2025 dollars by category, with a "default" entry.
+    count_adjustment: tuple[float, float, float] | None = None
+    retail_sales_per_upc: dict[str, float] | None = None
     label_change: bool = True
     formulas_per_family: float = 1.0
     repeat_cost_share: float | None = None  # fixes the expanded method's value; None draws from parameters.yaml
@@ -48,6 +53,8 @@ class Policy:
             raise ValueError("compliance_months must be positive")
         if self.repeat_cost_share is not None and not 0 <= self.repeat_cost_share <= 1:
             raise ValueError("repeat_cost_share must be between 0 and 1")
+        if self.retail_sales_per_upc is not None and "default" not in self.retail_sales_per_upc:
+            raise ValueError("retail_sales_per_upc needs a 'default' entry")
         if self.formulas_per_family < 1:
             raise ValueError("formulas_per_family must be at least 1")
 
@@ -88,6 +95,8 @@ def load_policy(name_or_path: str | Path) -> Policy:
     raw = yaml.safe_load(text)
     for key in ("substances", "already_banned", "product_groups", "sources", "notes"):
         raw[key] = tuple(raw.get(key) or ())
+    if raw.get("count_adjustment"):
+        raw["count_adjustment"] = tuple(raw["count_adjustment"])
     return Policy(**raw)
 
 
@@ -107,14 +116,17 @@ def _groups(policy: Policy, baseline: str, dollar_year: int, rng: np.random.Gene
     p = load()
     per_upc = _triangular(rng, _bounds(p["formulas_per_upc"]), n)
     if policy.substances:
-        share = _triangular(rng, _bounds(p["prevalence_uncertainty"]), n)
+        share = _triangular(rng, policy.count_adjustment or _bounds(p["prevalence_uncertainty"]), n)
         table = products.from_ingredients(policy.substances, policy.already_banned)
         if baseline == "incremental":
             table = table[~table["pledged"]]
         for category, rows in table.groupby("category"):
             upcs = rows["upcs"].sum()
             private = rows.loc[rows["private_label"], "upcs"].sum() / upcs
-            sales = np.full(n, costs.sales_per_upc(category, dollar_year))
+            retail = None
+            if policy.retail_sales_per_upc:
+                retail = policy.retail_sales_per_upc.get(category, policy.retail_sales_per_upc["default"])
+            sales = np.full(n, costs.sales_per_upc(category, dollar_year, retail))
             yield category, category, None, private, upcs * share, upcs * share * per_upc, sales
     else:
         for group in policy.product_groups:

@@ -55,16 +55,21 @@ def label_cost(kind: str, dollar_year: int) -> tuple[float, float, float]:
     return tuple(inflate(p[k], p["dollar_year"], dollar_year) for k in ("low", "value", "high"))
 
 
-def sales_per_upc(category: str, dollar_year: int) -> float:
-    """Average annual manufacturer sales of one product."""
+def sales_per_upc(category: str, dollar_year: int, retail: float | None = None) -> float:
+    """Average annual manufacturer sales of one product.
+
+    `retail` is yearly retail sales per product where known. Otherwise household
+    spending in the category is divided by FDA's count of products.
+    """
     p = load()["exit"]
-    upcs = {c: v["upcs"] for c, v in load()["categories"]["values"].items()}
-    direct = p["retail_sales"]["values"]
-    if category in direct:
-        retail = direct[category] / upcs[category]
-    else:
-        retail = p["retail_sales"]["pooled"] / sum(n for c, n in upcs.items() if c not in direct)
-    return inflate(retail * 1e6 * p["manufacturer_share"]["value"], p["retail_sales"]["dollar_year"], dollar_year)
+    if retail is None:
+        upcs = {c: v["upcs"] for c, v in load()["categories"]["values"].items()}
+        direct = p["retail_sales"]["values"]
+        if category in direct:
+            retail = direct[category] * 1e6 / upcs[category]
+        else:
+            retail = p["retail_sales"]["pooled"] * 1e6 / sum(n for c, n in upcs.items() if c not in direct)
+    return inflate(retail * p["manufacturer_share"]["value"], p["retail_sales"]["dollar_year"], dollar_year)
 
 
 _GRID = np.linspace(-9, 9, 6001)

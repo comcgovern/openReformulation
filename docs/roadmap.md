@@ -13,10 +13,10 @@ The model now answers "what does this cost companies to comply?" Social cost ask
 
 ## Compliance cost
 
-- Review RTI's 2015 reformulation report and seek permission to use its detail
+- Review RTI's 2015 reformulation report, which is [posted in a public docket](https://downloads.regulations.gov/FDA-2012-N-1210-0882/content.pdf), and cite its methods
 - Add state dye laws to the baseline
-- Replace school milk and yogurt judgments with counts and sales from state or district bid lists
+- Replace school milk and yogurt judgments with counts and sales from published district bids. [Park Hill, MO](https://boe.parkhill.k12.mo.us/attachments/bf23e34e-3247-47c3-83a1-d23104a9ee23.pdf) and [Northern Tioga, PA](https://www.ntiogasd.org/wp-content/uploads/2025/05/NTSD-Milk-Bid-25-26.pdf) post quantities by flavor
 - Let companies switch dropped school sales to plain milk or another compliant product
-- Ask people who run reformulation projects how much work is shared across a product line
+- Find published evidence, such as company filings, on dye replacement costs and how much work is shared across a product line
 - Add ongoing ingredient costs when a usable price source is found
 - Add USDA's December 2026 proposed school meals rule ([91 FR 79788](https://www.govinfo.gov/content/pkg/FR-2026-12-04/html/2026-24643.htm)), which would extend the added sugars limit to milk substitutes. Comments are due January 4, 2027.
