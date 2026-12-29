@@ -1,0 +1,8 @@
+__pycache__/
+*.egg-info/
+.venv/
+.pytest_cache/
+build/
+dist/
+# Raw downloads are large and reproducible; only derived tables are committed.
+/raw/

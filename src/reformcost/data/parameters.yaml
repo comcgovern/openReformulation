@@ -1,0 +1,254 @@
+# Every number the model uses, with its source and an evidence grade.
+#
+# Grades: A  published statistic or statute
+#         B  published federal agency estimate (itself usually expert judgment)
+#         C  derived here from published figures; derivation given in note
+#         D  analyst judgment with little or no direct evidence
+#
+# Values from RTI's 2015 report (rcm2015) are ratios and averages worked out for this
+# project, plus a few single facts. No RTI table is reproduced: see docs/sources.md.
+
+sources:
+  fop: {title: "FDA, Front-of-Package Nutrition Information, Preliminary Regulatory Impact Analysis (FDA-2024-N-2910)", url: "https://www.fda.gov/media/185202/download"}
+  gras: {title: "FDA, Substances Generally Recognized as Safe, Preliminary Regulatory Impact Analysis (FDA-2025-N-3262)", url: "https://www.fda.gov/media/194138/download"}
+  infant: {title: "FDA, Infant Formula Nutrient Requirements, Preliminary Regulatory Impact Analysis (FDA-2026-N-10832)", url: "https://www.fda.gov/media/196128/download"}
+  rcm2015: {title: "Muth et al., Reformulation Cost Model, RTI International for FDA (August 2015), docket FDA-2012-N-1210", url: "https://downloads.regulations.gov/FDA-2012-N-1210-0882/content.pdf"}
+  bvo: {title: "FDA, Brominated Vegetable Oil Final Rule, Regulatory Impact Analysis (FDA-2023-N-0937)", url: "https://www.fda.gov/media/179832/download"}
+  pho: {title: "FDA, Partially Hydrogenated Oils Direct Final Rule, Regulatory Impact Analysis", url: "https://www.fda.gov/media/170845/download"}
+  fns2024: {title: "USDA FNS, Child Nutrition Programs final rule, 89 FR 31962 (April 25, 2024)", url: "https://www.govinfo.gov/content/pkg/FR-2024-04-25/html/2024-08098.htm"}
+  hr5027: {title: "H.R. 5027, Ban Harmful Food Dyes Act, 119th Congress (as introduced)", url: "https://www.govinfo.gov/content/pkg/BILLS-119hr5027ih/html/BILLS-119hr5027ih.htm"}
+  tracker: {title: "FDA, Tracking Food Industry Pledges to Remove Petroleum Based Food Dyes (content current as of 10/16/2026)", url: "https://www.fda.gov/food/color-additives-information-consumers/tracking-food-industry-pledges-remove-petroleum-based-food-dyes"}
+  certification: {title: "FDA, Report on the Certification of Color Additives, 4th Quarter FY2026", url: "https://www.fda.gov/industry/color-certification-reports/report-certification-color-additives-4th-quarter-fiscal-year-2026-july-1-september-30"}
+  fdc: {title: "USDA FoodData Central, Branded Foods, October 2026 release (CC0)", url: "https://fdc.nal.usda.gov/download-datasets"}
+  nca2026: {title: "RTI International for the National Confectioners Association, Recoloring the U.S. Food Industry's Future (July 2026)", url: "https://candyusa.com/wordpress/wp-content/uploads/2026/07/Natural-Colorant-Roadmap_Digital.pdf"}
+  alm2024: {title: "Argente, Lee and Moreira, The Life Cycle of Products: Evidence and Implications, Journal of Political Economy 132(2), 2024 (figures from the working paper, Table 1 and section 4)", url: "https://economics.yale.edu/sites/default/files/paper_accessible.pdf"}
+  hrw2016: {title: "Hottman, Redding and Weinstein, Quantifying the Sources of Firm Heterogeneity, Quarterly Journal of Economics 131(3), 2016 (figures from the working paper, Table 1)", url: "https://www.princeton.edu/~reddings/papers/SourcesFirmSuccess.pdf"}
+  ucupf: {title: "Philipson, Fisher and Zhang, An Analysis of the Economic Effects of a Federal Ultra-Processed Food Label (October 2026)", url: "https://bpb-us-w2.wpmucdn.com/voices.uchicago.edu/dist/d/3128/files/2026/10/Economic-Costs-of-UPF-Labels-Oct-18th.pdf"}
+  fdf2026: {title: "Argon & Co for the Food and Drink Federation, Operational Realities of Healthier Product Innovation (UK, September 2026)", url: "https://www.fdf.org.uk/fdf/resources/publications/reports/operational-realities-of-healthier-product-innovation/"}
+  milkbids: {title: "Park Hill School District (MO), Dairy/Juice Pricing 2025-2026", url: "https://boe.parkhill.k12.mo.us/attachments/bf23e34e-3247-47c3-83a1-d23104a9ee23.pdf"}
+  bea: {title: "BEA, Personal Consumption Expenditures by Type of Product, Underlying Detail Table 2.4.5U (published December 23, 2026)", url: "https://apps.bea.gov/national/Release/XLS/Underlying/Section2All_xls.xlsx"}
+  qfr: {title: "Census Quarterly Financial Report, food manufacturing, via FRED (QFR104311USNO and QFR101311USNO)", url: "https://fred.stlouisfed.org/series/QFR104311USNO"}
+  worldbank: {title: "World Bank, GDP deflator, United States (NY.GDP.DEFL.ZS), CC BY 4.0", url: "https://data.worldbank.org/indicator/NY.GDP.DEFL.ZS?locations=US"}
+  fsanz2026: {title: "Food Standards Australia New Zealand, P1067 Health Star Rating, Consultation Regulation Impact Statement (October 2026), Appendix B", url: "https://oia.pmc.gov.au/sites/default/files/posts/2026/10/Publish%20Version%20-%20P1067%20SD3%20Consultation%20Regulation%20Impact%20Statement.pdf"}
+  canada2022: {title: "Health Canada, Front-of-package nutrition symbol regulations, Canada Gazette Part II, SOR/2022-168", url: "https://gazette.gc.ca/rp-pr/p2/2022/2022-07-20/html/sor-dors168-eng.html"}
+  sensient2025: {title: "Sensient Technologies, Q2 2025 earnings call transcript (July 25, 2025)", url: "https://s202.q4cdn.com/397383768/files/doc_events/2025/Jul/25/SXT-Q2-2025-Call-Transcript.pdf"}
+  barahona: {title: "Barahona, Otero and Otero, Equilibrium Effects of Food Labeling Policies (working paper), section 5", url: "https://mpra.ub.uni-muenchen.de/114597/"}
+  ziraldo2024: {title: "Ziraldo et al., nutrient reformulation and price of Canadian packaged foods, Public Health Nutrition, 2024", url: "https://www.cambridge.org/core/journals/public-health-nutrition/article/investigating-reformulation-in-the-canadian-food-supply-between-2017-and-2020-and-its-impact-on-food-prices/AC7F77359B3D66851625E62AB4922C04"}
+  sangani: {title: "Sangani, Cheapflation Cycles, NBER Working Paper 35235 (figures from the NBER Digest, August 2026)", url: "https://www.nber.org/digest/202608/when-input-prices-rise-cheaper-varieties-see-higher-inflation"}
+  jaenke2017: {title: "Jaenke et al., Consumer acceptance of reformulated food products: salt-reduced foods, Critical Reviews in Food Science and Nutrition 57(16), 2017 (via PubMed)", url: "https://doi.org/10.1080/10408398.2015.1118009"}
+  sodium2024: {title: "FDA, Voluntary Sodium Reduction Goals, Phase II draft targets (Edition 2), Appendix Table 1 (August 2024)", url: "https://www.fda.gov/media/180794/download"}
+  collins2019: {title: "Collins et al., The Future Costs and Health Benefits of the US FDA Sodium Reformulation Targets, Milbank Quarterly 97(3), 2019", url: "https://www.milbank.org/wp-content/uploads/mq/Volume-97/Issue-03/COLLINS_et_al-2019-The_Milbank_Quarterly.pdf"}
+  oews2025: {title: "BLS, Occupational Employment and Wage Statistics, food manufacturing (NAICS 311), May 2025, from the BLS public data service", url: "https://www.bls.gov/oes/"}
+  osufic: {title: "Oregon State University, Food Industry Services, posted price ranges (read December 2026)", url: "https://foodsci.oregonstate.edu/foodsci/food-industry-services"}
+  joi: {title: "JOI Labs, Beverage Formulation Cost (December 2026), a vendor's price guide", url: "https://labs.addjoi.com/guide/beverage-formulation-cost/"}
+  umn: {title: "University of Minnesota, Food Science pilot plant, equipment and labor charges, July 2024 to June 2025", url: "https://fscn.cfans.umn.edu/research/pilot-plant"}
+  mesh: {title: "Mesh Food Labs, Formulation vs. Reformulation, a vendor's guide", url: "https://meshfoodlabs.com/insights/formulation-vs-reformulation"}
+  pra2019: {title: "FDA, information collection notice on nutrition labels, 84 FR 16513 (April 19, 2019)", url: "https://www.govinfo.gov/content/pkg/FR-2019-04-19/html/2019-07929.htm"}
+  fsis2025: {title: "USDA FSIS, information collection notice on marking, labeling and packaging, 90 FR 47720 (October 2, 2025)", url: "https://www.govinfo.gov/content/pkg/FR-2025-10-02/html/2025-19221.htm"}
+  cie: {title: "Centre for International Economics for Food Standards Australia New Zealand, Nutrition, Health and Related Claims (P293 cost study), chapter 2", url: "https://www.foodstandards.gov.au/sites/default/files/food-standards-code/proposals/Documents/P293%20Health%20Claims%20FAR%20Attach%2011%20FINAL.pdf"}
+  dailyvalues: {title: "FDA, Daily Value on the Nutrition and Supplement Facts Labels (21 CFR 101.9)", url: "https://www.ecfr.gov/current/title-21/section-101.9"}
+  model: {title: "This project", url: ""}
+
+deflator:
+  source: worldbank
+  grade: A
+  values: {2012: 88.429, 2013: 89.934, 2014: 91.501, 2015: 92.350, 2016: 93.227, 2017: 94.897, 2018: 97.071,
+           2019: 98.673, 2020: 100.0, 2021: 104.563, 2022: 112.000, 2023: 116.144, 2024: 119.027, 2025: 122.362}
+
+categories:
+  source: fop
+  grade: B
+  dollar_year: 2023
+  note: "upcs: Table 3. major_cost: Table 9 primary estimate for substituting a major ingredient; used only as a relative index across categories."
+  values:
+    Bakery: {upcs: 37268, major_cost: 1226336}
+    Beverages: {upcs: 19302, major_cost: 1030544}
+    Breakfast Cereal: {upcs: 9096, major_cost: 1507614}
+    Confectionary/Dessert/Sweeteners and Sugars: {upcs: 69680, major_cost: 1370071}
+    Dairy: {upcs: 33974, major_cost: 1163294}
+    Dressings/Sauce/Seasoning/Savory and Sweet Spreads: {upcs: 31823, major_cost: 927424}
+    Main Dishes and Meals: {upcs: 28538, major_cost: 1236525}
+    Packaged fruit/vegetable: {upcs: 27057, major_cost: 1039841}
+    Processed fish/meat/egg: {upcs: 10287, major_cost: 1118925}
+    Snacks and Soup: {upcs: 55301, major_cost: 1316904}
+
+reformulation:
+  blended_cost: {value: 530000, dollar_year: 2024, source: gras, grade: B, note: "FDA's average per reformulation across firm sizes, complexity and ingredient roles (text following Table 24)."}
+  low_ratio: {value: 0.476, source: fop, grade: C, note: "Table 9 low divided by primary; about the same in every category. RTI built this range from the spread of individual wages and an assumed 20% either way on hours, so it is not a measured error range."}
+  high_ratio: {value: 1.80, source: fop, grade: C, note: "Table 9 high divided by primary; about the same in every category."}
+  role_factor:
+    grade: C
+    source: rcm2015
+    note: "Relative to the all-role average, which FDA computes by weighting the three roles equally. Derived from the report's cost per formula, weighted by its count of formulas."
+    values: {minor_nonfunctional: 0.15, minor_functional: 0.60, major: 2.25}
+  size_factor:
+    grade: C
+    source: rcm2015
+    note: "Cost at a firm of this size relative to the average for the same role. Derived as above. Sales cutoffs are $1M and $500M."
+    values:
+      minor_nonfunctional: {small: 0.12, medium: 1.02, large: 2.42}
+      minor_functional: {small: 0.09, medium: 1.03, large: 2.44}
+      major: {small: 0.045, medium: 1.02, large: 2.60}
+  size_share: {values: {small: 0.19, medium: 0.71, large: 0.10}, source: rcm2015, grade: C, note: "Share of formulas by firm size, 2012 store scanner data. Private label counts as medium."}
+  # RTI treats every firm from $1M to $500M alike, so cost jumps about 9 to 23 times at $1M.
+  # The expanded method splits off firms from $1M to $10M and puts their cost between the two.
+  lower_medium: {share: 0.14, source: rcm2015, grade: D, note: "Taken out of the medium share. The share is from the report's alternative $10M cutoff. The cost, the geometric mean of small and medium, is judgment. A 2026 UK survey (fdf2026) points the same way: four of five small and mid-size firms put costs under 50,000 pounds a project, and large firms reported up to 5 million."}
+  short_deadline:
+    source: rcm2015
+    grade: B
+    note: "Cost multiplier at 12, 24 and 36 months. The model draws straight lines between them and holds the 12-month value below that. FDA has also applied the large-firm 1.5 to every firm size."
+    months: [12, 24, 36]
+    values: {small: [1.75, 1.0, 1.0], medium: [2.25, 1.0, 1.0], large: [3.0, 1.5, 1.0]}
+
+# Cost of reformulating one recipe, step by step. Expanded method only: it replaces RTI's
+# blended_cost, role_factor and size_factor. Every triple is [low, central, high].
+# Hours and bought-in costs are for a firm with $10M to $500M in sales doing one recipe,
+# with no deadline rush. `scale` turns them into costs for other firm sizes.
+steps:
+  dollar_year: 2025
+  pay:
+    source: oews2025
+    grade: A
+    dollar_year: 2025
+    paid_hours: 2080
+    overhead: 2.0
+    note: "Average yearly pay in food manufacturing. Doubled for benefits and overhead, which is FDA's convention (rcm2015). Australia's regulator uses 1.75."
+    values: {manager: 142510, project: 95050, scientist: 91500, technician: 53460, quality: 47170, production: 45460}
+  # Errors that all steps share, as a correlation. 0 would treat each step's error as unrelated, which makes the range too narrow.
+  shared_error: {value: 0.5, source: model, grade: D, note: "Judgment."}
+  # Extra rounds because a project fails or has to start again. 0.25 means a quarter more work on average.
+  redo: {low: 0.0, value: 0.25, high: 1.0, source: fdf2026, grade: D, note: "Judgment. In a UK survey, 69% of companies had a reformulated product fail to launch or be pulled, but the share of projects is not reported. RTI leaves this out."}
+  scale:
+    source: fsanz2026
+    grade: D
+    note: "Cost relative to a firm with $10M to $500M in sales. Australia's 2026 estimates put a large firm at 1.5 times a medium one and a small firm at 0.13. RTI puts large firms at 2.4 times. In a UK survey (fdf2026), four of five small and mid-size firms spent under 50,000 pounds a project and one manufacturer paid 100,000 to 120,000 pounds per round of consumer testing. Small firms rarely pay for consumer tests (rcm2015)."
+    values:
+      small: {other: [0.1, 0.3, 0.6], consumer: [0, 0, 0]}
+      lower_medium: {other: [0.3, 0.5, 0.9], consumer: [0.1, 0.25, 0.6]}
+      medium: {other: [1, 1, 1]}
+      large: {other: [1.2, 2.0, 4.0], consumer: [1.5, 3.0, 6.0]}
+  # redone: whether extra rounds repeat this step.
+  # repeated: central cost of the step for each further recipe in a product family, relative to the first (judgment; range is half of it to 1).
+  work:
+    plan:
+      source: cie
+      grade: D
+      note: "Decide how to respond. An Australian study of company costs allowed 5 days of management time and half a day of legal advice for a whole project."
+      staff: {manager: 1.0}
+      hours: {minor_nonfunctional: [4, 10, 50], minor_functional: [10, 30, 100], major: [20, 60, 150]}
+      bought: {minor_nonfunctional: [0, 0, 0], minor_functional: [0, 0, 0], major: [0, 0, 0]}
+      redone: false
+      repeated: 0.1
+    manage:
+      source: fdf2026
+      grade: D
+      note: "Run the project across purchasing, legal, marketing, quality and the plant. Judgment. Most companies in the UK survey named project management and staff time as a leading indirect cost, but gave no hours."
+      staff: {project: 1.0}
+      hours: {minor_nonfunctional: [10, 30, 140], minor_functional: [40, 120, 400], major: [100, 300, 1000]}
+      bought: {minor_nonfunctional: [0, 0, 0], minor_functional: [0, 0, 0], major: [0, 0, 0]}
+      redone: false
+      repeated: 0.25
+    recipe:
+      source: osufic
+      grade: C
+      note: "Find ingredients and develop the recipe. Oregon State charges $7,500 to $30,000 for a standard development project and $25,000 or more for a complex one. At the $88 to $111 an hour the University of Minnesota charges for pilot plant staff (umn), that is roughly 70 to 340 hours, or more for a complex change. A vendor (mesh) puts bench time at 60 to 200 hours. The high end allows for RTI's panel, which gave 700 to 1,000 hours for a functional change."
+      staff: {scientist: 0.67, technician: 0.33}
+      hours: {minor_nonfunctional: [16, 60, 240], minor_functional: [80, 250, 1000], major: [250, 900, 5000]}
+      bought: {minor_nonfunctional: [0, 0, 0], minor_functional: [0, 0, 0], major: [0, 0, 0]}
+      redone: true
+      repeated: 0.4
+    test:
+      source: joi
+      grade: C
+      note: "Shelf life, safety, packaging and lab tests. A vendor's guide gives $2,500 to $7,500 for a short shelf-life study, $7,500 to $40,000 for a full one and about $1,700 for a nutrition panel. Oregon State (osufic) charges $5,000 to $100,000 for process validation and safety studies. Staff hours are judgment."
+      staff: {scientist: 0.5, technician: 0.5}
+      hours: {minor_nonfunctional: [4, 10, 60], minor_functional: [20, 80, 500], major: [40, 150, 550]}
+      bought: {minor_nonfunctional: [500, 2000, 7500], minor_functional: [2500, 8000, 40000], major: [5000, 20000, 75000]}
+      redone: true
+      repeated: 0.9
+    consumer:
+      source: osufic
+      grade: C
+      note: "Taste tests with panels or consumers. Oregon State charges $6,000 or more for a test of whether people notice a difference and $6,000 to $35,000 for a consumer acceptance test. Easy changes usually need none. How many tests a company runs, and staff hours, are judgment."
+      staff: {scientist: 1.0}
+      hours: {minor_nonfunctional: [0, 0, 20], minor_functional: [5, 20, 60], major: [10, 40, 150]}
+      bought: {minor_nonfunctional: [0, 0, 8000], minor_functional: [0, 10000, 45000], major: [6000, 25000, 70000]}
+      redone: true
+      repeated: 0.3
+    plant:
+      source: osufic
+      grade: C
+      note: "Pilot runs, plant trials and scale-up, including lost product and line time. Oregon State charges $5,000 to $15,000 for a pilot run and $8,000 to $35,000 or more for several days. A vendor (joi) puts a first run at a contract plant at $10,000 to $50,000. Lost production on a company's own line can cost more. Staff hours are judgment."
+      staff: {production: 0.6, scientist: 0.4}
+      hours: {minor_nonfunctional: [8, 24, 160], minor_functional: [24, 100, 1200], major: [60, 250, 2400]}
+      bought: {minor_nonfunctional: [500, 3000, 15000], minor_functional: [5000, 15000, 50000], major: [10000, 35000, 120000]}
+      redone: true
+      repeated: 0.9
+    records:
+      source: pra2019
+      grade: C
+      note: "Update recipes, specifications and other files. FDA estimated 1 hour per product to keep records for new nutrition labels, and USDA (fsis2025) 15 minutes per label. A recipe change touches more files, so the center is higher. RTI's 480 to 2,400 hours at a medium firm are treated as an error, not as the high end."
+      staff: {quality: 0.5, scientist: 0.5}
+      hours: {minor_nonfunctional: [1, 6, 60], minor_functional: [2, 16, 160], major: [4, 32, 300]}
+      bought: {minor_nonfunctional: [0, 0, 0], minor_functional: [0, 0, 0], major: [0, 0, 0]}
+      redone: false
+      repeated: 1.0
+
+# Costs that come back every year, such as dearer ingredients. Expanded method only.
+ongoing:
+  # Added yearly cost as a share of the affected products' manufacturer sales.
+  cost_share:
+    source: barahona
+    grade: D
+    note: "Used when a policy gives no figure of its own. High end for major changes: replacing sugar in Chilean cereal added 5.4% of the average price. The center is lower because other evidence finds little change: recipe changes in 5,774 Canadian products had no significant link to price (ziraldo2024)."
+    low: {minor_nonfunctional: 0.0, minor_functional: 0.0, major: 0.0}
+    value: {minor_nonfunctional: 0.002, minor_functional: 0.01, major: 0.02}
+    high: {minor_nonfunctional: 0.01, minor_functional: 0.04, major: 0.055}
+  # Share of the added yearly cost recovered through higher prices. Only affects the choice to keep or drop a product.
+  pass_through: {low: 0.5, value: 0.9, high: 1.0, source: sangani, grade: D, note: "When a whole industry's ingredient costs rise, US food makers tend to pass them on cent for cent. The range is judgment, since rivals already in compliance face no increase."}
+  operating_margin: {value: 0.067, source: qfr, grade: A, note: "Food makers, Q3 2025 to Q3 2026. Converts an unrecovered yearly cost into a share of profit lost."}
+
+# For limits on a nutrient. How hard a change is depends on how much has to come out.
+nutrient_cut:
+  easy_up_to: 0.10
+  functional_up_to: {sodium_mg: 0.40, added_sugars_g: 0.30, saturated_fat_g: 0.30}
+  source: jaenke2017
+  grade: D
+  note: "Share of the nutrient that must be removed. Up to the first point counts as an easy change, up to the second as functional, and above that as major. For sodium, a review of 50 studies found salt could be cut about 40% in bread and 70% in processed meat without a significant loss of acceptance, with mixed results for other foods. For sugar and fat, which also add bulk, 30% is judgment. RTI's roles describe swapping an ingredient, not using less of one."
+
+formulas_per_upc: {low: 0.7, value: 0.8, high: 0.9, source: fop, grade: B, note: "FDA assumes 0.8. Distinct owner-and-ingredient-list combinations per UPC among dyed products in FoodData Central give 0.82. The range is judgment."}
+
+labeling:
+  uncoordinated: {low: 3780, value: 7360, high: 12820, dollar_year: 2024, source: bvo, grade: B, note: "Per UPC, minor (single color plate) change, Table 10."}
+  coordinated: {low: 226, value: 836, high: 1942, dollar_year: 2025, source: infant, grade: B, note: "Per UPC, minor change folded into a planned redesign."}
+  uncoordinated_share:
+    source: fop
+    grade: B
+    note: "FDA gives 12 months: 89% branded, 95% private label; 36 months: 0% and 43%. The model interpolates with a square-root curve that reaches zero at the month shown and reproduces those four points."
+    zero_at_months: {branded: 24, private_label: 42}
+  private_label_share: {value: 0.23, source: fdc, grade: C, note: "Share of 2023+ products whose brand owner is a retailer or wholesaler. Only used when a policy does not supply its own split."}
+
+prevalence_uncertainty: {low: 0.8, value: 1.0, high: 1.3, source: model, grade: D, note: "Multiplier on the share of products affected. FoodData Central is voluntary, not sales weighted, and lags the market. For dyes, where scanner data exist, the unadjusted count is about 40% too high, so bans on other ingredients may be overstated too."}
+
+# A company will not spend more to keep a product than the product is worth to it.
+# This block puts a value on keeping a product; see docs/methodology.md, "Product exit".
+exit:
+  retail_sales:
+    source: bea
+    grade: C
+    dollar_year: 2025
+    note: "Household spending in millions, matched to FDA categories. Lines with no clean match (cereals, fats and oils, other meats, fish, foods not elsewhere classified: $435.9 billion) are spread evenly over the products in the remaining five categories."
+    values:
+      Bakery: 129351
+      Beverages: 144774
+      Confectionary/Dessert/Sweeteners and Sugars: 77807
+      Dairy: 106220
+      Packaged fruit/vegetable: 48635
+    pooled: 435899
+  manufacturer_share: {value: 0.65, source: model, grade: D, note: "Manufacturer price as a share of retail price."}
+  # Profit lost if a product is dropped, as a multiple of its annual manufacturer sales.
+  loss_multiple: {low: 0.25, value: 0.5, high: 1.4, source: qfr, grade: D, note: "Food makers' operating margin was 6.7% (Q3 2025 to Q3 2026). Low: that margin over 10 years at 7%, with sales falling 17% a year, the pace implied by alm2024's finding that a product's sales halve in four years. High: a 20% contribution margin over 10 years with level sales. Center: the 6.7% margin with level sales. ucupf's margin and discount rate imply 0.63."}
+  # Spread of sales across products (standard deviation of log sales).
+  sales_spread: {low: 1.7, value: 2.2, high: 2.9, source: alm2024, grade: C, note: "Worked out from published percentiles of sales per barcode, assuming a lognormal shape. hrw2016: 1.7 from the mean and standard deviation, 2.2 from the 90th and 10th percentiles. alm2024: 2.9 from the 90th percentile and median. All cover household goods in general, not only food."}
+  # Share of products on sale today that leave the market each year regardless of the rule.
+  annual_turnover: {value: 0.09, source: alm2024, grade: C, note: "Of products on sale in early 2006, 60% were gone by the end of 2015. That is about 9% a year. Covers household goods in general. Treating them as the lowest sellers is a simplification: the products that left sold about a seventh as much as those that stayed."}

@@ -1,0 +1,91 @@
+name: "FDA's draft sodium targets (2024): packaged foods above the upper limit"
+description: >-
+  FDA's August 2024 draft sets voluntary three-year sodium targets. This asks what
+  it would cost if every packaged product above FDA's upper limit for its food were
+  brought down to it, as a mandatory rule might require.
+compliance_months: 36
+# Difficulty depends on how much sodium has to come out.
+ingredient_role: by_cut
+# Products over a limit in FoodData Central: 16,095 formulas in 4,761 brand-owner-by-category families.
+formulas_per_family: 3.4
+# Salt is cheap, so replacing it adds little even when substitutes cost several times more.
+ongoing_cost_share: [0.0, 0.005, 0.02]
+# FDA's Phase II upper limits, milligrams of sodium per 100 grams, packaged foods.
+# FDA uses 163 food categories and USDA's product file uses others. The match is a
+# judgment. Where a USDA category mixes foods with different limits, the limit for the main type is
+# used, or a higher one if there is no clear main type. Dry mixes, seasonings and
+# foods with no clear match are left out.
+limits:
+  - nutrient: sodium_mg
+    per: 100g
+    max_by_food:
+      Cheese: 840
+      Cheese/Cheese Substitutes: 840
+      Processed Cheese & Cheese Novelties: 1480
+      Butter & Spread: 770
+      Butter/Butter Substitutes: 770
+      Dips & Salsa: 680
+      Salad Dressing & Mayonnaise: 790
+      Canned Vegetables: 340
+      Tomatoes: 340
+      Canned & Bottled Beans: 370
+      Frozen Vegetables: 320
+      French Fries, Potatoes & Onion Rings: 470
+      Pickles, Olives, Peppers & Relishes: 1080
+      Pickles/Relishes/Chutneys/Olives: 1080
+      Popcorn, Peanuts, Seeds & Related Snacks: 930
+      Nuts/Seeds - Prepared/Processed: 460
+      Nut & Seed Butters: 460
+      Canned Soup: 310
+      Prepared Soups: 380
+      Canned Condensed Soup: 700
+      Chili & Stew: 370
+      Prepared Pasta & Pizza Sauces: 440
+      Ketchup, Mustard, BBQ & Cheese Sauce: 1240
+      Oriental, Mexican & Ethnic Sauces: 2690
+      Cereal: 550
+      Processed Cereal Products: 550
+      Breads & Buns: 470
+      Bread: 470
+      Frozen Bread & Dough: 470
+      Crusts & Dough: 780
+      Crackers & Biscotti: 800
+      Flavored Snack Crackers: 800
+      Cookies & Biscuits: 350
+      "Cakes, Cupcakes, Snack Cakes": 360
+      "Croissants, Sweet Rolls, Muffins & Other Pastries": 340
+      "Frozen Pancakes, Waffles, French Toast & Crepes": 490
+      "Pancakes, Waffles, French Toast & Crepes": 490
+      "Pepperoni, Salami & Cold Cuts": 1840
+      "Sausages, Hotdogs & Brats": 1030
+      "Frozen Sausages, Hotdogs & Brats": 1030
+      "Bacon, Sausages & Ribs": 1840
+      "Frozen Bacon, Sausages & Ribs": 1840
+      Canned Tuna: 370
+      Canned Seafood: 370
+      Canned Meat: 950
+      Frozen Fish & Seafood: 550
+      Frozen Patties and Burgers: 610
+      "Frozen Poultry, Chicken & Turkey": 650
+      Vegetarian Frozen Meats: 550
+      "Chips, Pretzels & Snacks": 670
+      "Snack, Energy & Granola Bars": 350
+      Lunch Snacks & Combinations: 850
+      Frozen Dinners & Entrees: 330
+      Frozen Prepared Sides: 330
+      "Entrees, Sides & Small Meals": 450
+      Frozen Appetizers & Hors D'oeuvres: 500
+      "Frozen Breakfast Sandwiches, Biscuits & Meals": 800
+      Pizza: 550
+      Prepared Subs & Sandwiches: 650
+      Prepared Wraps and Burittos: 650
+      Deli Salads: 440
+      Pasta Dinners: 1120
+      Flavored Rice Dishes: 1120
+sources: [sodium2024, fdc, oews2025, osufic, fsanz2026, canada2022, jaenke2017, collins2019, fop, gras, rcm2015]
+notes:
+  - "FDA's targets are voluntary. This is the cost if every packaged product over its upper limit complied, not a forecast of what companies will do."
+  - "FDA also sets a lower target for the average of each food. Meeting it would mean changing products that are already under the upper limit, so the full program would cost more than this."
+  - "Restaurant foods are not counted. FDA's targets cover them."
+  - "USDA and FDA group foods differently, so some products are judged against a limit meant for a similar food. Naturally salty types, such as parmesan or pretzels, are more likely to be counted by mistake."
+  - "The targets are a draft from August 2024. No final version was found as of October 2026."

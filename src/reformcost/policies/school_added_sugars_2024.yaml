@@ -1,0 +1,73 @@
+name: "2024 school meals rule: added sugars limits for yogurt and flavored milk"
+description: >-
+  Limits yogurt to 12 g added sugars per 6 oz and flavored milk to 10 g per
+  8 fl oz in school meals from July 1, 2025. Estimates the one-time cost to
+  manufacturers and the yearly cost of the new recipes. USDA's own analysis focused on food costs to schools.
+# April 25, 2024 publication to July 1, 2025.
+compliance_months: 14
+# Sugar is above the 2 percent by weight threshold FDA uses for a major ingredient.
+# Flavored milk is set to minor functional below. The threshold was written for swapping
+# an ingredient, not for using less of one, and 37 processors volunteered to make this
+# change, which they would not have done at the cost of a major reformulation.
+ingredient_role: major
+# Each group multiplies its factors together. Every factor is [low, central, high].
+# `annual_sales` is what the affected products earn in the regulated market only, in
+# dollars. A company that stops selling to schools keeps its other business, so this
+# is all it stands to lose. A factor named in both lists gets the same draw in both.
+product_groups:
+  - name: School yogurt
+    category: Dairy
+    # USDA says yogurt under the limit costs schools $0.05 more a portion, or 12% (fns2024).
+    # That is a price gap between products, so it is the high end.
+    ongoing_cost_share: [0.0, 0.03, 0.12]
+    baseline: incremental
+    formulas:
+      "Yogurt products in USDA's 2022 catalog sample (fns2024)": [110, 110, 110]
+      "Share over the limit in 2022 (fns2024)": [0.43, 0.43, 0.43]
+      "Scale-up for products outside the sample (judgment)": [1.0, 1.25, 2.0]
+    annual_sales:
+      "Yogurt portions served in school meals a year (fns2024)": [1.1e+9, 1.1e+9, 1.1e+9]
+      "Share over the limit in 2022 (fns2024)": [0.43, 0.43, 0.43]
+      "Price of a yogurt over the limit, dollars (fns2024)": [0.42, 0.42, 0.42]
+  - name: Flavored milk, processors outside the industry pledge
+    category: Dairy
+    role: minor_functional
+    ongoing_cost_share: [0.0, 0.01, 0.03]  # judgment
+    size: medium
+    baseline: incremental
+    formulas:
+      "Processors behind the remaining <10% of volume (judgment)": [10, 30, 100]
+      "Flavored school milks per processor (judgment)": [1, 2, 4]
+      "Share over the limit (judgment)": [0.4, 0.7, 0.9]
+    annual_sales:
+      "School lunches and breakfasts a year (fns2024)": [6.2e+9, 6.2e+9, 6.2e+9]
+      "Share of meals with milk (judgment)": [0.6, 0.75, 0.9]
+      "Flavored share of school milk (industry figure)": [0.6, 0.67, 0.75]
+      "Share of volume outside the pledge (industry says under 10%)": [0.05, 0.08, 0.10]
+      "Share over the limit (judgment)": [0.4, 0.7, 0.9]
+      "Price per carton, dollars (district bids)": [0.35, 0.39, 0.46]
+  - name: Flavored milk, processors in the industry pledge
+    category: Dairy
+    role: minor_functional
+    ongoing_cost_share: [0.0, 0.01, 0.03]  # judgment
+    baseline: voluntary
+    formulas:
+      "Processors in the April 2023 pledge (fns2024)": [37, 37, 37]
+      "Flavored school milks per processor (judgment)": [2, 3, 5]
+      "Share still over the limit in 2023 (judgment)": [0.1, 0.25, 0.5]
+    annual_sales:
+      "School lunches and breakfasts a year (fns2024)": [6.2e+9, 6.2e+9, 6.2e+9]
+      "Share of meals with milk (judgment)": [0.6, 0.75, 0.9]
+      "Flavored share of school milk (industry figure)": [0.6, 0.67, 0.75]
+      "Share of volume in the pledge (industry says over 90%)": [0.90, 0.92, 0.95]
+      "Share still over the limit in 2023 (judgment)": [0.1, 0.25, 0.5]
+      "Price per carton, dollars (district bids)": [0.35, 0.39, 0.46]
+sources: [fns2024, milkbids, oews2025, osufic, fsanz2026, canada2022, rcm2015, alm2024, fop, gras]
+notes:
+  - "No open database lists school milk and yogurt products, so counts come from USDA's impact analysis plus stated judgments. Treat this as an order-of-magnitude estimate."
+  - "The gross baseline adds the 37 processors that pledged in April 2023 to meet the same 10 g limit. The incremental baseline treats that pledge as voluntary."
+  - "Milk prices reflect a few 2025-2026 district bids, from $0.37 to $0.46 a carton. That is a handful of districts, not a sample."
+  - "Product exit compares the cost with school sales only. A company that drops a school product keeps its retail business, and may still sell schools plain milk or a product that already complies, so lost profit is probably overstated."
+  - "Yogurt is treated as a major reformulation and flavored milk as a minor functional one. Treating milk as major too raises the estimate; the sensitivity table shows by how much."
+  - "USDA estimated $107 million a year in higher food costs across cereal, yogurt and milk. That is a price paid by schools, partly to cover these same manufacturer costs. Do not add the two."
+  - "The rule's breakfast cereal limit and weekly 10 percent limit are not modeled."
