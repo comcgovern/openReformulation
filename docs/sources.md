@@ -21,6 +21,7 @@ This is a plain account of what was used, not legal advice.
 | [RTI Reformulation Cost Model report, 2015](https://downloads.regulations.gov/FDA-2012-N-1210-0882/content.pdf) | Cost by ingredient role and firm size, deadline multipliers, recordkeeping, mix of firm sizes | Public docket. Prepared under FDA contract, no copyright notice found. Ratios and averages worked out for this project, plus single facts |
 | [Argente, Lee and Moreira, 2024](https://economics.yale.edu/sites/default/files/paper_accessible.pdf) and [Hottman, Redding and Weinstein, 2016](https://www.princeton.edu/~reddings/papers/SourcesFirmSuccess.pdf) | Spread of sales, product turnover | Copyrighted. Statistics cited |
 | [Argon & Co for the UK Food and Drink Federation, 2026](https://www.fdf.org.uk/fdf/resources/publications/reports/operational-realities-of-healthier-product-innovation/) | Check on cost by firm size | Copyrighted. A few facts cited |
+| [Canada's front-of-package label rule, 2022](https://gazette.gc.ca/rp-pr/p2/2022/2022-07-20/html/sor-dors168-eng.html) | Check on cost per reformulation and per label | Government of Canada. Single facts cited |
 | [Park Hill School District milk prices, 2025-2026](https://boe.parkhill.k12.mo.us/attachments/bf23e34e-3247-47c3-83a1-d23104a9ee23.pdf) | School milk price | Public record. Prices cited |
 | [World Bank GDP deflator](https://data.worldbank.org/indicator/NY.GDP.DEFL.ZS?locations=US) | Inflation | CC BY 4.0, attribution required |
 

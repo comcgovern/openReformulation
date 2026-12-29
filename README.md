@@ -52,7 +52,7 @@ To model another policy, copy a file in `src/reformcost/policies/`, edit it, and
 
 - [Methodology](docs/methodology.md): how the estimate is built, how it compares with published figures, and where it is weak
 - [Sources and licensing](docs/sources.md): where every input comes from and why it can be shared
-- [Roadmap](docs/roadmap.md): social cost and other planned work
+- [Roadmap](docs/roadmap.md): what is missing, weak or outdated, and what comes next
 
 Every parameter is in [`parameters.yaml`](src/reformcost/data/parameters.yaml) with its source and an evidence grade.
 

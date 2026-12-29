@@ -50,7 +50,7 @@ The firm-size and turnover changes barely move the total, because they mostly af
 **Newer evidence behind these changes:**
 
 - *How uneven sales are, and how long products last:* [Argente, Lee and Moreira](https://economics.yale.edu/sites/default/files/paper_accessible.pdf), published in the Journal of Political Economy in 2024. It covers 2006 to 2015 and all household goods, not only food. The average product in its data sells about 20 times as much as the median one. Of products on sale in early 2006, 60% were gone by the end of 2015. The figures here come from the working paper.
-- *Costs by firm size:* a [2026 survey for the UK Food and Drink Federation](https://www.fdf.org.uk/fdf/resources/publications/reports/operational-realities-of-healthier-product-innovation/) is the only recent source found with costs reported by companies. "None put direct reformulation costs below £50,000 per project" among the large firms, some of which reported £1 million to £5 million. Four of the five small and mid-size firms that answered were under £50,000. This fits the split described above. It is a trade group survey of 16 companies, with only ten giving costs, so it is a check and not an input.
+- *Costs by firm size:* a [2026 survey for the UK Food and Drink Federation](https://www.fdf.org.uk/fdf/resources/publications/reports/operational-realities-of-healthier-product-innovation/) is the most recent source found with costs reported by companies. "None put direct reformulation costs below £50,000 per project" among the large firms, some of which reported £1 million to £5 million. Four of the five small and mid-size firms that answered were under £50,000. This fits the split described above. It is a trade group survey of 16 companies, with only ten giving costs, so it is a check and not an input.
 
 **RTI assumptions that were kept, with doubts:**
 
@@ -109,10 +109,14 @@ To apply this to another partial market, give a policy file's product group an `
 | Infant formula, small firm, functional ingredient | $29,000 | $43,000 | No |
 | Brominated vegetable oil, cost per formula, matching FDA's scope | $103,000 | $88,000 | No |
 | Trans fat, one company's reported average | $149,000 | $134,000 | No |
+| Canada's front-of-package label rule, one reformulation | $324,000 per formula | about $100,000 per product line | No |
+| Canada's front-of-package label rule, one label | $7,600 | about $21,600 | No |
 
 The product counts come from 2025 scanner data in RTI's [report for the National Confectioners Association](https://candyusa.com/wordpress/wp-content/uploads/2026/07/Natural-Colorant-Roadmap_Digital.pdf). Before scaling, the model was about 40% too high for the four most common dyes.
 
-The first three show the model is set up as intended. The infant formula and vegetable oil figures were not used to set anything, but FDA got them from RTI's model. They test whether this model reproduces RTI's costs, not whether RTI is right. **The trans fat figure is the only check against what a company said it spent.** It is one company, from about 2013, and the comparison assumes a mix of easy and functional changes.
+The first three show the model is set up as intended. The infant formula and vegetable oil figures were not used to set anything, but FDA got them from RTI's model. They test whether this model reproduces RTI's costs, not whether RTI is right. **The trans fat and Canadian figures are the only checks against costs that companies reported.** The trans fat figure is one company, from about 2013, and the comparison assumes a mix of easy and functional changes.
+
+[Canada's figures](https://gazette.gc.ca/rp-pr/p2/2022/2022-07-20/html/sor-dors168-eng.html) come from a 2017 industry survey, converted here to 2025 US dollars at about 1.25 Canadian dollars to one. They suggest this model may be too high on recipes and too low on labels. The [roadmap](roadmap.md#1-the-core-cost-may-be-too-high) covers why the comparison is loose and what to do about it.
 
 The gaps on vegetable oil and small infant formula firms have the same cause. RTI has separate costs for simple and complex foods. This model uses an average.
 
