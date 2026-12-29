@@ -163,7 +163,9 @@ def test_unknown_substance_rejected(dyes):
 def test_annualized_zero_and_positive_rates(dyes):
     result = estimate(dyes)
     # 24 months to comply, so 8 of the first 10 years carry the yearly cost.
-    by_hand = (result.draws["total"] + 8 * result.draws["ongoing"]).median()
+    # The cost starts at its first-year level and moves a tenth of the way each year.
+    first, last = result.draws["ongoing"], result.draws["ongoing_year_10"]
+    by_hand = (result.draws["total"] + sum(first + (last - first) * year / 10 for year in range(8))).median()
     assert result.present_value(0.0)["median"] == pytest.approx(by_hand)
     assert result.annualized(0.0)["median"] == pytest.approx(by_hand / 10)
     one_time = estimate(dyes, method="fda")
@@ -318,3 +320,39 @@ def test_further_recipes_cost_less(dyes):
     share = built.repeat_share("minor_functional", "medium")
     assert (share > 0).all() and (share <= 1).all()
     assert median(dyes.with_(repeat_cost_share=1.0)) == pytest.approx(median(dyes, without=("shared_work",)))
+
+
+def test_yearly_cost_drifts_within_bounds(dyes):
+    p, result = load()["ongoing"]["change_after_10_years"], estimate(dyes)
+    change = result.draws["ongoing_year_10"] / result.draws["ongoing"] - 1
+    assert p["low"] <= change.min() and change.max() <= p["high"]
+
+
+def test_sodium_cost_share_by_hand():
+    p = load()["ongoing"]["sodium"]
+    low, middle, high = products.sodium_cost_share(4.0, "minor_functional")
+    # 4 grams of salt from a kilogram of food, replaced at 7 times the price of salt
+    assert middle == pytest.approx(0.004 * 0.26 * 6 / 7.9 + 0.001)
+    assert low < middle < high < 0.05
+    assert p["substitute_multiple"]["low"] >= 1
+
+
+def test_tighter_sodium_limits_cost_more_each_year():
+    grams = [products.salt_removed([limit(max=m, foods=["Cheese"])])["major"] for m in (300, 100)]
+    assert 0 < grams[0] < grams[1]
+    # A policy that states its own yearly share keeps it.
+    policy = Policy(name="t", compliance_months=36, ingredient_role="by_cut", limits=(limit(max=300, foods=["Cheese"]),))
+    assert estimate(policy.with_(ongoing_cost_share=(0.0, 0.0, 0.0))).draws["ongoing"].max() == 0
+    assert (estimate(policy).draws["ongoing"] > 0).all()
+
+
+def test_equipment_adds_to_the_cost_of_each_recipe():
+    """Ten recipes, nothing dropped because sales are huge."""
+    plain = one_group(size="medium")
+    with_equipment, without = (estimate(p, without=("turnover",)).draws["total"]
+                               for p in (plain.with_(equipment_per_recipe=25_000), plain))
+    extra = with_equipment - without
+    assert extra.median() == pytest.approx(10 * 25_000, rel=0.01)
+    assert median(plain, method="fda") == median(plain.with_(equipment_per_recipe=25_000), method="fda")
+    with pytest.raises(ValueError):
+        plain.with_(equipment_per_recipe=-1)

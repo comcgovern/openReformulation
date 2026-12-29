@@ -8,8 +8,6 @@ compliance_months: 36
 ingredient_role: by_cut
 # Products over a limit in FoodData Central: 16,095 formulas in 4,761 brand-owner-by-category families.
 formulas_per_family: 3.4
-# Salt is cheap, so replacing it adds little even when substitutes cost several times more.
-ongoing_cost_share: [0.0, 0.005, 0.02]
 # FDA's Phase II upper limits, milligrams of sodium per 100 grams, packaged foods.
 # FDA uses 163 food categories and USDA's product file uses others. The match is a
 # judgment. Where a USDA category mixes foods with different limits, the limit for the main type is
@@ -82,7 +80,7 @@ limits:
       Deli Salads: 440
       Pasta Dinners: 1120
       Flavored Rice Dishes: 1120
-sources: [sodium2024, fdc, oews2025, osufic, fsanz2026, canada2022, jaenke2017, collins2019, fop, gras, rcm2015]
+sources: [sodium2024, fdc, oews2025, osufic, fsanz2026, canada2022, usgssalt, saltsub, blsprices, pho, jaenke2017, collins2019, fop, gras, rcm2015]
 notes:
   - "FDA's targets are voluntary. This is the cost if every packaged product over its upper limit complied, not a forecast of what companies will do."
   - "FDA also sets a lower target for the average of each food. Meeting it would mean changing products that are already under the upper limit, so the full program would cost more than this."

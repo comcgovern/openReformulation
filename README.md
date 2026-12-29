@@ -19,14 +19,16 @@ Cost to industry, 2025 dollars. Brackets show the 5th to 95th percentile. These 
 | Policy | One-time | Each year after | FDA method, one-time |
 |---|---|---|---|
 | H.R. 5027, proposed ban on nine dyes and titanium dioxide | $2.0B ($1.0B to $3.9B) | $0.9B ($0.5B to $1.5B) | $10.9B ($6.7B to $16.2B) |
-| FDA's draft sodium targets, if every packaged product over the upper limit complied | $2.1B ($1.0B to $4.3B) | $0.6B ($0.2B to $1.2B) | $12.3B ($7.3B to $18.8B) |
-| 2024 school meals rule, added sugars limits on yogurt and flavored milk | $31M ($17M to $59M) | $9M ($3M to $19M) | $235M ($137M to $376M) |
+| FDA's draft sodium targets, if every packaged product over the upper limit complied | $2.1B ($1.0B to $4.3B) | $0.3B ($0.1B to $0.7B) | $12.3B ($7.3B to $18.8B) |
+| 2024 school meals rule, added sugars limits on yogurt and flavored milk | $32M ($17M to $59M) | $9M ($3M to $19M) | $235M ($137M to $376M) |
 
 Counting pledged changes too, the dye ban costs $2.3B once and $1.1B a year, and the school meals rule $40M once and $13M a year.
 
 **Most of the staff hours behind these costs are judgments.** They are laid out [step by step](docs/methodology.md#the-core-cost) so they can be challenged, and the app lets you replace them. Doubling every hour raises the dye ban's one-time cost by 36%.
 
-**The yearly costs rest on thin evidence.** For dyes they come mainly from one color supplier's statements to investors. They still matter: over 10 years they add up to more than the dye ban's one-time cost.
+**The yearly costs rest on thin evidence.** For dyes, two estimates agree, but both use one color supplier's price ratio. They still matter: over 10 years they add up to more than the dye ban's one-time cost. The model expects them to fall about 20% over ten years.
+
+**New equipment is not counted,** because no public figure was found. You can add your own in the app.
 
 How hard the change is matters as much as anything in those ranges. If swapping a dye is easy, the dye ban's one-time cost is about $0.6B. If it is as hard as replacing a major ingredient, about $3.6B. The base case is in between.
 

@@ -10,7 +10,7 @@ This is a plain account of what was used, not legal advice.
 | [FDA GRAS analysis](https://www.fda.gov/media/194138/download) | Average cost per reformulation | Same |
 | [FDA infant formula analysis](https://www.fda.gov/media/196128/download) | Label cost, check on cost by firm size | Same |
 | [FDA brominated vegetable oil analysis](https://www.fda.gov/media/179832/download) | Label cost, check on cost per formula | Same |
-| [FDA trans fat analysis](https://www.fda.gov/media/170845/download) | Check on the core cost | Same |
+| [FDA trans fat analysis](https://www.fda.gov/media/170845/download) | Check on the core cost, change in yearly costs over time | Same |
 | [USDA school meals final rule, 2024](https://www.govinfo.gov/content/pkg/FR-2024-04-25/html/2024-08098.htm) | School yogurt and milk | Same |
 | [H.R. 5027](https://www.govinfo.gov/content/pkg/BILLS-119hr5027ih/html/BILLS-119hr5027ih.htm) | Dye ban scenario | Same |
 | [FDA dye pledge tracker](https://www.fda.gov/food/color-additives-information-consumers/tracking-food-industry-pledges-remove-petroleum-based-food-dyes) | Voluntary baseline, content as of October 16, 2026 | Same |
@@ -33,6 +33,10 @@ This is a plain account of what was used, not legal advice.
 | [Collins et al., 2014, author manuscript](https://researchonline.gcu.ac.uk/ws/files/3796757/UK_Salt_Paper_resubmission_2_with_tables_H._Mason_.pdf) | Check on the core cost | Copyrighted. One figure cited |
 | [National Science Foundation business R&D survey, 2022](https://ncses.nsf.gov/pubs/nsf24335/assets/data-tables/tables/nsf24335-tab017.pdf) | Check on the core cost | Federal work, public domain in the US |
 | [Sensient earnings call, July 2025](https://s202.q4cdn.com/397383768/files/doc_events/2025/Jul/25/SXT-Q2-2025-Call-Transcript.pdf) | Yearly cost of natural colors | Copyrighted. A few facts cited |
+| [Sensient earnings call, October 2026](https://www.fool.com/earnings/call-transcripts/2026/10/30/sensient-sxt-q3-2026-earnings-call-transcript/) | Same | Copyrighted. A few facts cited |
+| FDA color certification reports, fiscal years [2025](https://www.fda.gov/industry/color-certification-reports/report-certification-color-additives-4th-quarter-fiscal-year-2025-july-1-september-30) and [2026](https://www.fda.gov/industry/color-certification-reports/report-certification-color-additives-4th-quarter-fiscal-year-2026-july-1-september-30) | Check on the yearly cost of dyes | Federal work, public domain in the US |
+| [Binmei](https://www.binmei-color.com/insight/why-replacing-synthetic-food-dyes-is-so-challenging-is-cost-in-use-the-real-barrier/), a color supplier | Bulk dye prices, for the same check | Copyrighted. One price range cited |
+| [US Geological Survey, salt, 2026](https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-salt.pdf), [FDA salt substitutes analysis](https://www.fda.gov/media/195699/download) and [BLS average prices, via FRED](https://fred.stlouisfed.org/series/APU0000702111) | Yearly cost of cutting sodium | Federal work, public domain in the US |
 | [Barahona, Otero and Otero](https://mpra.ub.uni-muenchen.de/114597/), [Ziraldo et al., 2024](https://www.cambridge.org/core/journals/public-health-nutrition/article/investigating-reformulation-in-the-canadian-food-supply-between-2017-and-2020-and-its-impact-on-food-prices/AC7F77359B3D66851625E62AB4922C04) and [Sangani, 2026](https://www.nber.org/digest/202608/when-input-prices-rise-cheaper-varieties-see-higher-inflation) | Yearly ingredient costs and who pays them | Copyrighted. Findings cited |
 | [FDA draft sodium targets, 2024](https://www.fda.gov/media/180794/download) | Limits in the sodium scenario | Federal work, public domain in the US |
 | [Jaenke et al., 2017](https://doi.org/10.1080/10408398.2015.1118009), via PubMed | How much salt can come out before taste suffers | Copyrighted. Findings cited |

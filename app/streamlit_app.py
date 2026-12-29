@@ -69,8 +69,7 @@ with st.sidebar:
         rule = {"nutrient": nutrient, "per": per, "max": ceiling} | ({"foods": foods} if foods else {})
         policy = Policy(name=f"Limit on {NUTRIENTS[nutrient]}: {ceiling:g} {unit} {BASES[per].lower()}",
                         compliance_months=36, ingredient_role="by_cut", limits=(rule,), formulas_per_family=4,
-                        ongoing_cost_share=(0.0, 0.005, 0.02) if nutrient == "sodium_mg" else None,
-                        sources=("fdc", "oews2025", "osufic", "fsanz2026", "canada2022", "jaenke2017", "fop", "gras", "dailyvalues"),
+                        sources=(*(("usgssalt", "saltsub", "blsprices", "pho") if nutrient == "sodium_mg" else ()), "fdc", "oews2025", "osufic", "fsanz2026", "canada2022", "jaenke2017", "fop", "gras", "dailyvalues"),
                         notes=("The model asks which products on sale since 2023 are over the limit. It does not predict who would "
                                "shrink a serving or accept a warning label instead.",
                                "Foods that are mostly sugar or fat, such as table sugar and butter, are counted unless you "
@@ -140,6 +139,9 @@ if method == "expanded":
     with st.expander("Edit the cost of one recipe", expanded=False):
         st.caption(r"Hours and bought-in costs are for a company with \$10M to \$500M in sales changing one recipe. "
                    "Costs for other company sizes, and the range around each number, move with them.")
+        equipment = st.number_input(r"New equipment, average per recipe (\$)", min_value=0, step=5_000, key=f"equipment-{preset}",
+                                    help="No public figure was found, so this starts at zero and the estimate leaves "
+                                         "equipment out. Spread the cost of a purchase over every recipe it serves.")
         for one, holder in zip(used, st.tabs([ROLES[r] for r in used])):
             start = steps.table(one, "medium", year, redo=False)
             edited = holder.data_editor(
@@ -160,6 +162,9 @@ if method == "expanded":
                            f"{load()['steps']['redo']['value']:.0%} extra work for projects that have to start again. "
                            "The model's averages run higher, because costs can overshoot by more than they can fall short.")
 
+    if equipment:
+        policy = policy.with_(equipment_per_recipe=float(equipment))
+
 result = run(policy, baseline, method, year, changes)
 total = result.summary().loc["total"]
 if total["median"] == 0:
@@ -178,6 +183,7 @@ other = "fda" if method == "expanded" else "expanded"
 alternative = run(policy, baseline, other, year, changes).summary().loc["total", "median"]
 if ongoing["median"]:
     st.write(f"The yearly cost, mostly higher ingredient costs, could be {money(ongoing['p5'])} to {money(ongoing['p95'])}. "
+             f"The model expects it to drift to about {money(result.summary().loc['ongoing_year_10', 'median'])} after ten years. "
              f"Over 10 years at a 7% discount rate, one-time and yearly costs together come to "
              f"**{money(result.annualized(0.07)['median'])} a year**.")
 st.write(f"The {'FDA' if other == 'fda' else 'expanded'} method gives **{money(alternative)}** in one-time cost. "

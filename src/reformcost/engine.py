@@ -56,6 +56,9 @@ class Policy:
     # Added yearly cost as a share of the affected products' manufacturer sales,
     # [low, central, high]. A product group can carry its own.
     ongoing_cost_share: tuple[float, float, float] | None = None
+    # New equipment, in dollars of the result's year: an average over every recipe changed, for a firm
+    # with $10M to $500M in sales. No public figure was found, so it is left out unless you give one.
+    equipment_per_recipe: float = 0.0
     label_change: bool = True
     formulas_per_family: float = 1.0
     repeat_cost_share: float | None = None  # fixes the expanded method's value; None draws from parameters.yaml
@@ -74,6 +77,8 @@ class Policy:
         for group in self.product_groups:
             if group.get("role", self.ingredient_role) not in costs.ROLES:
                 raise ValueError(f"role must be one of {costs.ROLES}")
+        if not 0 <= self.equipment_per_recipe < float("inf"):
+            raise ValueError("equipment_per_recipe cannot be negative")
         if self.compliance_months <= 0:
             raise ValueError("compliance_months must be positive")
         if self.repeat_cost_share is not None and not 0 <= self.repeat_cost_share <= 1:
@@ -99,7 +104,8 @@ class Result:
     method: str
     dollar_year: int
     # Columns: reformulation, labeling, lost_products, total (their sum, one-time) and
-    # ongoing (per year once the rule is in force, not part of total).
+    # ongoing (per year when the rule takes effect, not part of total) and ongoing_year_10
+    # (the same cost ten years later).
     draws: pd.DataFrame
     by_group: pd.DataFrame
     by_role: pd.DataFrame
@@ -115,14 +121,16 @@ class Result:
         """One-time and yearly costs over `years` from enactment, in today's money.
 
         One-time costs are spread evenly over the compliance period. Yearly costs
-        start when it ends.
+        start when it ends, then move in a straight line toward their level ten years later.
         """
         t = np.arange(1, max(years, int(np.ceil(self.policy.compliance_months / 12))) + 1)
         discount = (1 + rate) ** -t.astype(float)
         spend_years = max(1, int(np.ceil(self.policy.compliance_months / 12)))
         in_force = np.where(t <= years, np.clip(t - self.policy.compliance_months / 12, 0, 1), 0)
+        later = np.clip(t - 1 - self.policy.compliance_months / 12, 0, 10) / 10
         value = (self.draws["total"] * discount[:spend_years].mean()
-                 + self.draws["ongoing"] * (in_force * discount).sum())
+                 + self.draws["ongoing"] * (in_force * discount * (1 - later)).sum()
+                 + self.draws["ongoing_year_10"] * (in_force * discount * later).sum())
         q = value.quantile([0.05, 0.5, 0.95])
         return pd.Series({"p5": q[0.05], "median": q[0.5], "p95": q[0.95], "mean": value.mean()})
 
@@ -250,12 +258,14 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
                     * costs.deadline_multiplier(policy.compliance_months, size))
         else:
             cost = costs.reformulation_cost(role, policy.compliance_months, dollar_year, category, size) * rti_error
-        if "shared_work" not in active or n == 1:
-            return cost
-        repeat = policy.repeat_cost_share
-        if repeat is None:
-            repeat = built.repeat_share(role, size)
-        return cost * (1 + (n - 1) * repeat) / n
+        if "shared_work" in active and n > 1:
+            repeat = policy.repeat_cost_share
+            if repeat is None:
+                repeat = built.repeat_share(role, size)
+            cost = cost * (1 + (n - 1) * repeat) / n
+        if method == "expanded":
+            cost = cost + policy.equipment_per_recipe * load()["steps"]["scale"]["values"][size]["other"][1]
+        return cost
 
     exit_params = load()["exit"]
     multiple = _triangular(rng, _bounds(exit_params["loss_multiple"]), draws)
@@ -264,11 +274,17 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
     ongoing_params = load()["ongoing"]
     ongoing_u = rng.uniform(size=draws)  # yearly cost errors are shared too
     unrecovered = 1 - _triangular(rng, _bounds(ongoing_params["pass_through"]), draws)
+    drift = _triangular(rng, _bounds(ongoing_params["change_after_10_years"]), draws)
+    salt = {}
+    if policy.limits and all(limit["nutrient"] == "sodium_mg" for limit in policy.limits):
+        salt = products.salt_removed(policy.limits)
 
     def ongoing_share(role: str, own: tuple[float, float, float] | None) -> np.ndarray:
         if method != "expanded":
             return np.zeros(draws)
         default = tuple(ongoing_params["cost_share"][k][role] for k in ("low", "value", "high"))
+        if salt:
+            default = products.sodium_cost_share(salt[role], role)
         return costs.triangular_ppf(ongoing_u, own or policy.ongoing_cost_share or default)
 
     parts = []
@@ -292,7 +308,8 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
         if sales is not None:
             yearly = ongoing_share(role, own_share)
             if "ongoing" in active:
-                profit_hit = unrecovered * yearly / ongoing_params["operating_margin"]["value"]
+                over_time = 1 + drift / 2  # average over the ten years a product's value is counted
+                profit_hit = unrecovered * yearly * over_time / ongoing_params["operating_margin"]["value"]
                 worth = multiple * (1 - np.minimum(profit_hit, 0.95))
             kept_sales = 1.0
             if "product_exit" in active:
@@ -336,6 +353,7 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
     by_role = combine("role", [r for r in costs.ROLES if any(part["role"] == r for part in parts)])
     frame = pd.DataFrame({k: sum((part[k] for part in parts), np.zeros(draws))
                           for k in ("reformulation", "labeling", "lost_products", "total", "ongoing")})
+    frame["ongoing_year_10"] = frame["ongoing"] * (1 + drift)
     counts = {k: float(np.median(sum((part[k] for part in parts), np.zeros(draws))))
               for k in ("upcs", "formulas", "dropped")}
     return Result(policy, baseline, method, dollar_year, frame, by_group, by_role, counts)
@@ -372,6 +390,8 @@ def sensitivity(policy: Policy, baseline: str = "incremental", dollar_year: int 
         for label, kind, factor in (("Half the staff hours", "hours", 0.5), ("Twice the staff hours", "hours", 2),
                                     ("Twice the bought-in costs", "bought", 2)):
             cases[label] = (policy, base | {"step_changes": steps.scaled(kind, factor)})
+        if not policy.equipment_per_recipe:
+            cases["With $25,000 of equipment per recipe"] = (policy.with_(equipment_per_recipe=25_000.0), base)
     if not policy.limits:  # no pledge data for nutrients, so both baselines are the same
         other = "gross" if baseline == "incremental" else "incremental"
         cases[f"Baseline: {other}"] = (policy, base | {"baseline": other})

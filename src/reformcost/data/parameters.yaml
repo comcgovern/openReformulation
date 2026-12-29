@@ -31,6 +31,11 @@ sources:
   worldbank: {title: "World Bank, GDP deflator, United States (NY.GDP.DEFL.ZS), CC BY 4.0", url: "https://data.worldbank.org/indicator/NY.GDP.DEFL.ZS?locations=US"}
   fsanz2026: {title: "Food Standards Australia New Zealand, P1067 Health Star Rating, Consultation Regulation Impact Statement (October 2026), Appendix B", url: "https://oia.pmc.gov.au/sites/default/files/posts/2026/10/Publish%20Version%20-%20P1067%20SD3%20Consultation%20Regulation%20Impact%20Statement.pdf"}
   canada2022: {title: "Health Canada, Front-of-package nutrition symbol regulations, Canada Gazette Part II, SOR/2022-168", url: "https://gazette.gc.ca/rp-pr/p2/2022/2022-07-20/html/sor-dors168-eng.html"}
+  sensient2026: {title: "Sensient Technologies, Q3 2026 earnings call transcript (October 30, 2026), via The Motley Fool", url: "https://www.fool.com/earnings/call-transcripts/2026/10/30/sensient-sxt-q3-2026-earnings-call-transcript/"}
+  fdacert: {title: "FDA, Report on the Certification of Color Additives, fourth quarter, fiscal year 2026", url: "https://www.fda.gov/industry/color-certification-reports/report-certification-color-additives-4th-quarter-fiscal-year-2026-july-1-september-30"}
+  usgssalt: {title: "US Geological Survey, Mineral Commodity Summaries 2026, Salt", url: "https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-salt.pdf"}
+  saltsub: {title: "FDA, Use of Salt Substitutes in Standardized Foods, Final Regulatory Impact Analysis", url: "https://www.fda.gov/media/195699/download"}
+  blsprices: {title: "BLS average retail prices, 2025, via FRED", url: "https://fred.stlouisfed.org/series/APU0000702111"}
   sensient2025: {title: "Sensient Technologies, Q2 2025 earnings call transcript (July 25, 2025)", url: "https://s202.q4cdn.com/397383768/files/doc_events/2025/Jul/25/SXT-Q2-2025-Call-Transcript.pdf"}
   barahona: {title: "Barahona, Otero and Otero, Equilibrium Effects of Food Labeling Policies (working paper), section 5", url: "https://mpra.ub.uni-muenchen.de/114597/"}
   ziraldo2024: {title: "Ziraldo et al., nutrient reformulation and price of Canadian packaged foods, Public Health Nutrition, 2024", url: "https://www.cambridge.org/core/journals/public-health-nutrition/article/investigating-reformulation-in-the-canadian-food-supply-between-2017-and-2020-and-its-impact-on-food-prices/AC7F77359B3D66851625E62AB4922C04"}
@@ -204,6 +209,21 @@ ongoing:
     low: {minor_nonfunctional: 0.0, minor_functional: 0.0, major: 0.0}
     value: {minor_nonfunctional: 0.002, minor_functional: 0.01, major: 0.02}
     high: {minor_nonfunctional: 0.01, minor_functional: 0.04, major: 0.055}
+  # Limits on sodium alone. The cost is worked out from the salt that has to come out of each product:
+  # salt removed x salt price x (substitute price multiple - 1) / food price, plus `other`.
+  sodium:
+    salt_price: {value: 0.26, source: usgssalt, grade: A, note: "Dollars per kilogram. Vacuum and open pan salt, 2025 estimate, $260 a metric ton."}
+    substitute_multiple: {low: 1.1, value: 7, high: 14.6, source: saltsub, grade: C, note: "Price of a salt substitute relative to salt. The low and high are from public comments FDA quotes. The center is about the middle of that range. Assumes an equal weight of substitute."}
+    food_price: {value: 7.9, source: blsprices, grade: C, note: "Dollars per kilogram that makers receive. The median of seven average retail prices (bread, cookies, bacon, ham, two cheeses, potato chips) was $5.48 a pound. Makers are assumed to get 65%."}
+    other:
+      source: pho
+      grade: D
+      note: "Flavor boosters, shorter shelf life and lower yields, as a share of sales. The high end for a functional change follows FDA's trans fat analysis, which tests a 1 percent loss of value to producers from changed products. The rest is judgment."
+      low: {minor_nonfunctional: 0.0, minor_functional: 0.0, major: 0.0}
+      value: {minor_nonfunctional: 0.0, minor_functional: 0.001, major: 0.0025}
+      high: {minor_nonfunctional: 0.002, minor_functional: 0.01, major: 0.02}
+  # How far the yearly cost has moved ten years after the rule takes effect. Moves in a straight line.
+  change_after_10_years: {low: -0.4, value: -0.2, high: 0.2, source: pho, grade: D, note: "FDA's trans fat analysis has replacement ingredient costs falling 18% by year ten as technology improves. Sensient (sensient2025) expects natural colors to go from 10 times the cost of synthetic to 8 or 7, which cuts the added cost by 22% to 33%, and says the ratio was about 35 fifteen years earlier. The high end allows for shortages: RTI's report for the candy industry (nca2026) expects crop prices to rise if demand jumps."}
   # Share of the added yearly cost recovered through higher prices. Only affects the choice to keep or drop a product.
   pass_through: {low: 0.5, value: 0.9, high: 1.0, source: sangani, grade: D, note: "When a whole industry's ingredient costs rise, US food makers tend to pass them on cent for cent. The range is judgment, since rivals already in compliance face no increase."}
   operating_margin: {value: 0.067, source: qfr, grade: A, note: "Food makers, Q3 2025 to Q3 2026. Converts an unrecovered yearly cost into a share of profit lost."}

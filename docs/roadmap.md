@@ -7,7 +7,8 @@ Last reviewed December 2026. Items marked **tested** were checked with data or a
 ## Done in this round
 
 - **Core cost rebuilt.** The expanded method now adds up hours, pay and prices for seven steps, instead of adjusting RTI's total. [How](methodology.md#the-core-cost)
-- **Yearly costs added,** reported separately from one-time costs. [How](methodology.md#yearly-costs)
+- **Yearly costs added, then checked.** Dyes now rest on two routes, sodium is worked out from salt prices, and costs change over time. [How](methodology.md#yearly-costs)
+- **Tests run automatically** on GitHub for every change
 - **Nutrient limits supported,** with FDA's draft sodium targets as the test case. [How](methodology.md#nutrient-limits)
 
 ## Do first
@@ -15,7 +16,7 @@ Last reviewed December 2026. Items marked **tested** were checked with data or a
 | | Work | Why it comes first |
 |---|---|---|
 | 1 | [Firm up the core cost](#1-the-core-cost-is-still-a-judgment) | Most of its hours are judgments. Doubling them raises the dye estimate by 36% |
-| 2 | [Firm up yearly costs](#2-yearly-costs-rest-on-thin-evidence) | For dyes, they add up to more than the one-time cost |
+| 2 | [Firm up yearly costs](#2-yearly-costs-rest-on-thin-evidence) | For dyes, they add up to more than the one-time cost. **Partly done** |
 | 3 | [Match foods to limits better](#3-nutrient-limits-match-foods-loosely) | Products are sometimes judged against the wrong limit |
 | 4 | [Let companies respond in more ways](#4-companies-have-only-two-choices) | The model allows only "fix it" or "drop it" |
 | 5 | [Measure how often recipes change anyway](#5-routine-recipe-changes-are-ignored) | **Tested:** USDA's product data can show this |
@@ -34,10 +35,13 @@ The cost of one recipe is now built from seven steps that anyone can inspect and
 
 ### 2. Yearly costs rest on thin evidence
 
-- Find a price series for natural colors, or a second supplier's figures. The dye figure depends on one company that sells the replacement
-- Collect prices by ingredient. For salt, comments to FDA say substitutes cost [1.1 to 14.6 times](https://www.fda.gov/media/195699/download) as much
-- Let the yearly cost fall over time as suppliers scale up. The color supplier expects this
-- Add equipment, which RTI also leaves out
+Dyes, sodium and the change over time were reviewed in December 2026. What is left:
+
+- **Find a second source for the price ratio of natural to synthetic colors.** Both routes to the dye figure use Sensient's 10 to 1. Other suppliers may give one in investor calls or trade shows
+- **Work out sugar and fat the way sodium is done.** Taking sugar out saves money, but replacing its bulk costs more. This needs prices for fibers and low-calorie sugars
+- **Find what equipment costs.** No public figure was found in federal analyses, a UK industry survey or RTI's reports. Equipment makers' prices for pumps, chilled storage and mixers may be the best route
+- **Use food prices by category for sodium.** One price now stands for all foods. USDA's [area price data](https://ers.usda.gov/data-products/food-at-home-monthly-area-prices/documentation) covers 90 food groups
+- **Check the allowance for flavor and shelf life** in low-sodium foods, which is judgment and larger than the cost of the substitute
 
 ### 3. Nutrient limits match foods loosely
 

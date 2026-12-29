@@ -115,6 +115,34 @@ def required_cut(limits: Iterable[dict]) -> pd.Series:
     return pd.Series(cut, index=table.index)
 
 
+SALT_PER_SODIUM = 2.54
+
+
+def salt_removed(limits: Iterable[dict]) -> dict[str, float]:
+    """Median grams of salt that must come out of a kilogram of food, by kind of change.
+
+    The median, because a few labels carry impossible sodium values.
+    """
+    limits, table = list(limits), nutrient_table()
+    cut, steps = required_cut(limits), load()["nutrient_cut"]
+    over = cut > 1e-4
+    grams = cut * table["sodium_mg"] / 1000 * SALT_PER_SODIUM * 10
+    role = np.select([cut <= steps["easy_up_to"], cut <= steps["functional_up_to"]["sodium_mg"]], ROLES[:2], ROLES[2])
+    medians = grams[over].groupby(role[over]).median()
+    return {r: float(medians.get(r, 0.0)) for r in ROLES}
+
+
+def sodium_cost_share(grams: float, role: str) -> tuple[float, float, float]:
+    """Added yearly cost of a sodium limit as a share of makers' sales: low, central, high."""
+    p = load()["ongoing"]["sodium"]
+
+    def share(end: str) -> float:
+        extra = grams / 1000 * p["salt_price"]["value"] * (p["substitute_multiple"][end] - 1)
+        return extra / p["food_price"]["value"] + p["other"][end][role]
+
+    return share("low"), share("value"), share("high")
+
+
 def from_limits(limits: Iterable[dict]) -> pd.DataFrame:
     """UPCs over a nutrient limit, by category, private label and difficulty of the change.
 

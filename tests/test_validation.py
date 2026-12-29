@@ -146,3 +146,16 @@ def test_calibration_dyed_product_counts(dye, sold_in_2025):
     """Products sold in 2025 by dye, from scanner data in RTI's report for the candy industry."""
     adjustment = load_policy("hr5027_food_dyes").count_adjustment[1]
     assert products.from_ingredients([dye])["upcs"].sum() * adjustment == pytest.approx(sold_in_2025, rel=0.10)
+
+
+@pytest.mark.parametrize("dollars_per_kg", [10, 20, 40])
+def test_independent_dye_cost_from_certified_pounds(dollars_per_kg):
+    """FDA certified 15,049,154 pounds of FD&C dye in fiscal year 2025, before counting lakes made from it.
+
+    A dye supplier puts bulk prices at $5 to $40 a kilogram. Replacements cost 10 times as much. Dyed
+    products sold for $57.8 billion, of which makers get 65%. Some certified dye goes into drugs and
+    cosmetics, so this runs high. Below $10 a kilogram it falls under the model's range.
+    """
+    added = 15_049_154 * 0.4536 * dollars_per_kg * 9 / (57.8e9 * 0.65)
+    low, _, high = load_policy("hr5027_food_dyes").ongoing_cost_share
+    assert low < added < high

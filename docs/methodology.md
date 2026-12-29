@@ -156,7 +156,7 @@ The 2014 column is a medium firm. Some tests were optional extras in 2002, so pa
 - *Low, medium and high complexity.* FDA's category averages already reflect this. RTI also rates foods with a federal standard of identity, such as yogurt, as simple because they have "limited ability for reformulation." Fewer options could just as easily make a change harder, so the model does not use the lower yogurt cost.
 - *The cost range.* RTI's low and high figures reflect differences in workers' pay and an assumed 20% either way on hours. They do not measure how wrong the average might be, so the FDA method's ranges are probably too narrow.
 
-**What RTI leaves out, and so does this model:** equipment, and shortages when a whole industry changes at once. Both push the true cost higher. RTI also leaves out failed projects and lasting ingredient costs. The expanded method adds both, though the allowance for failed projects is a judgment.
+**What RTI leaves out, and so does this model:** [equipment](#equipment), unless you add it, and shortages when a whole industry changes at once. Both push the true cost higher. RTI also leaves out failed projects and lasting ingredient costs. The expanded method adds both, though the allowance for failed projects is a judgment.
 
 ### Why products are dropped
 
@@ -194,26 +194,58 @@ A new recipe can cost more to make every year. The model counts this as a share 
 
 | Change | Low | Most likely | High | Basis |
 |---|---|---|---|---|
-| Replacing dyes | 1.5% | 3.5% | 7% | One supplier's figures, below |
+| Replacing dyes | 1.5% | 3.5% | 7% | Two routes, below |
 | Easy minor ingredient | 0 | 0.2% | 1% | Judgment |
 | Functional minor ingredient | 0 | 1% | 4% | Judgment |
 | Major ingredient | 0 | 2% | 5.5% | High end from Chile, below |
-| Sodium | 0 | 0.5% | 2% | Judgment. Salt is cheap |
+| Sodium, easy cut | 0 | 0.01% | 0.2% | Worked out from salt removed, below |
+| Sodium, functional cut | 0 | 0.2% | 1.2% | Same |
+| Sodium, major cut | 0 | 0.6% | 2.8% | Same |
 | School yogurt | 0 | 3% | 12% | High end from USDA's price gap |
 | School milk | 0 | 1% | 3% | Judgment |
 
-**Dyes.** No public price series for natural colors was found. The best evidence is what Sensient, a large color supplier, told investors in [July 2025](https://s202.q4cdn.com/397383768/files/doc_events/2025/Jul/25/SXT-Q2-2025-Call-Transcript.pdf). It put the cost of natural colors at "10 to 1 or 8 to 10" times the synthetic color replaced, and called that "an average case." It sells about $110 million a year of synthetic colors for food and drink. Ten times that is about $1 billion more a year, or 2.6% of what makers earn on dyed products. That is one supplier. Its share of the market is not public, and at half the market the figure would be 5.3%. Two cautions: a supplier selling the replacement has a reason to talk up demand, and it expects the ratio to fall to seven or eight.
+**Dyes.** No public price series for natural colors was found. Two routes give similar answers.
+
+*From a supplier.* Sensient, a large color company, told investors in [July 2025](https://s202.q4cdn.com/397383768/files/doc_events/2025/Jul/25/SXT-Q2-2025-Call-Transcript.pdf) that natural colors cost "10 to 1 or 8 to 10" times the synthetic color replaced, and called that "an average case." In [October 2026](https://www.fool.com/earnings/call-transcripts/2026/10/30/sensient-sxt-q3-2026-earnings-call-transcript/), after a year of real conversions, it said "10x is a good average." It sells about $110 million a year of synthetic colors for food and drink. Ten times that is about $1 billion more a year, or 2.6% of what makers earn on dyed products. That is one supplier. Its share of the market is not public, and at half the market the figure would be 5.3%.
+
+*From FDA's records.* FDA must certify every batch of synthetic dye. It certified [15.0 million pounds](https://www.fda.gov/industry/color-certification-reports/report-certification-color-additives-4th-quarter-fiscal-year-2025-july-1-september-30) of these dyes in fiscal year 2025, and [13.5 million](https://www.fda.gov/industry/color-certification-reports/report-certification-color-additives-4th-quarter-fiscal-year-2026-july-1-september-30) in 2026. A [supplier](https://www.binmei-color.com/insight/why-replacing-synthetic-food-dyes-is-so-challenging-is-cost-in-use-the-real-barrier/) puts bulk prices at $5 to $40 a kilogram. At $20 and a ratio of 10, the 2025 total gives an added cost of $1.2 billion, or 3.3% of what makers earn on dyed products. At $40 it is 6.5%, and at $5 it is 0.8%.
+
+The second route is not fully independent, because the ratio of 10 still comes from Sensient. Some certified dye also goes into drugs, cosmetics and restaurant food. And a company selling the replacement has a reason to talk up demand. So the range stays wide.
+
+**Sodium.** The model works this out for each limit:
+
+    added cost = salt removed × salt price × (substitute price ÷ salt price − 1) ÷ food price, plus an allowance
+
+- *Salt removed* comes from product labels. For FDA's draft targets, the typical product must lose 0.7 grams of salt per kilogram of food for an easy cut, 3.7 for a functional one and 18 for a major one.
+- *Salt* sells for about [$260 a metric ton](https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-salt.pdf), or 26 cents a kilogram.
+- *Substitutes* cost "between 1.1 to 14.6 times that of regular salt," according to comments [FDA quotes](https://www.fda.gov/media/195699/download). The model uses 7 as the center.
+- *Food price* is $7.90 a kilogram to the maker, from the median of seven average retail prices published by the Bureau of Labor Statistics ([bread](https://fred.stlouisfed.org/series/APU0000702111), for example). Cheap foods such as bread would see about three times the percentage increase.
+- *The allowance* covers flavor boosters, shorter shelf life and lower yields. It is mostly judgment, and it is larger than the cost of the substitute itself. The high end for a functional cut is 1%, a figure FDA tested in its [trans fat analysis](https://www.fda.gov/media/170845/download) for lost value from changed products.
+
+An earlier version used a flat 0.5%, up to 2%, by judgment. That was too high. The new figures cut the yearly cost of the sodium scenario from about $0.6 billion to $0.3 billion.
 
 **Other changes.** The evidence conflicts:
 
 - Economists who studied Chile's warning labels found that replacing sugar added about 5.4% of the average price to the cost of making cereal ([Barahona, Otero and Otero](https://mpra.ub.uni-muenchen.de/114597/), section 5).
 - A [study of 5,774 Canadian products](https://www.cambridge.org/core/journals/public-health-nutrition/article/investigating-reformulation-in-the-canadian-food-supply-between-2017-and-2020-and-its-impact-on-food-prices/AC7F77359B3D66851625E62AB4922C04) found no significant overall link between nutrient changes and price.
 
+**Costs change over time.** The model lets the yearly cost move in a straight line for ten years after a rule takes effect. The likely change is a 20% fall, within a range from a 40% fall to a 20% rise.
+
+- FDA's trans fat analysis assumes replacement ingredients get cheaper "due to improving technologies." Its figures fall 18% by year ten.
+- Sensient hopes to bring its ratio "down to 8x and 7x," which would cut the added cost by 22% to 33%. It says the ratio was "probably like 35x" fifteen years ago.
+- Prices could also rise at first. RTI's [report for the candy industry](https://candyusa.com/wordpress/wp-content/uploads/2026/07/Natural-Colorant-Roadmap_Digital.pdf) expects some crops used for color to become much more expensive if demand jumps.
+
 **Who bears it.** The yearly figure is the added cost before any price increase. Companies often pass such costs on. A [2026 study](https://www.nber.org/digest/202608/when-input-prices-rise-cheaper-varieties-see-higher-inflation) of US store data found that coffee makers passed on higher bean prices "cent-for-cent." When deciding whether to keep a product, the model assumes companies recover 50% to 100%, most likely 90%.
 
 **Combining the two.** To put one-time and yearly costs on one scale, the model adds up 10 years from enactment at a 3% or 7% discount rate. One-time costs are spread over the compliance period, and yearly costs start when it ends.
 
-The FDA method leaves yearly costs out. Equipment is not counted in either method.
+The FDA method leaves yearly costs out.
+
+### Equipment
+
+New equipment is not in the base estimate, because no public dollar figure was found. RTI leaves it out too. It is clearly a real cost. In the [UK survey](https://www.fdf.org.uk/fdf/resources/publications/reports/operational-realities-of-healthier-product-innovation/), 63% of companies said healthier products need changes to manufacturing "at least 'sometimes'." RTI's candy report says some plants need new storage, pumps or mixing equipment for natural colors.
+
+You can add your own figure in the app, as an average per recipe. For scale, $25,000 per recipe would raise the dye ban's one-time cost from $2.0B to $2.3B and the sodium scenario's from $2.1B to $2.6B.
 
 ## Nutrient limits
 
@@ -282,9 +314,9 @@ The front-of-package *labeling* total was not reproduced exactly. It depends on 
 4. **State laws are not in the baseline.** Several states restrict certain dyes. Counting those laws would lower the cost added by a federal ban, but some are in court. A federal judge has [halted enforcement](https://nationalaglawcenter.org/preliminary-injunction-halts-enforcement-of-west-virginias-food-dye-ban/) of West Virginia's statewide ban.
 5. **The share of products dropped is uncertain.** It depends on what a product is worth to its owner, which is mostly judgment, and on how uneven sales are.
 6. **School products are not in any open database.** The number of processors outside the milk commitment, their products, most of their sales inputs and the share over the limit are mostly judgments.
-7. **The cost of cutting sugar is uncertain.** Yogurt is treated as a major reformulation and milk as a functional one. The model still says 23% of pledged processors' products over the limit are not worth fixing, yet those companies pledged to fix them. If yogurt and milk were both functional, the estimate would fall from $31M to about $20M.
+7. **The cost of cutting sugar is uncertain.** Yogurt is treated as a major reformulation and milk as a functional one. The model still says 23% of pledged processors' products over the limit are not worth fixing, yet those companies pledged to fix them. If yogurt and milk were both functional, the estimate would fall from $32M to about $20M.
 8. **Dropped school sales are not all lost.** A processor can sell schools plain milk instead. The model ignores this, which overstates lost profit.
-9. **Yearly costs rest on thin evidence.** One supplier for dyes, one cereal study for major changes, and judgment for the rest.
+9. **Yearly costs rest on thin evidence.** One supplier's price ratio for dyes and one cereal study for major changes. For sodium, the price of salt is solid but the allowance for flavor and shelf life is judgment. For other changes, all judgment.
 10. **Restaurants and other food service are not counted,** except for school yogurt and milk.
 11. **Only the first round is modeled.** The model does not cover price changes, shifts in what people buy, or health benefits.
 12. **The core cost is built from judgments.** Prices and pay are current, but most of the hours are estimates. Doubling every hour raises the dye ban's one-time cost by 36%. Halving them lowers it by 21%.
