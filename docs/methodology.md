@@ -24,7 +24,7 @@ For a nutrient limit, the model reads the nutrition label instead. See [Nutrient
 
 RTI's costs come from its [2015 report to FDA](https://downloads.regulations.gov/FDA-2012-N-1210-0882/content.pdf). FDA's $0.53 million is that report's average, updated for inflation.
 
-The expanded method then adjusts this figure, as described below.
+The table applies to the FDA method. The expanded method keeps the category and deadline factors, but builds the cost itself [step by step](#the-core-cost).
 
 **Cost per label.** A label change costs far less if it can wait for a planned redesign. FDA publishes the share that cannot wait at 12 and 36 months. The model uses a square-root curve that passes through those points.
 
@@ -34,56 +34,84 @@ The expanded method then adjusts this figure, as described below.
 
 **FDA method.** Every affected product is reformulated, and every formula costs the full amount. This follows RTI's assumptions.
 
-**Expanded method.** Makes the seven changes below, and adds [yearly costs](#yearly-costs).
+**Expanded method.** Makes the six changes below, and adds [yearly costs](#yearly-costs).
 
 ## Where the model departs from RTI
 
 RTI's costs come from a panel of seven industry experts, mostly set at a two-day meeting in May 2014. They are structured expert opinion, not records of actual projects. The report does not describe a check against real project costs. That is a reason to use it as a starting point and test each piece.
 
-The last column shows what the dye ban's one-time cost ($2.1B) would be without each change.
+The last column shows what the dye ban's one-time cost ($2.0B) would be without each change.
 
 | RTI's assumption | Problem | Expanded method | Without it |
 |---|---|---|---|
-| The average reformulation costs $0.53 million (2024 dollars). | Figures from outside RTI's panel are mostly lower. See [below](#the-core-cost). | *Lower costs from outside the panel.* Multiplies RTI's cost by 0.15 to 1.8, most likely 0.5. | $3.6B |
-| Every formula costs the full amount. The report notes that savings from reformulating several products at once are "not estimated in the model." | Dyed products come in families averaging 4.75 formulas per company and category. | *Shared work.* Each further formula costs 25% to 100% of the first, most likely 60% for a functional ingredient. Tests specific to one formula are 49% of RTI's cost at a medium firm. The rest is development and management work, a quarter of which is assumed to repeat. | $2.8B |
-| Updating records takes 960 staff hours for one functional ingredient swap at a medium firm, and 2,400 at a large one. | That is more time than RTI gives a medium firm to develop the new recipe for a simple food (700 hours). FDA left recordkeeping out of its brominated vegetable oil estimate. | *Recordkeeping.* Counts 0% to 50% of those hours, most likely 10%. | $2.4B |
-| Every firm from $1M to $500M in sales pays the same. | Cost jumps 9 to 23 times as a firm crosses $1M. A $2M company would spend more than half its yearly sales on one major reformulation. | *Firm sizes.* Firms from $1M to $10M get their own cost, midway between small and medium on a log scale. | $2.1B |
+| The average reformulation costs $0.53 million (2024 dollars). | Figures from outside RTI's panel are mostly lower, and some of RTI's hours are hard to defend. See [below](#the-core-cost). | *Costs built up step by step.* Adds up hours, pay and bought-in costs for seven steps. | $4.0B |
+| Every formula costs the full amount. The report notes that savings from reformulating several products at once are "not estimated in the model." | Dyed products come in families averaging 4.75 formulas per company and category. | *Shared work.* Each step has its own share that repeats for a further formula, from 10% for deciding how to respond to 100% for records. Overall, a further formula costs about 60% of the first. The shares are judgments. | $2.6B |
+| Every firm from $1M to $500M in sales pays the same. | Cost jumps 9 to 23 times as a firm crosses $1M. A $2M company would spend more than half its yearly sales on one major reformulation. | *Firm sizes.* Firms from $1M to $10M get their own cost, about half of a larger medium firm's. | $2.0B |
 | Every affected product is reformulated, unless the user says otherwise. | A company will not spend more on a product than it is worth. | *Product exit.* Compares each product's cost with its expected profit. If the cost is higher, the product is dropped and the lost profit counted. | $2.8B |
-| All products on sale today will still be on sale at the deadline. | About 9% of household products leave the market each year. | *Turnover.* Products due to be retired cost nothing. They are taken to be the lowest sellers, so this mainly lowers the count of dropped products. | $2.1B |
-| Companies face no lasting costs. | New ingredients can cost more every year. | *Yearly costs in the choice to keep a product.* A yearly cost the company cannot recover makes a product worth less. | $2.2B |
+| All products on sale today will still be on sale at the deadline. | About 9% of household products leave the market each year. | *Turnover.* Products due to be retired cost nothing. They are taken to be the lowest sellers, so this mainly lowers the count of dropped products. | $2.0B |
+| Companies face no lasting costs. | New ingredients can cost more every year. | *Yearly costs in the choice to keep a product.* A yearly cost the company cannot recover makes a product worth less. | $2.0B |
 
 The firm-size and turnover changes barely move the total, because they mostly affect products that would be dropped anyway.
 
 ### The core cost
 
-Everything rests on the cost per formula, so it was checked against figures from outside RTI's panel. All are in 2025 US dollars, without a deadline rush.
+Everything rests on the cost of changing one recipe. The expanded method builds it from seven steps. This is a functional ingredient change at a firm with $10 million to $500 million in sales, in 2025 dollars, with no deadline rush:
 
-| Source | Published | Same change in RTI's model | Ratio |
+| Step | Staff hours (low, likely, high) | Pay and overhead per hour | Bought-in costs (low, likely, high) | Basis |
+|---|---|---|---|---|
+| Decide how to respond | 10, 30, 100 | $137 | none | An Australian [cost study](https://www.foodstandards.gov.au/sites/default/files/food-standards-code/proposals/Documents/P293%20Health%20Claims%20FAR%20Attach%2011%20FINAL.pdf) allowed 5 management days and half a day of legal advice |
+| Manage the project | 40, 120, 400 | $91 | none | Judgment |
+| Develop the recipe | 80, 250, 1,000 | $76 | none | Development prices at [Oregon State](https://foodsci.oregonstate.edu/foodsci/food-industry-services), turned into hours |
+| Shelf-life, safety and lab tests | 20, 80, 500 | $70 | $2,500, $8,000, $40,000 | A [vendor's price guide](https://labs.addjoi.com/guide/beverage-formulation-cost/). Hours are judgment |
+| Taste tests | 5, 20, 60 | $88 | $0, $10,000, $45,000 | Oregon State prices. Hours are judgment |
+| Plant trials | 24, 100, 1,200 | $61 | $5,000, $15,000, $50,000 | Oregon State prices and the vendor's guide. Hours are judgment |
+| Update records | 2, 16, 160 | $67 | none | [FDA](https://www.govinfo.gov/content/pkg/FR-2019-04-19/html/2019-07929.htm) estimated 1 hour per product to keep records for new nutrition labels |
+
+The likely values add up to about $98,000, including the extra rounds described below. The model's median is higher, $137,000, because each step can overshoot by more than it can fall short. Easy and major changes have their own hours and prices. The app lets you change any of them, and `reformcost <policy> --steps` prints them.
+
+**Most of the hours are judgments.** They are informed by prices and descriptions of real projects, but no public source gives hours for each step. That is the main weakness of this approach. Its advantage is that anyone who has run a project can see a number and say it is wrong.
+
+- *Pay* is the [Bureau of Labor Statistics](https://www.bls.gov/oes/) average for each job in food manufacturing in May 2025, doubled for benefits and overhead. Doubling is FDA's convention.
+- *Recipe hours* come from prices. Oregon State charges $7,500 to $30,000 for a standard development project. The [University of Minnesota](https://fscn.cfans.umn.edu/research/pilot-plant) charges up to $111 an hour for pilot plant staff. Together those imply roughly 70 to 340 hours.
+- *Extra rounds.* Recipe work, tests and trials get 0 to 100% more work, most likely 25%, for projects that fail or start again. In a [2026 UK survey](https://www.fdf.org.uk/fdf/resources/publications/reports/operational-realities-of-healthier-product-innovation/), 69% of companies had a reformulated product fail to launch or be pulled. The survey does not say what share of projects failed, so 25% is a judgment. Leaving it out lowers the three estimates by 18% to 22%.
+- *Firm size.* Costs scale by 0.3 for firms under $1 million, 0.5 up to $10 million, and 2 above $500 million. The smallest firms run no paid taste tests. Australia's figures put a large firm at 1.5 times a medium one. RTI puts it at 2.4 times.
+- *Records.* RTI gives a medium firm 960 hours for this step. The likely value here is 16, and the high end is 160. Even ten times the hours would raise the dye estimate by only 9%.
+- *Uncertainty.* Errors in the steps are partly linked. If one was guessed too low, the others probably were too. Treating them as unrelated would make the range too narrow.
+
+#### How it compares with other figures
+
+All in 2025 US dollars, without a deadline rush.
+
+| Source | Published | This model, median (5th to 95th percentile) | RTI's model |
 |---|---|---|---|
-| Australia and New Zealand, 2026, small firm | $20,000 | $29,000 | 0.68 |
-| Same, medium firm | $157,000 | $337,000 | 0.47 |
-| Same, large firm | $239,000 | $798,000 | 0.30 |
-| Canada, 2022, one product line | $100,000 | $324,000 | 0.31 |
-| US trans fat, one large company's average | $200,000 | $498,000 | 0.40 |
-| RTI's own 2002 model | $153,000 | $361,000 | 0.42 |
-| Australia and New Zealand infant formula, 2026 | $135,000 | $324,000 | 0.42 |
-| UK retail trade group, 2009 | $59,000 | $324,000 | 0.18 |
+| Australia and New Zealand, 2026, small firm | $20,000 | $29,000 ($11,000 to $76,000) | $29,000 |
+| Same, medium firm | $157,000 | $137,000 ($65,000 to $282,000) | $337,000 |
+| Same, large firm | $239,000 | $314,000 ($133,000 to $723,000) | $798,000 |
+| Canada, 2022, one product line | $100,000 | $125,000 ($59,000 to $260,000) | $324,000 |
+| US trans fat, one large company's average | $200,000 | $190,000 ($79,000 to $439,000) | $498,000 |
+| Australia and New Zealand infant formula, 2026 | $135,000 | $125,000 ($59,000 to $260,000) | $324,000 |
+| UK retail trade group, 2009 | $59,000 | $125,000 ($59,000 to $260,000) | $324,000 |
+
+**This is a check, not proof.** No hour or price was adjusted to match these figures. But they were known when the hours were chosen, and the Australian ones helped set the scaling by firm size. The list also has no figure for a major change, so the model's $323,000 for a medium firm and $727,000 for a large one have no outside check. RTI's figures for a major change are about four times as high.
+
+The model may be too low for the biggest projects. In the UK survey, some large firms reported £1 million to £5 million a project, which is near or above the top of the range here.
+
+Two other checks agree:
+
+- In the UK survey, indirect costs, mainly staff time, "make up around half the total cost." Here staff time is 58% for a functional change.
+- The food scientists and technicians in food manufacturing could do the work. If 9% of formulas were new each year, about 600 of their hours would be available for each one. The model uses about 500 for a functional change.
+
+Where the figures come from:
 
 - *Australia and New Zealand.* The food regulator [published](https://oia.pmc.gov.au/sites/default/files/posts/2026/10/Publish%20Version%20-%20P1067%20SD3%20Consultation%20Regulation%20Impact%20Statement.pdf) costs of A$30,500, A$243,000 and A$370,900 for "substitution of a minor functional ingredient for a food of medium complexity" (Appendix B). The label for this change is RTI's own category name, and the regulator commissioned a report from FoodSouth in 2025, which was not found. So this looks like RTI's framework with new local numbers, not a fully separate method.
 - *Canada.* From an [industry consultation](https://gazette.gc.ca/rp-pr/p2/2022/2022-07-20/html/sor-dors168-eng.html). Its companies are smaller, and a product line can cover several products.
-- *Trans fat.* FDA [cites](https://www.fda.gov/media/170845/download) a producer that spent "$25 million for 187 product lines, or $134,000 per product" in under a year. The source is a report on a 2006 conference, so this treats the figure as 2007 dollars. The mix of easy and functional changes is assumed. An earlier version of this page treated it as 2013 dollars and compared it with RTI's average for all firms, which made the match look better than it is.
-
-- *RTI in 2002.* The middle estimate for a [functional ingredient](https://www.foodrisk.org/files/reformulating_cost_FR.pdf) was $85,719. It is set here against RTI's 2014 average for a medium-complexity food.
+- *Trans fat.* FDA [cites](https://www.fda.gov/media/170845/download) a producer that spent "$25 million for 187 product lines, or $134,000 per product" in under a year. The source is a report on a 2006 conference, so this treats the figure as 2007 dollars. The mix of easy and functional changes is assumed.
 - *Infant formula.* The regulator used [A$200,000 per product](https://www.foodstandards.gov.au/sites/default/files/2026-05/P1066_Supporting%20Document%205%20-%20Preliminary%20consideration%20of%20costs%20and%20benefits.pdf) and says "a number of submitters" supported it. One said its own cost would be higher.
 - *UK.* The British Retail Consortium gave the food regulator [£25,000 per product line](https://researchonline.gcu.ac.uk/ws/files/3796757/UK_Salt_Paper_resubmission_2_with_tables_H._Mason_.pdf) for cutting salt. This is reported secondhand.
 
-The expanded method therefore multiplies RTI's cost by a number between 0.15 and 1.8, most likely 0.5. Why not lower?
+RTI's own [2002 model](https://www.foodrisk.org/files/reformulating_cost_FR.pdf) put a functional change at $85,719, or about $153,000 today.
 
-- Company figures may leave out staff time that RTI counts.
-- Some evidence points up. In a [2026 UK survey](https://www.fdf.org.uk/fdf/resources/publications/reports/operational-realities-of-healthier-product-innovation/), some large firms reported £1 million to £5 million a project.
-- Companies giving figures to a regulator have a reason to report high costs, not low ones. That makes the low Canadian figure more believable, but it is still one figure.
-
-The center is a judgment. At a quarter of RTI's cost, the dye ban estimate falls 43%. At RTI's full cost, it rises 65%.
+Company figures may leave out staff time. Companies giving figures to a regulator also have a reason to report high costs, not low ones.
 
 #### Why RTI's costs are high
 
@@ -109,9 +137,9 @@ The 2014 column is a medium firm. Some tests were optional extras in 2002, so pa
 **The costs look too high for the industry as a whole.** These are rough tests, not proof:
 
 - US food, beverage and tobacco makers spent [$7.9 billion on research and development in 2022](https://ncses.nsf.gov/pubs/nsf24335/assets/data-tables/tables/nsf24335-tab017.pdf). At RTI's functional cost, that pays for about 25,000 recipe changes, or 4% of the 589,000 formulas RTI counts. New products alone are probably more than that. The total leaves out companies with fewer than 10 workers, retailers and ingredient suppliers, and some of RTI's cost is not research.
-- RTI's hours for the dye ban would take about 55 million hours of food scientists' time. That is two years of work for all of the roughly 13,000 in the country. The headcount comes from secondary sites citing the Bureau of Labor Statistics, and RTI's job category is somewhat broader.
+- RTI's hours for the dye ban would take about 55 million hours of food scientists' time. That is two years of work for all [13,060 in the country](https://www.bls.gov/oes/) in May 2025, or four years for the 6,330 who work in food manufacturing. RTI's job category is somewhat broader.
 
-**Where RTI may be right.** Large firms running a full project with consumer tests do report costs this high (see the UK survey below). RTI also leaves out equipment, failed projects and lasting ingredient costs. Its small-firm costs are close to Australia's.
+**Where RTI may be right.** Large firms running a full project with consumer tests do report costs this high (see the UK survey below). RTI also leaves out equipment, failed projects and lasting ingredient costs. Its costs for the smallest firms are close to this model's.
 
 **Labels were left alone.** Canada's figure is higher than the model's $7,600 (about $12,600 to $21,600 per product). A [2025 survey](https://www.foodstandards.gov.au/sites/default/files/2025-04/P1059%20-%20Supporting%20document%201_0.pdf) for Australia's food regulator is lower, at about $1,200 to $7,800 depending on the size of the change. The model sits between them, and labels are a small part of every estimate here.
 
@@ -126,13 +154,13 @@ The 2014 column is a medium firm. Some tests were optional extras in 2002, so pa
 - *Ingredient role set by weight.* RTI calls anything over 2% of a recipe a major ingredient. That was written for swapping ingredients, not for using less of one. The school meals case departs from it for milk.
 - *No overlap with planned changes.* RTI's experts said reformulation "rarely can be coordinated" with planned work. Its 2002 model assumed some could be.
 - *Low, medium and high complexity.* FDA's category averages already reflect this. RTI also rates foods with a federal standard of identity, such as yogurt, as simple because they have "limited ability for reformulation." Fewer options could just as easily make a change harder, so the model does not use the lower yogurt cost.
-- *The cost range.* RTI's low and high figures reflect differences in workers' pay and an assumed 20% either way on hours. They do not measure how wrong the average might be, so the ranges reported here are probably too narrow.
+- *The cost range.* RTI's low and high figures reflect differences in workers' pay and an assumed 20% either way on hours. They do not measure how wrong the average might be, so the FDA method's ranges are probably too narrow.
 
-**What RTI leaves out, and so does this model:** equipment, failed reformulations, and shortages when a whole industry changes at once. RTI's report names equipment. It also names lasting ingredient costs, which the expanded method now adds. In the UK survey, 69% of companies had a reformulated product fail to launch or be pulled afterward. All of these push the true cost higher.
+**What RTI leaves out, and so does this model:** equipment, and shortages when a whole industry changes at once. Both push the true cost higher. RTI also leaves out failed projects and lasting ingredient costs. The expanded method adds both, though the allowance for failed projects is a judgment.
 
 ### Why products are dropped
 
-Average sales per product come from BEA consumer spending, or from scanner data where it exists, as it does for dyes. The model spreads sales unevenly across products and assigns small firms' costs to the lowest sellers. Under the dye ban it drops about 49% of affected products, but those account for only about 4% of the affected products' value.
+Average sales per product come from BEA consumer spending, or from scanner data where it exists, as it does for dyes. The model spreads sales unevenly across products and assigns small firms' costs to the lowest sellers. Under the dye ban it drops about 48% of affected products, but those account for only about 3% of the affected products' value.
 
 FDA has recognized this effect without costing it. Its trans fat analysis says "it is also possible that some small businesses will choose to stop producing their affected foods, rather than paying the costs of this rule" ([source](https://www.fda.gov/media/170845/download)).
 
@@ -150,9 +178,9 @@ The multiple is centered on 0.5, which is a 6.7% operating margin over 10 years 
 
 | Product group | Average yearly school sales per product | Needed to break even | Share dropped |
 |---|---|---|---|
-| School yogurt | $2.4M | $1.5M | 76% |
-| Flavored milk, processors outside the pledge | $0.8M | $0.4M | 69% |
-| Flavored milk, processors in the pledge | $7.6M | $0.3M | 16% |
+| School yogurt | $2.4M | $0.9M | 66% |
+| Flavored milk, processors outside the pledge | $0.8M | $0.3M | 68% |
+| Flavored milk, processors in the pledge | $7.6M | $0.3M | 23% |
 
 The average hides how uneven sales are. A few products sell far more than average and most sell less, so many fall short even where the average clears the bar.
 
@@ -254,11 +282,11 @@ The front-of-package *labeling* total was not reproduced exactly. It depends on 
 4. **State laws are not in the baseline.** Several states restrict certain dyes. Counting those laws would lower the cost added by a federal ban, but some are in court. A federal judge has [halted enforcement](https://nationalaglawcenter.org/preliminary-injunction-halts-enforcement-of-west-virginias-food-dye-ban/) of West Virginia's statewide ban.
 5. **The share of products dropped is uncertain.** It depends on what a product is worth to its owner, which is mostly judgment, and on how uneven sales are.
 6. **School products are not in any open database.** The number of processors outside the milk commitment, their products, most of their sales inputs and the share over the limit are mostly judgments.
-7. **The cost of cutting sugar is uncertain.** Yogurt is treated as a major reformulation and milk as a functional one. The model still says 16% of pledged processors' products over the limit are not worth fixing, yet those companies pledged to fix them. If yogurt and milk were both functional, the estimate would fall from $44M to about $21M.
+7. **The cost of cutting sugar is uncertain.** Yogurt is treated as a major reformulation and milk as a functional one. The model still says 23% of pledged processors' products over the limit are not worth fixing, yet those companies pledged to fix them. If yogurt and milk were both functional, the estimate would fall from $31M to about $20M.
 8. **Dropped school sales are not all lost.** A processor can sell schools plain milk instead. The model ignores this, which overstates lost profit.
 9. **Yearly costs rest on thin evidence.** One supplier for dyes, one cereal study for major changes, and judgment for the rest.
 10. **Restaurants and other food service are not counted,** except for school yogurt and milk.
 11. **Only the first round is modeled.** The model does not cover price changes, shifts in what people buy, or health benefits.
-12. **The core costs are from 2014.** They are updated with general inflation. Food scientists' pay appears to have risen faster, which would make current costs somewhat higher. No newer US cost study was found.
+12. **The core cost is built from judgments.** Prices and pay are current, but most of the hours are estimates. Doubling every hour raises the dye ban's one-time cost by 36%. Halving them lowers it by 21%.
 13. **The three levels of difficulty are RTI's.** They were written for swapping an ingredient. Using them for nutrient cuts is a stretch.
 14. **Nutrient limits count foods no one would reformulate,** such as table sugar or butter, unless the policy names the foods it covers.

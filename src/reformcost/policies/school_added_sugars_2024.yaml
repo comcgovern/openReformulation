@@ -62,7 +62,7 @@ product_groups:
       "Share of volume in the pledge (industry says over 90%)": [0.90, 0.92, 0.95]
       "Share still over the limit in 2023 (judgment)": [0.1, 0.25, 0.5]
       "Price per carton, dollars (district bids)": [0.35, 0.39, 0.46]
-sources: [fns2024, milkbids, fsanz2026, canada2022, rcm2015, alm2024, fop, gras]
+sources: [fns2024, milkbids, oews2025, osufic, fsanz2026, canada2022, rcm2015, alm2024, fop, gras]
 notes:
   - "No open database lists school milk and yogurt products, so counts come from USDA's impact analysis plus stated judgments. Treat this as an order-of-magnitude estimate."
   - "The gross baseline adds the 37 processors that pledged in April 2023 to meet the same 10 g limit. The incremental baseline treats that pledge as voluntary."

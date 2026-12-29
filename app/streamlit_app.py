@@ -5,7 +5,7 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from reformcost import Policy, estimate, load_policy, sensitivity
+from reformcost import Policy, estimate, load_policy, sensitivity, steps
 from reformcost.ingredients import SUBSTANCES
 from reformcost.params import load
 from reformcost.products import DAILY_VALUES, NUTRIENTS
@@ -28,6 +28,9 @@ ROLES = {
 }
 BASELINES = {"incremental": "Added by the policy", "gross": "All changes, including voluntary ones"}
 METHODS = {"expanded": "Expanded", "fda": "FDA method"}
+STEPS = {"plan": "Decide how to respond", "manage": "Manage the project", "recipe": "Develop the recipe",
+         "test": "Shelf-life, safety and lab tests", "consumer": "Taste tests", "plant": "Plant trials",
+         "records": "Update records"}
 GRADES = {"A": "Published statistic or statute", "B": "Published federal agency estimate",
           "C": "Derived from published figures", "D": "Judgment, little direct evidence"}
 LABELS = {s: s.replace("_", " ").capitalize() if len(s) > 4 else s.upper() for s in SUBSTANCES}
@@ -43,13 +46,13 @@ def money(value: float) -> str:
 
 
 @st.cache_data(show_spinner="Running the model")
-def run(policy: Policy, baseline: str, method: str, year: int):
-    return estimate(policy, baseline, year, method=method)
+def run(policy: Policy, baseline: str, method: str, year: int, changes: dict):
+    return estimate(policy, baseline, year, method=method, step_changes=changes)
 
 
 @st.cache_data(show_spinner="Testing assumptions")
-def run_sensitivity(policy: Policy, baseline: str, method: str, year: int):
-    return sensitivity(policy, baseline, year, method)
+def run_sensitivity(policy: Policy, baseline: str, method: str, year: int, changes: dict):
+    return sensitivity(policy, baseline, year, method, changes)
 
 
 with st.sidebar:
@@ -67,7 +70,7 @@ with st.sidebar:
         policy = Policy(name=f"Limit on {NUTRIENTS[nutrient]}: {ceiling:g} {unit} {BASES[per].lower()}",
                         compliance_months=36, ingredient_role="by_cut", limits=(rule,), formulas_per_family=4,
                         ongoing_cost_share=(0.0, 0.005, 0.02) if nutrient == "sodium_mg" else None,
-                        sources=("fdc", "fsanz2026", "canada2022", "jaenke2017", "fop", "gras", "dailyvalues"),
+                        sources=("fdc", "oews2025", "osufic", "fsanz2026", "canada2022", "jaenke2017", "fop", "gras", "dailyvalues"),
                         notes=("The model asks which products on sale since 2023 are over the limit. It does not predict who would "
                                "shrink a serving or accept a warning label instead.",
                                "Foods that are mostly sugar or fat, such as table sugar and butter, are counted unless you "
@@ -129,7 +132,35 @@ if policy.product_groups:
             g | {part: {f: new[g["name"], f] for f in g[part]} for part in ("formulas", "annual_sales") if part in g}
             for g in policy.product_groups))
 
-result = run(policy, baseline, method, year)
+changes: dict = {}
+if method == "expanded":
+    used = {"by_cut": list(ROLES)[1:]}.get(policy.ingredient_role, [policy.ingredient_role])
+    if policy.product_groups:
+        used = [r for r in ROLES if r in {g.get("role", policy.ingredient_role) for g in policy.product_groups}]
+    with st.expander("Edit the cost of one recipe", expanded=False):
+        st.caption(r"Hours and bought-in costs are for a company with \$10M to \$500M in sales changing one recipe. "
+                   "Costs for other company sizes, and the range around each number, move with them.")
+        for one, holder in zip(used, st.tabs([ROLES[r] for r in used])):
+            start = steps.table(one, "medium", year, redo=False)
+            edited = holder.data_editor(
+                pd.DataFrame({"Step": start["step"].map(STEPS), "Staff hours": start["hours"],
+                              "Cost per hour ($)": start["hourly"].round(0), "Bought-in costs ($)": start["bought"].round(0)}),
+                disabled=["Step", "Cost per hour ($)"], hide_index=True, width="stretch", key=f"steps-{preset}-{one}-{year}")
+            entered = edited[["Staff hours", "Bought-in costs ($)"]]
+            if entered.isna().any().any() or (entered < 0).any().any():
+                st.error("Hours and costs cannot be blank or negative.")
+                st.stop()
+            for i, row in start.iterrows():
+                for field, column in (("hours", "Staff hours"), ("bought", "Bought-in costs ($)")):
+                    if round(row[field]) != edited.at[i, column]:
+                        changes.setdefault(one, {}).setdefault(row["step"], {})[field] = float(edited.at[i, column])
+            cost = {size: steps.table(one, size, year, changes.get(one))["total"].sum().round(-3) for size in ("small", "medium", "large")}
+            holder.caption(rf"Cost of one recipe with these numbers: about \${cost['medium']:,.0f}. For a company under \$1M in "
+                           rf"sales, \${cost['small']:,.0f}. Over \$500M, \${cost['large']:,.0f}. This includes "
+                           f"{load()['steps']['redo']['value']:.0%} extra work for projects that have to start again. "
+                           "The model's averages run higher, because costs can overshoot by more than they can fall short.")
+
+result = run(policy, baseline, method, year, changes)
 total = result.summary().loc["total"]
 if total["median"] == 0:
     st.warning("No affected products were found for this policy.")
@@ -144,15 +175,15 @@ upcs = result.counts["upcs"]
 cols[3].metric("Products affected", f"{round(upcs, -3 if upcs >= 10_000 else -1):,.0f}")
 
 other = "fda" if method == "expanded" else "expanded"
-alternative = run(policy, baseline, other, year).summary().loc["total", "median"]
+alternative = run(policy, baseline, other, year, changes).summary().loc["total", "median"]
 if ongoing["median"]:
     st.write(f"The yearly cost, mostly higher ingredient costs, could be {money(ongoing['p5'])} to {money(ongoing['p95'])}. "
              f"Over 10 years at a 7% discount rate, one-time and yearly costs together come to "
              f"**{money(result.annualized(0.07)['median'])} a year**.")
 st.write(f"The {'FDA' if other == 'fda' else 'expanded'} method gives **{money(alternative)}** in one-time cost. "
          "The FDA method reformulates every product at full cost. The expanded method lets companies share work "
-         "across similar products and drop products not worth fixing. It also uses lower unit costs, because most "
-         "cost figures from outside RTI's panel are half of RTI's or less.")
+         "across similar products and drop products not worth fixing. It also builds the cost of one recipe from staff "
+         "hours, wages and posted prices, which comes to less than half of RTI's figure for all but the smallest companies.")
 st.caption("The range covers uncertainty in unit costs and counts. It does not cover the choices in the sidebar, "
            "which often matter more.")
 
@@ -219,7 +250,7 @@ with breakdown:
 with what_if:
     st.write("Each row changes one assumption. The dot is the median one-time cost and the line runs from the 5th to the "
              "95th percentile.")
-    cases = run_sensitivity(policy, baseline, method, year)
+    cases = run_sensitivity(policy, baseline, method, year, changes)
     cases[["p5", "median", "p95", "ongoing"]] /= 1e6
     cases["case"] = cases["case"].replace({"Method: fda": "FDA method", "Method: expanded": "Expanded method",
                                            "Baseline: gross": "Count voluntary changes too",

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 
+from . import steps
 from .engine import BASELINES, METHODS, estimate, load_policy, sensitivity
 
 
@@ -13,6 +14,7 @@ def main() -> None:
     parser.add_argument("--dollars", type=int, default=2025, help="dollar year")
     parser.add_argument("--method", choices=METHODS, default="expanded")
     parser.add_argument("--sensitivity", action="store_true")
+    parser.add_argument("--steps", action="store_true", help="show the hours and costs behind one recipe change")
     args = parser.parse_args()
 
     policy = load_policy(args.policy)
@@ -27,6 +29,10 @@ def main() -> None:
     print(table.round(2).to_string(index=False), "\n")
     for rate in (0.03, 0.07):
         print(f"One-time and ongoing, per year over 10 years at {rate:.0%}: {result.annualized(rate)['median'] / 1e6:,.1f}")
+    if args.steps:
+        for role in result.by_role["role"]:
+            print(f"\nOne recipe, firm with $10M to $500M in sales, {role.replace('_', ' ')} change, central values:")
+            print(steps.table(role, "medium", args.dollars).round(0).to_string(index=False))
     if args.sensitivity:
         table = sensitivity(policy, args.baseline, args.dollars, method=args.method).set_index("case") / 1e6
         print("\n" + table.round(1).to_string())

@@ -10,7 +10,7 @@ import numpy as np
 import pandas as pd
 import yaml
 
-from . import costs, products
+from . import costs, products, steps
 from .params import load
 
 BASELINES = ("gross", "incremental")
@@ -18,9 +18,8 @@ METHODS = ("fda", "expanded")
 BY_CUT = "by_cut"
 # Where the expanded method departs from RTI's model. Any of them can be left out.
 ADJUSTMENTS = {
-    "reported_costs": "lower costs from outside RTI's panel",
+    "step_costs": "costs built up step by step",
     "shared_work": "shared work across a product family",
-    "recordkeeping": "reduced recordkeeping hours",
     "firm_sizes": "a separate cost for $1M to $10M firms",
     "product_exit": "dropping products not worth fixing",
     "turnover": "products due to be retired anyway",
@@ -200,22 +199,27 @@ def _groups(policy: Policy, baseline: str, dollar_year: int, rng: np.random.Gene
 
 def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2025,
              draws: int = 10_000, seed: int = 0, method: str = "expanded",
-             without: tuple[str, ...] = ()) -> Result:
+             without: tuple[str, ...] = (),
+             step_changes: dict[str, dict[str, dict[str, float]]] | None = None) -> Result:
     """Estimate compliance cost: one-time, and per year once the rule is in force.
 
     method="fda": every affected product is reformulated and every formula costs
     the full amount, as in FDA's published analyses.
 
-    method="expanded": makes the changes listed in ADJUSTMENTS. The cost range is centered
-    on half of RTI's figure, where costs reported elsewhere point. Further formulas in a
-    company's product family cost less than the first. Recordkeeping hours are cut. Firms
+    method="expanded": makes the changes listed in ADJUSTMENTS. The cost of one recipe is
+    built up from staff hours, pay and bought-in costs for each step (see steps.py).
+    Further recipes in a company's product family cost less than the first. Firms
     with $1M to $10M in sales get their own cost. A product worth less to its owner than its
     compliance cost is dropped, with the lost profit counted instead. Products due to be
     retired before the deadline cost nothing. What a product is worth depends on its sales
     in the regulated market, which may be only part of its total sales, and on any yearly
     cost its owner cannot recover. Yearly costs are reported separately. Groups with no
     sales figure have no exit, turnover or yearly cost. Name adjustments in `without` to
-    leave them out.
+    leave them out. Without "step_costs", RTI's cost per recipe is used.
+
+    step_changes replaces central values in the step-by-step cost, by role and step:
+    {"minor_functional": {"recipe": {"hours": 400}, "plant": {"bought": 20_000}}}.
+    They are for a firm with $10M to $500M in sales. Ranges and other firm sizes scale with them.
 
     Unit-cost uncertainty is drawn once per simulation and applied to every
     product. The question is whether the unit cost is right on average, so errors
@@ -230,29 +234,28 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
     active = set(ADJUSTMENTS) - set(without) if method == "expanded" else set()
     rng = np.random.default_rng(seed)
     reform = load()["reformulation"]
-    if "reported_costs" in active:
-        unit_error = np.exp(_triangular(rng, tuple(np.log(_bounds(reform["reported_cost"]))), draws))
-    else:
-        unit_error = _triangular(rng, (reform["low_ratio"]["value"], 1.0, reform["high_ratio"]["value"]), draws)
+    rti_error = _triangular(rng, (reform["low_ratio"]["value"], 1.0, reform["high_ratio"]["value"]), draws)
+    built = steps.Draws(rng, draws, dollar_year, step_changes)
     label_unit = {}
     label_u = rng.uniform(size=draws)  # both label costs move together
     for kind in ("uncoordinated", "coordinated"):
-        label_unit[kind] = _triangular_ppf(label_u, costs.label_cost(kind, dollar_year))
+        label_unit[kind] = costs.triangular_ppf(label_u, costs.label_cost(kind, dollar_year))
 
     n = policy.formulas_per_family
-    repeat_u, kept_u = rng.uniform(size=draws), rng.uniform(size=draws)
-    records = reform["recordkeeping"]
-    kept = _triangular_ppf(kept_u, _bounds(records["kept"])) if "recordkeeping" in active else np.ones(draws)
 
-    def family_factor(role: str) -> np.ndarray:
-        """Average cost per formula in a family, relative to a formula done alone."""
-        if "shared_work" not in active:
-            return np.ones(draws)
-        p = reform["repeat_cost_share"]
-        repeat = _triangular_ppf(repeat_u, (p["low"], p["value"][role], p["high"]))
-        if policy.repeat_cost_share is not None:
-            repeat = np.full(draws, policy.repeat_cost_share)
-        return (1 + (n - 1) * repeat) / n
+    def unit_cost(role: str, category: str, size: str) -> np.ndarray:
+        """Average cost per recipe in a product family, before any product is dropped."""
+        if "step_costs" in active:
+            cost = (sum(built.cost(role, size).values()) * costs.category_index(category)
+                    * costs.deadline_multiplier(policy.compliance_months, size))
+        else:
+            cost = costs.reformulation_cost(role, policy.compliance_months, dollar_year, category, size) * rti_error
+        if "shared_work" not in active or n == 1:
+            return cost
+        repeat = policy.repeat_cost_share
+        if repeat is None:
+            repeat = built.repeat_share(role, size)
+        return cost * (1 + (n - 1) * repeat) / n
 
     exit_params = load()["exit"]
     multiple = _triangular(rng, _bounds(exit_params["loss_multiple"]), draws)
@@ -266,17 +269,14 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
         if method != "expanded":
             return np.zeros(draws)
         default = tuple(ongoing_params["cost_share"][k][role] for k in ("low", "value", "high"))
-        return _triangular_ppf(ongoing_u, own or policy.ongoing_cost_share or default)
+        return costs.triangular_ppf(ongoing_u, own or policy.ongoing_cost_share or default)
 
     parts = []
     for name, category, role, size, private, upcs, formulas, sales, own_share in _groups(
             policy, baseline, dollar_year, rng, draws):
-        # Cost per formula at each firm size, smallest first. Small firms spend almost
-        # nothing on recordkeeping in RTI's model, so there is nothing to cut.
+        # Cost per formula at each firm size, smallest first.
         shares = {size: 1.0} if size else costs.size_shares(split_medium="firm_sizes" in active)
-        family = family_factor(role)
-        unit = {k: costs.reformulation_cost(role, policy.compliance_months, dollar_year, category, k)
-                * family * (1.0 if k == "small" else 1 - records["share"][role] * (1 - kept)) for k in shares}
+        unit = {k: unit_cost(role, category, k) for k in shares}
         average_unit = sum(shares[k] * unit[k] for k in shares)
         per_upc = formulas / upcs
         label_per_upc = np.zeros(draws)
@@ -284,7 +284,7 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
             alone = (private * costs.uncoordinated_share(policy.compliance_months, True)
                      + (1 - private) * costs.uncoordinated_share(policy.compliance_months, False))
             label_per_upc = alone * label_unit["uncoordinated"] + (1 - alone) * label_unit["coordinated"]
-        group_reform = formulas * average_unit * unit_error
+        group_reform = formulas * average_unit
         group_label = upcs * label_per_upc
         full_cost = group_reform + group_label
         lost, dropped, ongoing = np.zeros(draws), np.zeros(draws), np.zeros(draws)
@@ -297,7 +297,7 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
             kept_sales = 1.0
             if "product_exit" in active:
                 # Decide product by product (UPC), the level at which sales are measured.
-                tiers = [(shares[k], unit[k] * unit_error * per_upc + label_per_upc) for k in shares]
+                tiers = [(shares[k], unit[k] * per_upc + label_per_upc) for k in shares]
                 retired = 0.0
                 if "turnover" in active:
                     retired = 1 - (1 - exit_params["annual_turnover"]["value"]) ** (policy.compliance_months / 12)
@@ -341,20 +341,14 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
     return Result(policy, baseline, method, dollar_year, frame, by_group, by_role, counts)
 
 
-def _triangular_ppf(u: np.ndarray, bounds: tuple[float, float, float]) -> np.ndarray:
-    low, mode, high = bounds
-    if low == high:
-        return np.full(np.shape(u), float(mode))
-    split = (mode - low) / (high - low)
-    left = low + np.sqrt(u * (high - low) * (mode - low))
-    right = high - np.sqrt((1 - u) * (high - low) * (high - mode))
-    return np.where(u < split, left, right)
-
-
 def sensitivity(policy: Policy, baseline: str = "incremental", dollar_year: int = 2025,
-                method: str = "expanded") -> pd.DataFrame:
-    """One-time and yearly cost when one assumption at a time is changed."""
-    base = {"baseline": baseline, "method": method}
+                method: str = "expanded", step_changes: dict | None = None) -> pd.DataFrame:
+    """One-time and yearly cost when one assumption at a time is changed.
+
+    The base case uses `step_changes`, if given. The rows that halve or double hours or
+    bought-in costs start from the built-in values instead.
+    """
+    base = {"baseline": baseline, "method": method, "step_changes": step_changes}
     cases = {"Base case": (policy, base)}
     if not policy.product_groups or any("annual_sales" in g for g in policy.product_groups):
         other = "fda" if method == "expanded" else "expanded"
@@ -374,6 +368,10 @@ def sensitivity(policy: Policy, baseline: str = "incremental", dollar_year: int 
     if method == "expanded" and policy.formulas_per_family > 1:
         for share in (0.25,):
             cases[f"Further formulas cost {share:.0%} of the first"] = (policy.with_(repeat_cost_share=share), base)
+    if method == "expanded":
+        for label, kind, factor in (("Half the staff hours", "hours", 0.5), ("Twice the staff hours", "hours", 2),
+                                    ("Twice the bought-in costs", "bought", 2)):
+            cases[label] = (policy, base | {"step_changes": steps.scaled(kind, factor)})
     if not policy.limits:  # no pledge data for nutrients, so both baselines are the same
         other = "gross" if baseline == "incremental" else "incremental"
         cases[f"Baseline: {other}"] = (policy, base | {"baseline": other})

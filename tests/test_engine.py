@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from reformcost import Policy, costs, estimate, load_policy, products, sensitivity
+from reformcost import Policy, costs, estimate, load_policy, products, sensitivity, steps
 from reformcost.params import inflate, load
 
 POLICIES = ("hr5027_food_dyes", "school_added_sugars_2024", "sodium_targets_2024")
@@ -71,9 +71,9 @@ def test_directions(name):
     assert median(policy, dollar_year=2020) < base
 
 
-def test_expanded_method_never_costs_more(dyes):
+def test_expanded_method_costs_less(dyes):
     fda, expanded = estimate(dyes, method="fda"), estimate(dyes, method="expanded")
-    assert (expanded.draws["total"] <= fda.draws["total"] + 1e-6).all()
+    assert (expanded.summary().loc["total"] < fda.summary().loc["total"]).all()
     assert fda.counts["dropped"] == 0
 
 
@@ -256,3 +256,65 @@ def test_groups_and_roles_add_up_to_the_total():
     result = estimate(load_policy("sodium_targets_2024"))
     assert result.by_group["upcs"].sum() == pytest.approx(result.counts["upcs"])
     assert result.by_role["upcs"].sum() == pytest.approx(result.counts["upcs"])
+
+
+def test_step_cost_by_hand():
+    p = load()["steps"]
+    row = steps.table("major", "large").set_index("step").loc["plant"]
+    spec, scale, redo = p["work"]["plant"], p["scale"]["values"]["large"]["other"][1], 1 + p["redo"]["value"]
+    pay = (0.6 * p["pay"]["values"]["production"] + 0.4 * p["pay"]["values"]["scientist"]) / 2080 * 2
+    assert row["hourly"] == pytest.approx(pay)
+    assert row["total"] == pytest.approx((spec["hours"]["major"][1] * pay + spec["bought"]["major"][1]) * scale * redo)
+
+
+def test_step_ranges_are_ordered():
+    p = load()["steps"]
+    for name, spec in p["work"].items():
+        assert sum(spec["staff"].values()) == pytest.approx(1), name
+        for kind in steps.KINDS:
+            for low, middle, high in spec[kind].values():
+                assert 0 <= low <= middle <= high, name
+            easy, functional, major = (spec[kind][r][1] for r in costs.ROLES)
+            assert easy <= functional <= major, name
+
+
+def test_bigger_firms_and_harder_changes_cost_more():
+    built = steps.Draws(np.random.default_rng(0), 5_000, 2025)
+    median = {(r, s): np.median(sum(built.cost(r, s).values())) for r in costs.ROLES for s in costs.EXPANDED_SIZES}
+    for role in costs.ROLES:
+        row = [median[role, s] for s in costs.EXPANDED_SIZES]
+        assert row == sorted(row)
+    for size in costs.EXPANDED_SIZES:
+        column = [median[r, size] for r in costs.ROLES]
+        assert column == sorted(column)
+
+
+def test_step_changes_scale_the_draws():
+    same, more = (steps.Draws(np.random.default_rng(0), 100, 2025, c) for c in (None, {"major": {"recipe": {"hours": 1800}}}))
+    assert np.allclose(more.cost("major", "medium")["recipe"], 2 * same.cost("major", "medium")["recipe"])
+    assert np.allclose(more.cost("major", "medium")["plant"], same.cost("major", "medium")["plant"])
+    assert np.allclose(more.cost("minor_functional", "small")["recipe"], same.cost("minor_functional", "small")["recipe"])
+
+
+def test_step_changes_reach_the_estimate(dyes):
+    base = median(dyes)
+    assert median(dyes, step_changes=steps.scaled("hours", 2)) > base > median(dyes, step_changes=steps.scaled("hours", 0.5))
+    assert median(dyes, method="fda", step_changes=steps.scaled("hours", 2)) == median(dyes, method="fda")
+    # A cost that is normally zero can be added.
+    assert median(dyes, step_changes={"minor_functional": {"plan": {"bought": 50_000}}}) > base
+
+
+@pytest.mark.parametrize("bad", [
+    {"huge": {}}, {"major": {"cook": {"hours": 1}}}, {"major": {"plan": {"days": 1}}}, {"major": {"plan": {"hours": -1}}},
+    {"major": {"plan": {"hours": float("nan")}}},
+])
+def test_bad_step_changes_rejected(dyes, bad):
+    with pytest.raises(ValueError):
+        estimate(dyes, step_changes=bad)
+
+
+def test_further_recipes_cost_less(dyes):
+    built = steps.Draws(np.random.default_rng(0), 5_000, 2025)
+    share = built.repeat_share("minor_functional", "medium")
+    assert (share > 0).all() and (share <= 1).all()
+    assert median(dyes.with_(repeat_cost_share=1.0)) == pytest.approx(median(dyes, without=("shared_work",)))

@@ -26,7 +26,7 @@ count_adjustment: [0.65, 0.72, 0.80]
 retail_sales_per_upc:
   Confectionary/Dessert/Sweeteners and Sugars: 930000
   default: 1600000
-sources: [hr5027, nca2026, sensient2025, fsanz2026, canada2022, rcm2015, alm2024, fdf2026, fdc, fop, gras, tracker]
+sources: [hr5027, nca2026, sensient2025, oews2025, osufic, fsanz2026, canada2022, rcm2015, alm2024, fdf2026, fdc, fop, gras, tracker]
 notes:
   - "The bill as written takes effect January 1, 2027. That is not a realistic compliance date, so the scenario assumes 24 months from enactment."
   - "Product counts and sales per product are set to match 2025 retail scanner data published in an industry-funded RTI report."

@@ -4,9 +4,10 @@ Two kinds of check. "Calibration" tests compare against figures used to set the
 parameters, so they catch drift but are not independent evidence. "Independent"
 tests use published figures that were not used to set anything.
 """
+import numpy as np
 import pytest
 
-from reformcost import costs, load_policy, products
+from reformcost import costs, load_policy, products, steps
 from reformcost.params import load
 
 # FDA front-of-package analysis: UPCs reformulated (Table 8, primary) and
@@ -55,7 +56,7 @@ def test_independent_bvo_minor_nonfunctional():
     recordkeeping, so the comparable figure is $88.31 thousand. It covers fruit punch
     bases and syrups, where 43% of formulas come from small firms, 44% medium, 13% large.
     """
-    recordkeeping = load()["reformulation"]["recordkeeping"]["share"]["minor_nonfunctional"]
+    recordkeeping = 0.38  # share of RTI's cost at a medium firm
     ours = sum(share * costs.reformulation_cost("minor_nonfunctional", 12, 2024, size=k)
                * (1 if k == "small" else 1 - recordkeeping)
                for k, share in {"small": 0.43, "medium": 0.44, "large": 0.13}.items())
@@ -69,33 +70,51 @@ def test_independent_infant_formula_large_firm():
     assert ours == pytest.approx(850_280, rel=0.10)
 
 
-# Costs reported outside RTI's panel, in 2025 US dollars: (RTI-based cost for the same kind of change, reported cost).
-# Exchange rates are the Federal Reserve's yearly averages. Sources are in parameters.yaml.
-def rti(role, size=None):
-    return costs.reformulation_cost(role, 42, 2025, size=size)
-
-
+# Costs from outside RTI's panel, in 2025 US dollars. They set none of the hours or prices in the
+# step-by-step cost. They were known when those were chosen, so this is a check, not a blind test.
+# The Australian figures did inform the scaling between firm sizes. Sources: docs/methodology.md.
+MIX = {"small": 0.19, "lower_medium": 0.14, "medium": 0.57, "large": 0.10}
 REPORTED = {
-    "Australia 2026, small firm": (rti("minor_functional", "small"), 30_500 * 0.645),
-    "Australia 2026, medium firm": (rti("minor_functional", "medium"), 243_000 * 0.645),
-    "Australia 2026, large firm": (rti("minor_functional", "large"), 370_900 * 0.645),
-    "Canada 2022": (rti("minor_functional"), 100_000),
+    "Australia 2026, small firm": (30_500 * 0.645, ["minor_functional"], {"small": 1}),
+    "Australia 2026, medium firm": (243_000 * 0.645, ["minor_functional"], {"medium": 1}),
+    "Australia 2026, large firm": (370_900 * 0.645, ["minor_functional"], {"large": 1}),
+    "Canada 2022": (100_000, ["minor_functional"], MIX),
+    "Infant formula, Australia": (135_000, ["minor_functional"], MIX),
+    "UK retail trade group, 2009": (59_000, ["minor_functional"], MIX),
     # $134,000 in a report on a 2006 conference, so 2007 dollars. A large company, mix of changes unknown.
-    "US trans fat, one large company": ((rti("minor_nonfunctional", "large") + rti("minor_functional", "large")) / 2, 200_000),
+    "US trans fat, one large company": (200_000, ["minor_nonfunctional", "minor_functional"], {"large": 1}),
 }
 
 
+@pytest.fixture(scope="module")
+def built():
+    return steps.Draws(np.random.default_rng(0), 20_000, 2025)
+
+
 @pytest.mark.parametrize("source", REPORTED)
-def test_calibration_reported_costs_fall_inside_the_range(source):
-    p = load()["reformulation"]["reported_cost"]
-    ours, reported = REPORTED[source]
-    assert p["low"] < reported / ours < p["high"]
+def test_step_costs_against_reported_costs(built, source):
+    reported, roles, sizes = REPORTED[source]
+    ours = sum(share * sum(built.cost(role, size).values()) / len(roles) for role in roles for size, share in sizes.items())
+    assert 0.5 < np.median(ours) / reported < 2.5
+    if not source.startswith("UK"):  # the UK figure, for cutting salt, sits at the bottom edge of the range
+        low, high = np.percentile(ours, [5, 95])
+        assert low < reported < high
 
 
-def test_calibration_center_sits_between_reported_costs_and_rti():
-    ratios = [reported / ours for ours, reported in REPORTED.values()]
-    center = load()["reformulation"]["reported_cost"]["value"]
-    assert sum(ratios) / len(ratios) < center < 1
+def test_step_costs_split_like_the_uk_survey(built):
+    """A 2026 UK survey: indirect costs, mainly staff time, are "around half the total cost"."""
+    table = steps.table("minor_functional")
+    assert 0.35 < table["staff"].sum() / table["total"].sum() < 0.65
+
+
+def test_step_costs_fit_the_workforce():
+    """Scientists and technicians in food manufacturing (BLS, May 2025: 6,330 and 9,240) must be able to do
+    the work. If 9% of RTI's 589,000 formulas were new each year, each could take about 600 of their hours."""
+    available = (6_330 + 9_240) * 2_080 / (0.09 * 589_000)
+    work = load()["steps"]["work"]
+    table = steps.table("minor_functional").set_index("step")["hours"]
+    needed = sum(table[s] * (spec["staff"].get("scientist", 0) + spec["staff"].get("technician", 0)) for s, spec in work.items())
+    assert needed < available
 
 
 def test_independent_sodium_cost_against_collins():

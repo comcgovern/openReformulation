@@ -6,7 +6,7 @@ Last reviewed December 2026. Items marked **tested** were checked with data or a
 
 ## Done in this round
 
-- **Core cost rechecked.** The expanded method now centers on half of RTI's cost. [Why](methodology.md#the-core-cost)
+- **Core cost rebuilt.** The expanded method now adds up hours, pay and prices for seven steps, instead of adjusting RTI's total. [How](methodology.md#the-core-cost)
 - **Yearly costs added,** reported separately from one-time costs. [How](methodology.md#yearly-costs)
 - **Nutrient limits supported,** with FDA's draft sodium targets as the test case. [How](methodology.md#nutrient-limits)
 
@@ -14,7 +14,7 @@ Last reviewed December 2026. Items marked **tested** were checked with data or a
 
 | | Work | Why it comes first |
 |---|---|---|
-| 1 | [Firm up the core cost](#1-the-core-cost-is-still-a-judgment) | It still moves every estimate by 40% or more |
+| 1 | [Firm up the core cost](#1-the-core-cost-is-still-a-judgment) | Most of its hours are judgments. Doubling them raises the dye estimate by 36% |
 | 2 | [Firm up yearly costs](#2-yearly-costs-rest-on-thin-evidence) | For dyes, they add up to more than the one-time cost |
 | 3 | [Match foods to limits better](#3-nutrient-limits-match-foods-loosely) | Products are sometimes judged against the wrong limit |
 | 4 | [Let companies respond in more ways](#4-companies-have-only-two-choices) | The model allows only "fix it" or "drop it" |
@@ -22,12 +22,15 @@ Last reviewed December 2026. Items marked **tested** were checked with data or a
 
 ### 1. The core cost is still a judgment
 
-Five figures from three sources put the cost at 0.30 to 0.68 of RTI's. The model uses 0.5, within a range of 0.15 to 1.8. At a quarter of RTI's cost, the dye ban's one-time estimate falls 43%. At RTI's full cost, it rises 65%.
+The cost of one recipe is now built from seven steps that anyone can inspect and change. Prices and pay come from public sources. Most of the hours do not, because no public source breaks a project down that way.
 
+- **Get the hours checked.** Publish the step table and invite people who have run reformulation projects to correct it
+- **Check the cost of major changes.** No outside figure covers them, and they drive the school meals estimate
+- **Find how often projects fail.** The model adds 25% extra work for this, which is a guess. It accounts for about a fifth of the total
+- **Price lost production** when a plant line stops for a trial
 - Find the 2025 FoodSouth report behind Australia's figures, and the survey behind Canada's. Neither was found online
-- Read RTI's [2002 cost report](https://www.foodrisk.org/files/reformulating_cost_FR.pdf) for costs the 2015 model replaced
 - Search public comments on past FDA and USDA rules, and company filings, for costs companies reported themselves
-- Check the cost of major changes separately. All five figures are for minor or mixed changes, so the $1.2 million cost of a major change has no outside check
+- Review deadline multipliers. They still come from RTI and apply to every step, including ones a deadline should not affect
 
 ### 2. Yearly costs rest on thin evidence
 
@@ -48,7 +51,7 @@ Five figures from three sources put the cost at 0.30 to 0.68 of RTI's. The model
 
 Real companies also do these things:
 
-- **Keep the recipe and accept a warning label.** In Chile, nearly all yogurts over the limit were reformulated, but [only 5% of cookies](https://business.columbia.edu/sites/default/files-efs/citation_file_upload/foodlabels_policy.pdf) were. The model expects 76% of school yogurts over the limit to be dropped, which looks doubtful beside that.
+- **Keep the recipe and accept a warning label.** In Chile, nearly all yogurts over the limit were reformulated, but [only 5% of cookies](https://business.columbia.edu/sites/default/files-efs/citation_file_upload/foodlabels_policy.pdf) were. The model expects 66% of school yogurts over the limit to be dropped, which looks doubtful beside that.
 - **Add the ingredient and declare it.** After sesame became a major allergen, some companies [added sesame](https://www.cspi.org/article/sesame-allergy-food-manufacturing-shortcut-creates-new-risks) instead of keeping it out.
 - **Make a separate version** for one state or for schools
 - **Change the serving size,** or raise the price and pay a tax or fee
@@ -68,19 +71,20 @@ USDA's file keeps past versions of each product. **Tested:** across 339,000 prod
 
 | Input | Problem | What would help |
 |---|---|---|
-| What a product is worth to its owner | A judgment. Moves the dye estimate from -24% to +15%, and schools from -40% to +34% | Profit by product type, resale prices of brands |
-| How uneven sales are | From household goods in 2006 to 2015. Moves results by about 25 to 40% either way | Food-only sales data |
+| What a product is worth to its owner | A judgment. Moves the dye estimate from -24% to +15%, and schools from -34% to +24% | Profit by product type, resale prices of brands |
+| How uneven sales are | From household goods in 2006 to 2015. Moves results by about 25 to 37% either way | Food-only sales data |
 | Work shared across similar products | A judgment. Moves the dye estimate by about a third either way | Company or consultant accounts of real projects |
-| Kind of ingredient change | Three levels, chosen by the user. Moves the dye estimate from $0.5B to $5.1B | A checklist: does it affect texture, safety, shelf life, taste or color? |
+| Kind of ingredient change | Three levels, chosen by the user. Moves the dye estimate from $0.6B to $3.6B | A checklist: does it affect texture, safety, shelf life, taste or color? |
 | Product counts | FDA's count includes discontinued products. Only dyes have been checked against sales | Test the same correction on other ingredients |
 | School product counts | Mostly judgments | Published district bids and state contracts |
-| Chance of failure | Not modeled. In a [UK industry survey](https://www.fdf.org.uk/fdf/resources/publications/reports/operational-realities-of-healthier-product-innovation/), 69% of companies had a reformulated product fail to launch or be pulled | A failure rate per project |
+| Chance of failure | A judgment: 25% extra work. In a [UK industry survey](https://www.fdf.org.uk/fdf/resources/publications/reports/operational-realities-of-healthier-product-innovation/), 69% of companies had a reformulated product fail to launch or be pulled | A failure rate per project |
+| Hours for each step | Mostly judgments. Half to twice the hours moves the dye estimate from -21% to +36% | Review by people who have run projects |
 
 The reported ranges do not include most of these. They should be widened, and the app should say which input matters most for each policy.
 
 ## What is outdated
 
-- **RTI's costs** are from 2014, and its product counts from 2012.
+- **RTI's costs** are from 2014, and its product counts from 2012. The expanded method no longer uses the costs, but it still uses RTI's deadline multipliers and mix of firm sizes.
 - **Product turnover and sales patterns** end in 2015, before the pandemic and recent inflation.
 - **Pledges and state laws** change often. The dye pledge list needs a date and a regular update.
 - **USDA's product file** is reissued regularly. The model uses the October 2026 release.

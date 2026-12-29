@@ -99,7 +99,7 @@ _GRID = np.linspace(-9, 9, 6001)
 _CDF = np.array([0.5 * math.erfc(-x / math.sqrt(2)) for x in _GRID])
 
 
-def _normal_cdf(x: np.ndarray | float) -> np.ndarray:
+def normal_cdf(x: np.ndarray | float) -> np.ndarray:
     return np.interp(x, _GRID, _CDF)
 
 
@@ -125,8 +125,19 @@ def cost_with_exit(cost_by_tier: list[tuple[float, np.ndarray]], mean_value: np.
             continue
         low, high = np.interp([max(start, retired), stop], _CDF, _GRID)
         breakeven = np.clip((np.log(cost) - mu) / spread, low, high)
-        spending += cost * (_normal_cdf(high) - _normal_cdf(breakeven))
-        lost += mean_value * (_normal_cdf(breakeven - spread) - _normal_cdf(low - spread))
-        dropped += _normal_cdf(breakeven) - _normal_cdf(low)
+        spending += cost * (normal_cdf(high) - normal_cdf(breakeven))
+        lost += mean_value * (normal_cdf(breakeven - spread) - normal_cdf(low - spread))
+        dropped += normal_cdf(breakeven) - normal_cdf(low)
         start = stop
     return spending, lost, dropped
+
+
+def triangular_ppf(u: np.ndarray, bounds: tuple[float, float, float]) -> np.ndarray:
+    """Turn uniform draws into triangular ones, so several quantities can share a draw."""
+    low, mode, high = bounds
+    if low == high:
+        return np.full(np.shape(u), float(mode))
+    split = (mode - low) / (high - low)
+    left = low + np.sqrt(u * (high - low) * (mode - low))
+    right = high - np.sqrt((1 - u) * (high - low) * (high - mode))
+    return np.where(u < split, left, right)
