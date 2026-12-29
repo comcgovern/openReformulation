@@ -47,7 +47,7 @@ A cookie with half the sugar may not be a cookie. In Chile only 5% of cookies ov
 
 ### 3. Yearly costs rest on thin evidence
 
-- **Find a second source for the price ratio of natural to synthetic colors.** Both routes to the dye figure use Sensient's 10 to 1
+- **Find a second source for the price ratio of natural to synthetic colors.** Both routes to the dye figure use Sensient's 10 to 1. The only other supplier figure found is a maximum, 15 to 1
 - **Work out sugar and fat the way sodium is done.** Taking sugar out saves money, but replacing its bulk costs more. This needs prices for fibers and low-calorie sugars
 - **Find what equipment costs.** No public figure was found in federal analyses, a UK industry survey or RTI's reports
 - **Use food prices by category for sodium.** One price now stands for all foods. USDA's [area price data](https://ers.usda.gov/data-products/food-at-home-monthly-area-prices/documentation) covers 90 food groups

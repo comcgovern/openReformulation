@@ -257,6 +257,8 @@ A new recipe can cost more to make every year. The model counts this as a share 
 
 *From FDA's records.* FDA must certify every batch of synthetic dye. It certified [15.0 million pounds](https://www.fda.gov/industry/color-certification-reports/report-certification-color-additives-4th-quarter-fiscal-year-2025-july-1-september-30) of these dyes in fiscal year 2025, and [13.5 million](https://www.fda.gov/industry/color-certification-reports/report-certification-color-additives-4th-quarter-fiscal-year-2026-july-1-september-30) in 2026. A [supplier](https://www.binmei-color.com/insight/why-replacing-synthetic-food-dyes-is-so-challenging-is-cost-in-use-the-real-barrier/) puts bulk prices at $5 to $40 a kilogram. At $20 and a ratio of 10, the 2025 total gives an added cost of $1.2 billion, or 3.3% of what makers earn on dyed products. At $40 it is 6.5%, and at $5 it is 0.8%.
 
+Another supplier, Vivify, gives only a maximum: natural colors "can cost up to 15 times more" ([trade press, August 2026](https://www.foodingredientsfirst.com/news/us-brands-weigh-higher-costs-with-consumer-expectations-in-the-fdc-dye-shift.html)). That fits an average near 10 but does not confirm it.
+
 The second route is not fully independent, because the ratio of 10 still comes from Sensient. Some certified dye also goes into drugs, cosmetics and restaurant food. And a company selling the replacement has a reason to talk up demand. So the range stays wide.
 
 **Sodium.** The model works this out for each limit:
