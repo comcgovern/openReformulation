@@ -8,7 +8,7 @@ import streamlit as st
 from reformcost import Policy, estimate, load_policy, sensitivity, steps
 from reformcost.ingredients import SUBSTANCES
 from reformcost.params import load
-from reformcost.products import DAILY_VALUES, NUTRIENTS
+from reformcost.products import DAILY_VALUES, MOSTLY_THE_NUTRIENT, NUTRIENTS
 
 st.set_page_config(page_title="Food reformulation cost model", layout="wide")
 
@@ -63,22 +63,34 @@ with st.sidebar:
         nutrient = st.selectbox("Nutrient", list(NUTRIENTS), format_func=lambda n: NUTRIENTS[n].capitalize())
         per = st.selectbox("Limit applies", list(BASES), format_func=BASES.get)
         unit = nutrient.rsplit("_", 1)[1]
-        ceiling = st.number_input(f"Limit ({unit})", min_value=0.0, value=0.2 * DAILY_VALUES[nutrient],
-                                  help="The starting value is 20% of the daily value, which FDA calls high.",
+        ceiling = st.number_input(f"Limit ({unit})", min_value=0.0, value=0.2 * DAILY_VALUES.get(nutrient, 75),
+                                  help="The starting value is 20% of the daily value, which FDA calls high. FDA sets no "
+                                       "daily value for total sugars, so that one is only a placeholder.",
                                   key=f"max-{nutrient}")
         foods = st.multiselect("Foods covered", sorted(load()["categories"]["values"]), placeholder="All packaged foods")
         rule = {"nutrient": nutrient, "per": per, "max": ceiling} | ({"foods": foods} if foods else {})
+        kind = {"sodium_mg": "salt", "saturated_fat_g": "fat"}.get(nutrient, "sugar")
+        if st.checkbox(f"Exempt foods that are mostly {kind}", value=True, key=f"exempt-{nutrient}",
+                       help="Leaves out " + ", ".join(MOSTLY_THE_NUTRIENT[nutrient]) + "."):
+            rule["exempt"] = MOSTLY_THE_NUTRIENT[nutrient]
         policy = Policy(name=f"Limit on {NUTRIENTS[nutrient]}: {ceiling:g} {unit} {BASES[per].lower()}",
                         compliance_months=36, ingredient_role="by_cut", limits=(rule,), formulas_per_family=4,
-                        sources=(*(("usgssalt", "saltsub", "blsprices", "pho") if nutrient == "sodium_mg" else ()), "fdc", "oews2025", "osufic", "fsanz2026", "canada2022", "jaenke2017", "fop", "gras", "dailyvalues"),
+                        sources=(*(("usgssalt", "saltsub", "blsprices", "pho") if nutrient == "sodium_mg" else ()), "fdc", "oews2025", "osufic", "fsanz2026", "canada2022", "jaenke2017", "fop", "gras",
+                                 *(("uksugar",) if "sugars" in nutrient else ()), "dailyvalues"),
                         notes=("The model asks which products on sale since 2023 are over the limit. It does not predict who would "
                                "shrink a serving or accept a warning label instead.",
-                               "Foods that are mostly sugar or fat, such as table sugar and butter, are counted unless you "
-                               "choose which foods are covered. In practice a rule would probably exempt them.",
+                               "Candy, honey-sweetened and high-fat foods are still counted. Many could not meet a tight limit "
+                               "at any cost, and the model does not know which.",
                                "A label leaves out added sugars on 4 in 10 products. The model fills these in from total "
                                "sugars and the ingredient list."))
     elif preset != "ban":
         policy = load_policy(preset)
+        if any("mean_by_food" in limit for limit in policy.limits):
+            averages = st.checkbox("Also meet the targets for averages", key=f"averages-{preset}",
+                                   help="FDA sets two targets for each food: an upper limit for any one product, and a lower "
+                                        "target for the average of all products weighted by sales. The model uses a simple "
+                                        "average, since the label data have no sales.")
+            policy = policy.with_(meet_averages=averages)
     else:
         chosen = st.multiselect("Ingredients to ban", SUBSTANCES, default=["bha", "bht"], format_func=LABELS.get)
         if not chosen:

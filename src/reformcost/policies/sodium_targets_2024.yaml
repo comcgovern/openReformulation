@@ -6,84 +6,290 @@ description: >-
 compliance_months: 36
 # Difficulty depends on how much sodium has to come out.
 ingredient_role: by_cut
-# Products over a limit in FoodData Central: 16,095 formulas in 4,761 brand-owner-by-category families.
-formulas_per_family: 3.4
-# FDA's Phase II upper limits, milligrams of sodium per 100 grams, packaged foods.
-# FDA uses 163 food categories and USDA's product file uses others. The match is a
-# judgment. Where a USDA category mixes foods with different limits, the limit for the main type is
-# used, or a higher one if there is no clear main type. Dry mixes, seasonings and
-# foods with no clear match are left out.
+# Products over a limit in FoodData Central: 17,303 formulas in 5,010 brand-owner-by-category families.
+formulas_per_family: 3.45
+# FDA's Phase II targets for packaged foods, milligrams of sodium per 100 grams (sodium2024). Products
+# are sorted by name into finer types (food_types.py) that follow FDA's groups. Where the name does not
+# settle it, the USDA group's limit applies. A blank means exempt: FDA sets no target, or states it for
+# the food as prepared.
 limits:
   - nutrient: sodium_mg
     per: 100g
+    # The upper limit for any one product.
     max_by_food:
-      Cheese: 840
-      Cheese/Cheese Substitutes: 840
-      Processed Cheese & Cheese Novelties: 1480
-      Butter & Spread: 770
-      Butter/Butter Substitutes: 770
-      Dips & Salsa: 680
-      Salad Dressing & Mayonnaise: 790
+      # By name
+      Plant-based cheese: 970
+      Cottage cheese: 410
+      Cream cheese: 450
+      Processed cheese: 1480
+      Cheese spread: 870
+      Feta cheese: 1290
+      Blue cheese: 1410
+      Hard Italian cheese: 1680
+      Soft Hispanic cheese: 780
+      Brie cheese: 710
+      Swiss cheese: 320
+      Gouda and Edam cheese: 840
+      Mozzarella and provolone: 790
+      Cheddar and Colby cheese: 760
+      Semi-soft cheese: 750
+      Jerky: 1870
+      Pretzels: 1340
+      Snack mixes: 860
+      Popcorn: 930
+      Puffed snacks: 890
+      Nuts and seeds in shell: 890
+      Nuts and seeds: 460
+      "Grain chips, flavored": 710
+      "Grain chips, plain": 430
+      "Potato and vegetable chips, flavored": 670
+      "Potato and vegetable chips, plain": 560
+      Bread crumbs and croutons: 1340
+      Bagels: 460
+      English muffins: 410
+      Taco shells: 580
+      Tortillas: 740
+      Garlic and cheese bread: 630
+      Biscuits: 920
+      Croissants: 320
+      Doughnuts: 340
+      Cornbread: 590
+      Muffins: 340
+      Pancakes and waffles: 490
+      Pastries: 340
+      Cakes: 360
+      Cheesecake: 270
+      Rye bread: 630
+      Grain bread: 460
+      White bread: 470
+      Crackers: 800
+      Cookies: 350
+      Snack bars: 350
+      Instant hot cereal: 540
+      Ready-to-eat cereal: 550
+      Olives with additions: 1990
+      Olives: 890
+      Sauerkraut: 660
+      Pickles and pickled vegetables: 1080
+      Soy sauce: 6650
+      Salad dressing: 790
+      Hot sauce: 2970
+      Marinades: 2310
+      Mustard and Worcestershire: 1240
+      Asian-style sauces: 2690
+      "Ketchup, barbecue, cocktail and steak sauces": 930
+      Mayonnaise and tartar sauce: 700
+      Hummus and bean dips: 530
+      Salsa and guacamole: 680
+      Pesto: 960
+      Cheese dips and sauces: 850
+      Gravy: 510
+      Mexican-style sauces: 700
+      Cream sauces: 650
+      Tomato sauces: 440
+      Cream dips: 650
+      Bouillon and soup base: 22450
+      Broth and stock: 320
+      Condensed soup: 700
+      Bacon bits: 2960
+      Bacon: 1840
+      Salami and pepperoni: 1840
+      Hot dogs and bologna: 1030
+      Uncooked sausage: 770
+      Cooked sausage: 1000
+      Whole ham: 1150
+      Deli meat: 1110
+      "Poultry, breaded": 650
+      Anchovies: 6250
+      "Fish, breaded": 550
+      Pizza with meat: 550
+      Pizza without meat: 470
+      Frozen handheld meals: 480
+      Frozen filled pasta: 270
+      Breakfast sandwiches on biscuits: 800
+      Meat and seafood salads: 620
+      "Vegetable, grain and egg salads": 440
+      Margarine and spreads: 770
+      Butter: 710
+      Dry baking mixes: 920
+      Unsalted fresh cheese:
+      Pork rinds:
+      Granola:
+      Capers:
+      "Pastes, concentrates and dry mixes":
+      Dry soup and noodle mixes:
+      Dry-cured ham:
+      Cured fish and roe:
+      Cookie and brownie mixes:
+      # USDA groups, for products not sorted by name
+      "Dips & Salsa": 680
+      "Salad Dressing & Mayonnaise": 790
       Canned Vegetables: 340
       Tomatoes: 340
-      Canned & Bottled Beans: 370
+      "Canned & Bottled Beans": 370
       Frozen Vegetables: 320
-      French Fries, Potatoes & Onion Rings: 470
-      Pickles, Olives, Peppers & Relishes: 1080
-      Pickles/Relishes/Chutneys/Olives: 1080
-      Popcorn, Peanuts, Seeds & Related Snacks: 930
+      "French Fries, Potatoes & Onion Rings": 470
       Nuts/Seeds - Prepared/Processed: 460
-      Nut & Seed Butters: 460
+      "Nut & Seed Butters": 460
       Canned Soup: 310
       Prepared Soups: 380
-      Canned Condensed Soup: 700
-      Chili & Stew: 370
-      Prepared Pasta & Pizza Sauces: 440
-      Ketchup, Mustard, BBQ & Cheese Sauce: 1240
-      Oriental, Mexican & Ethnic Sauces: 2690
-      Cereal: 550
-      Processed Cereal Products: 550
-      Breads & Buns: 470
-      Bread: 470
-      Frozen Bread & Dough: 470
-      Crusts & Dough: 780
-      Crackers & Biscotti: 800
-      Flavored Snack Crackers: 800
-      Cookies & Biscuits: 350
-      "Cakes, Cupcakes, Snack Cakes": 360
-      "Croissants, Sweet Rolls, Muffins & Other Pastries": 340
-      "Frozen Pancakes, Waffles, French Toast & Crepes": 490
-      "Pancakes, Waffles, French Toast & Crepes": 490
-      "Pepperoni, Salami & Cold Cuts": 1840
-      "Sausages, Hotdogs & Brats": 1030
-      "Frozen Sausages, Hotdogs & Brats": 1030
-      "Bacon, Sausages & Ribs": 1840
-      "Frozen Bacon, Sausages & Ribs": 1840
+      "Chili & Stew": 370
+      "Prepared Pasta & Pizza Sauces": 440
+      "Frozen Bread & Dough": 420
+      "Crusts & Dough": 780
       Canned Tuna: 370
       Canned Seafood: 370
       Canned Meat: 950
-      Frozen Fish & Seafood: 550
+      "Frozen Fish & Seafood": 520
       Frozen Patties and Burgers: 610
       "Frozen Poultry, Chicken & Turkey": 650
       Vegetarian Frozen Meats: 550
-      "Chips, Pretzels & Snacks": 670
       "Snack, Energy & Granola Bars": 350
-      Lunch Snacks & Combinations: 850
-      Frozen Dinners & Entrees: 330
+      "Lunch Snacks & Combinations": 850
+      "Frozen Dinners & Entrees": 330
       Frozen Prepared Sides: 330
       "Entrees, Sides & Small Meals": 450
-      Frozen Appetizers & Hors D'oeuvres: 500
-      "Frozen Breakfast Sandwiches, Biscuits & Meals": 800
-      Pizza: 550
-      Prepared Subs & Sandwiches: 650
+      "Frozen Appetizers & Hors D'oeuvres": 500
+      "Frozen Breakfast Sandwiches, Biscuits & Meals": 550
+      "Prepared Subs & Sandwiches": 650
       Prepared Wraps and Burittos: 650
-      Deli Salads: 440
       Pasta Dinners: 1120
       Flavored Rice Dishes: 1120
+      "Pancakes, Waffles, French Toast & Crepes": 490
+    # The target for the average of each food. Used only if meet_averages is true.
+    mean_by_food:
+      Plant-based cheese: 730
+      Cottage cheese: 310
+      Cream cheese: 380
+      Processed cheese: 1200
+      Cheese spread: 680
+      Feta cheese: 1080
+      Blue cheese: 1180
+      Hard Italian cheese: 1350
+      Soft Hispanic cheese: 670
+      Brie cheese: 600
+      Swiss cheese: 260
+      Gouda and Edam cheese: 710
+      Mozzarella and provolone: 670
+      Cheddar and Colby cheese: 620
+      Semi-soft cheese: 660
+      Jerky: 1360
+      Pretzels: 830
+      Snack mixes: 560
+      Popcorn: 600
+      Puffed snacks: 600
+      Nuts and seeds in shell: 490
+      Nuts and seeds: 300
+      "Grain chips, flavored": 520
+      "Grain chips, plain": 340
+      "Potato and vegetable chips, flavored": 480
+      "Potato and vegetable chips, plain": 400
+      Bread crumbs and croutons: 900
+      Bagels: 350
+      English muffins: 330
+      Taco shells: 380
+      Tortillas: 500
+      Garlic and cheese bread: 440
+      Biscuits: 730
+      Croissants: 190
+      Doughnuts: 220
+      Cornbread: 350
+      Muffins: 240
+      Pancakes and waffles: 360
+      Pastries: 240
+      Cakes: 240
+      Cheesecake: 190
+      Rye bread: 440
+      Grain bread: 350
+      White bread: 320
+      Crackers: 570
+      Cookies: 240
+      Snack bars: 230
+      Instant hot cereal: 370
+      Ready-to-eat cereal: 370
+      Olives with additions: 1480
+      Olives: 680
+      Sauerkraut: 500
+      Pickles and pickled vegetables: 640
+      Soy sauce: 5310
+      Salad dressing: 550
+      Hot sauce: 1650
+      Marinades: 1560
+      Mustard and Worcestershire: 980
+      Asian-style sauces: 1350
+      "Ketchup, barbecue, cocktail and steak sauces": 620
+      Mayonnaise and tartar sauce: 550
+      Hummus and bean dips: 390
+      Salsa and guacamole: 400
+      Pesto: 610
+      Cheese dips and sauces: 630
+      Gravy: 400
+      Mexican-style sauces: 500
+      Cream sauces: 520
+      Tomato sauces: 310
+      Cream dips: 500
+      Bouillon and soup base: 18000
+      Broth and stock: 220
+      Condensed soup: 500
+      Bacon bits: 2250
+      Bacon: 1370
+      Salami and pepperoni: 1460
+      Hot dogs and bologna: 790
+      Uncooked sausage: 550
+      Cooked sausage: 740
+      Whole ham: 860
+      Deli meat: 830
+      "Poultry, breaded": 440
+      Anchovies: 5000
+      "Fish, breaded": 380
+      Pizza with meat: 470
+      Pizza without meat: 310
+      Frozen handheld meals: 290
+      Frozen filled pasta: 160
+      Breakfast sandwiches on biscuits: 600
+      Meat and seafood salads: 420
+      "Vegetable, grain and egg salads": 240
+      Margarine and spreads: 600
+      Butter: 620
+      Dry baking mixes: 580
+      "Dips & Salsa": 400
+      "Salad Dressing & Mayonnaise": 550
+      Canned Vegetables: 260
+      Tomatoes: 260
+      "Canned & Bottled Beans": 260
+      Frozen Vegetables: 190
+      "French Fries, Potatoes & Onion Rings": 320
+      Nuts/Seeds - Prepared/Processed: 300
+      "Nut & Seed Butters": 340
+      Canned Soup: 210
+      Prepared Soups: 270
+      "Chili & Stew": 230
+      "Prepared Pasta & Pizza Sauces": 310
+      "Frozen Bread & Dough": 290
+      "Crusts & Dough": 610
+      Canned Tuna: 260
+      Canned Seafood: 260
+      Canned Meat: 710
+      "Frozen Fish & Seafood": 320
+      Frozen Patties and Burgers: 400
+      "Frozen Poultry, Chicken & Turkey": 400
+      Vegetarian Frozen Meats: 370
+      "Snack, Energy & Granola Bars": 230
+      "Lunch Snacks & Combinations": 550
+      "Frozen Dinners & Entrees": 210
+      Frozen Prepared Sides: 210
+      "Entrees, Sides & Small Meals": 300
+      "Frozen Appetizers & Hors D'oeuvres": 380
+      "Frozen Breakfast Sandwiches, Biscuits & Meals": 400
+      "Prepared Subs & Sandwiches": 370
+      Prepared Wraps and Burittos: 370
+      Pasta Dinners: 860
+      Flavored Rice Dishes: 860
+      "Pancakes, Waffles, French Toast & Crepes": 360
 sources: [sodium2024, fdc, oews2025, osufic, fsanz2026, canada2022, usgssalt, saltsub, blsprices, pho, jaenke2017, collins2019, fop, gras, rcm2015]
 notes:
   - "FDA's targets are voluntary. This is the cost if every packaged product over its upper limit complied, not a forecast of what companies will do."
-  - "FDA also sets a lower target for the average of each food. Meeting it would mean changing products that are already under the upper limit, so the full program would cost more than this."
+  - "FDA also sets a lower target for the average of each food. Set meet_averages to true to count it. The model assumes the saltiest products are cut until the simple average meets the target. FDA's average is weighted by sales, which the label data do not have."
   - "Restaurant foods are not counted. FDA's targets cover them."
-  - "USDA and FDA group foods differently, so some products are judged against a limit meant for a similar food. Naturally salty types, such as parmesan or pretzels, are more likely to be counted by mistake."
+  - "Products are matched to FDA's foods by their names. Some are matched wrongly, and about a quarter of the products in groups with several FDA limits fall back on a limit meant for the whole group."
   - "The targets are a draft from August 2024. No final version was found as of October 2026."

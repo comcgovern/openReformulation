@@ -57,6 +57,8 @@ sources:
   pra2019: {title: "FDA, information collection notice on nutrition labels, 84 FR 16513 (April 19, 2019)", url: "https://www.govinfo.gov/content/pkg/FR-2019-04-19/html/2019-07929.htm"}
   fsis2025: {title: "USDA FSIS, information collection notice on marking, labeling and packaging, 90 FR 47720 (October 2, 2025)", url: "https://www.govinfo.gov/content/pkg/FR-2025-10-02/html/2025-19221.htm"}
   cie: {title: "Centre for International Economics for Food Standards Australia New Zealand, Nutrition, Health and Related Claims (P293 cost study), chapter 2", url: "https://www.foodstandards.gov.au/sites/default/files/food-standards-code/proposals/Documents/P293%20Health%20Claims%20FAR%20Attach%2011%20FINAL.pdf"}
+  uksugar: {title: "UK Office for Health Improvement and Disparities, Sugar Reduction and Reformulation Progress Report 2015 to 2020 (2022)", url: "https://assets.publishing.service.gov.uk/media/6388cd71d3bf7f328c0ded27/Sugar-reduction-and-reformulation-progress-report-2015-to-2020.pdf"}
+  lee2025: {title: "Lee, Tuchman and Wang, Product Reformulation: A Suitable Substitute? (slides, FTC conference, 2025)", url: "https://www.ftc.gov/system/files/ftc_gov/pdf/lee-product-reformulation-a-suitable-substitute.pdf"}
   dailyvalues: {title: "FDA, Daily Value on the Nutrition and Supplement Facts Labels (21 CFR 101.9)", url: "https://www.ecfr.gov/current/title-21/section-101.9"}
   model: {title: "This project", url: ""}
 
@@ -237,12 +239,25 @@ ongoing:
 # For limits on a nutrient. How hard a change is depends on how much has to come out.
 nutrient_cut:
   easy_up_to: 0.10
-  functional_up_to: {sodium_mg: 0.40, added_sugars_g: 0.30, saturated_fat_g: 0.30}
+  functional_up_to: {sodium_mg: 0.40, added_sugars_g: 0.30, total_sugars_g: 0.30, saturated_fat_g: 0.30}
   source: jaenke2017
   grade: D
   note: "Share of the nutrient that must be removed. Up to the first point counts as an easy change, up to the second as functional, and above that as major. For sodium, a review of 50 studies found salt could be cut about 40% in bread and 70% in processed meat without a significant loss of acceptance, with mixed results for other foods. For sugar and fat, which also add bulk, 30% is judgment. RTI's roles describe swapping an ingredient, not using less of one."
+  # Sugar gives these foods their bulk, so there is no easy cut.
+  sugar_as_bulk:
+    categories: [Bakery, Confectionary/Dessert/Sweeteners and Sugars]
+    easy_up_to: 0.0
+    functional_up_to: 0.10
+    source: uksugar
+    grade: D
+    note: "Under the UK's voluntary 20% target, sugar per 100 grams fell 14.9% in breakfast cereals and 13.5% in yogurts from 2015 to 2020, but 3.1% in cookies, 2.8% in candy, 0.9% in chocolate and 3.2% in cakes (from 2017). Those figures are averages weighted by sales, not cuts to single products. The 10% point is judgment."
 
 formulas_per_upc: {low: 0.7, value: 0.8, high: 0.9, source: fop, grade: B, note: "FDA assumes 0.8. Distinct owner-and-ingredient-list combinations per UPC among dyed products in FoodData Central give 0.82. The range is judgment."}
+
+# Some recipes were going to change before the deadline anyway. The two changes can share work.
+routine_changes:
+  per_year: {low: 0.02, value: 0.04, high: 0.08, source: fdc, grade: C, note: "Chance that a recipe changes in a year. Based on 336,501 products with USDA records at least a year apart. After a hand check of 110 of them to remove rewording and cut-off text, about 6% had changed over 2.8 years, or 2% a year. Big companies that send data directly to USDA were at about 6% a year. Popular products change more: Lee, Tuchman and Wang found changed products were 1.7% of UPCs but 25.8% of units sold in 2018 to 2023 (lee2025). The model weights its center toward them, since products that sell well are the ones worth reformulating."}
+  saving: {low: 0.0, value: 0.4, high: 0.8, source: model, grade: D, note: "Share of the cost of a legally required change that is saved when it is combined with one already planned. RTI's experts said the two could rarely be combined, which is the low end."}
 
 labeling:
   uncoordinated: {low: 3780, value: 7360, high: 12820, dollar_year: 2024, source: bvo, grade: B, note: "Per UPC, minor (single color plate) change, Table 10."}

@@ -17,6 +17,7 @@ from pathlib import Path
 import pandas as pd
 import polars as pl
 
+from reformcost.food_types import food_type
 from reformcost.ingredients import find_substances, formula_key
 
 DATA = Path(__file__).resolve().parents[1] / "src" / "reformcost" / "data"
@@ -78,7 +79,7 @@ SWEETENED = r"sugar|syrup|honey|dextrose|fructose|sucrose|maltose|molasses|agave
 
 
 def nutrient_extract(release_dir: Path, products: pl.DataFrame) -> dict:
-    """Write one row per product posted since 2023: food, private label, serving size and four nutrients.
+    """Write one row per product posted since 2023: food, finer type, private label, serving size, calories and four nutrients.
 
     A third of labels have no added sugars entry. These are filled in: zero if no sweetener
     is listed or total sugars are zero, otherwise total sugars times the usual added share
@@ -111,10 +112,14 @@ def nutrient_extract(release_dir: Path, products: pl.DataFrame) -> dict:
         .otherwise(0.0).alias("added_sugars_g"),
         pl.when((pl.col("serving") > 0) & (pl.col("serving") <= 1000)).then(pl.col("serving")).alias("serving"),
     )
+    names = pl.read_csv(release_dir / "food.csv", infer_schema=False, columns=["fdc_id", "description"])
+    t = t.join(names, on="fdc_id", how="left")
+    types = [food_type(group, name) for group, name in zip(t["branded_food_category"], t["description"])]
     out = t.select(
-        pl.col("branded_food_category").alias("food"), pl.col("private_label").cast(pl.Int8),
+        pl.col("branded_food_category").alias("food"), pl.Series("type", types, dtype=pl.String), pl.col("private_label").cast(pl.Int8),
         pl.col("serving").round(1), pl.col("kcal").round(0).cast(pl.Int32, strict=False),
         pl.col("sodium_mg").fill_null(0).round(0).cast(pl.Int64), pl.col("added_sugars_g").round(1),
+        pl.max_horizontal(pl.col("total").fill_null(0), "added_sugars_g").round(1).alias("total_sugars_g"),
         pl.col("saturated_fat_g").fill_null(0).round(1),
     )
     out = out.sort(out.columns)

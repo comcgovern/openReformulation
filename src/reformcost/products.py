@@ -59,8 +59,16 @@ def from_ingredients(substances: Iterable[str], already_banned: Iterable[str] = 
     return out
 
 
-NUTRIENTS = {"sodium_mg": "sodium", "added_sugars_g": "added sugars", "saturated_fat_g": "saturated fat"}
+NUTRIENTS = {"sodium_mg": "sodium", "added_sugars_g": "added sugars", "total_sugars_g": "total sugars",
+             "saturated_fat_g": "saturated fat"}
 DAILY_VALUES = {"sodium_mg": 2300, "added_sugars_g": 50, "saturated_fat_g": 20}  # 21 CFR 101.9(c)
+# USDA food groups that are mostly the nutrient itself. No recipe change could bring them under a limit.
+_SUGARS = ("Granulated, Brown & Powdered Sugar", "Honey", "Syrups & Molasses")
+MOSTLY_THE_NUTRIENT = {
+    "sodium_mg": ("Seasoning Mixes, Salts, Marinades & Tenderizers",),
+    "added_sugars_g": _SUGARS, "total_sugars_g": _SUGARS,
+    "saturated_fat_g": ("Butter & Spread", "Butter/Butter Substitutes", "Vegetable & Cooking Oils", "Fats Edible"),
+}
 BASES = ("serving", "100g", "100kcal")
 
 
@@ -69,12 +77,39 @@ def nutrient_table() -> pd.DataFrame:
     """One row per product posted since 2023. Nutrients are per 100 g, or per 100 mL for liquids."""
     data = resources.files("reformcost").joinpath("data")
     with resources.as_file(data.joinpath("fdc_nutrients.csv.gz")) as path:
-        table = pd.read_csv(path, dtype={"food": "category"})
+        table = pd.read_csv(path, dtype={"food": "category", "type": "category"})
     with data.joinpath("fdc_category_map.csv").open(encoding="utf-8") as handle:
         groups = pd.read_csv(handle).set_index("fdc_category")["model_category"]
     table["category"] = table["food"].astype(str).map(groups)
     table["private_label"] = table["private_label"].astype(bool)
     return table
+
+
+def _matched(table: pd.DataFrame, foods: Iterable[str]) -> pd.Series:
+    """Which of the named foods each product falls under, if any.
+
+    A product's finer type is tried first, then its USDA group, then its model category.
+    """
+    foods = set(foods)
+    known = set(table["category"]) | set(table["food"].cat.categories) | set(table["type"].cat.categories)
+    if unknown := foods - known:
+        raise ValueError(f"Unknown foods {sorted(unknown)}; see data/fdc_category_map.csv and food_types.py")
+    out = pd.Series(None, index=table.index, dtype=object)
+    for column in ("category", "food", "type"):
+        names = table[column].astype(object)
+        out = out.where(~names.isin(foods), names)
+    return out
+
+
+def _cap_for_mean(amounts: np.ndarray, target: float) -> float:
+    """The lowest cap that brings the average down to the target if every product above it is cut to it."""
+    if amounts.mean() <= target:
+        return np.inf
+    ordered = np.sort(amounts)
+    below = np.concatenate([[0], np.cumsum(ordered)])[:-1]  # total of the products under each one
+    left = len(ordered) - np.arange(len(ordered))
+    caps = (target * len(ordered) - below) / left
+    return float(caps[np.argmax(caps <= ordered)])
 
 
 def required_cut(limits: Iterable[dict]) -> pd.Series:
@@ -98,17 +133,22 @@ def required_cut(limits: Iterable[dict]) -> pd.Series:
             amount = amount * table["serving"] / 100
         elif per == "100kcal":
             amount = amount / table["kcal"].where(table["kcal"] > 0) * 100
-        known = set(table["category"]) | set(table["food"].cat.categories)
         if "max" in limit:
             ceiling = pd.Series(float(limit["max"]), index=table.index)
-            foods = set(limit.get("foods") or known)
-            ceiling = ceiling.where(table["food"].isin(foods) | table["category"].isin(foods))
-        else:
-            foods = set(limit["max_by_food"])
-            ceiling = table["food"].astype(str).map(limit["max_by_food"]).astype(float)
-            ceiling = ceiling.fillna(table["category"].map(limit["max_by_food"]).astype(float))
-        if unknown := foods - known:
-            raise ValueError(f"Unknown foods {sorted(unknown)}; see data/fdc_category_map.csv")
+            if limit.get("foods"):
+                ceiling = ceiling.where(_matched(table, limit["foods"]).notna())
+        else:  # a food set to None is exempt
+            ceilings = {k: np.inf if v is None else float(v) for k, v in limit["max_by_food"].items()}
+            matched = _matched(table, ceilings)
+            ceiling = matched.map(ceilings).astype(float)
+            for food, target in limit.get("mean_by_food", {}).items():
+                # An average can be met in many ways. Cutting only the highest products touches the fewest.
+                inside = (matched == food) & amount.notna()
+                if inside.any():
+                    capped = np.fmin(amount[inside], ceiling[inside]).to_numpy()
+                    ceiling[inside] = np.fmin(ceiling[inside], _cap_for_mean(capped, target))
+        if limit.get("exempt"):
+            ceiling = ceiling.mask(_matched(table, limit["exempt"]).notna())
         if (ceiling < 0).any():
             raise ValueError("Limits cannot be negative")
         cut = np.fmax(cut, (1 - ceiling / amount.where(amount > 0)).to_numpy())
@@ -118,17 +158,28 @@ def required_cut(limits: Iterable[dict]) -> pd.Series:
 SALT_PER_SODIUM = 2.54
 
 
+def _difficulty(cut: pd.Series, nutrient: str, table: pd.DataFrame) -> np.ndarray:
+    """0 for products that comply, then 1 to 3 for the roles in order."""
+    steps = load()["nutrient_cut"]
+    easy, functional = steps["easy_up_to"], steps["functional_up_to"][nutrient]
+    if nutrient in ("added_sugars_g", "total_sugars_g"):
+        bulk = steps["sugar_as_bulk"]
+        inside = table["category"].isin(bulk["categories"])
+        easy, functional = np.where(inside, bulk["easy_up_to"], easy), np.where(inside, bulk["functional_up_to"], functional)
+    # A hundredth of a percent of slack keeps rounded label values at the limit from counting.
+    return np.select([cut <= 1e-4, cut <= easy, cut <= functional], [0, 1, 2], 3)
+
+
 def salt_removed(limits: Iterable[dict]) -> dict[str, float]:
     """Median grams of salt that must come out of a kilogram of food, by kind of change.
 
     The median, because a few labels carry impossible sodium values.
     """
-    limits, table = list(limits), nutrient_table()
-    cut, steps = required_cut(limits), load()["nutrient_cut"]
-    over = cut > 1e-4
+    table = nutrient_table()
+    cut = required_cut(limits)
+    level = _difficulty(cut, "sodium_mg", table)
     grams = cut * table["sodium_mg"] / 1000 * SALT_PER_SODIUM * 10
-    role = np.select([cut <= steps["easy_up_to"], cut <= steps["functional_up_to"]["sodium_mg"]], ROLES[:2], ROLES[2])
-    medians = grams[over].groupby(role[over]).median()
+    medians = grams[level > 0].groupby(np.array(ROLES)[level[level > 0] - 1]).median()
     return {r: float(medians.get(r, 0.0)) for r in ROLES}
 
 
@@ -149,13 +200,9 @@ def from_limits(limits: Iterable[dict]) -> pd.DataFrame:
     A product over several limits gets the hardest of the changes it needs.
     """
     table = nutrient_table()
-    steps = load()["nutrient_cut"]
-    level = np.zeros(len(table), dtype=int)  # 0 means it complies, then one per role
+    level = np.zeros(len(table), dtype=int)
     for limit in limits:
-        cut = required_cut([limit])
-        # A hundredth of a percent of slack keeps rounded label values at the limit from counting.
-        level = np.maximum(level, np.select(
-            [cut <= 1e-4, cut <= steps["easy_up_to"], cut <= steps["functional_up_to"][limit["nutrient"]]], [0, 1, 2], 3))
+        level = np.maximum(level, _difficulty(required_cut([limit]), limit["nutrient"], table))
     over = table.loc[level > 0, ["category", "private_label"]]
     over = over.assign(role=np.array(ROLES)[level[level > 0] - 1])
     out = over.groupby(["category", "private_label", "role"], as_index=False).size().rename(columns={"size": "upcs"})

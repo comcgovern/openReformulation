@@ -6,7 +6,7 @@ from reformcost import Policy, costs, estimate, load_policy, products, sensitivi
 from reformcost.params import inflate, load
 
 POLICIES = ("hr5027_food_dyes", "school_added_sugars_2024", "sodium_targets_2024", "wv_hb2354")
-WITH_PLEDGES = POLICIES[:2]
+WITH_PLEDGES = (*POLICIES[:2], "wv_hb2354")
 
 
 @pytest.fixture(scope="module")
@@ -292,6 +292,50 @@ def test_tighter_and_wider_limits_catch_more():
     assert count(limit(max_by_food={"Cheese": 600})) == pytest.approx(count(limit(max=600, foods=["Cheese"])))
 
 
+def test_finer_food_types_override_the_usda_group():
+    table = products.nutrient_table()
+    parmesan = table["type"] == "Hard Italian cheese"
+    assert parmesan.sum() > 100
+    cut = products.required_cut([limit(max_by_food={"Cheese": 600, "Hard Italian cheese": None})])
+    assert (cut[parmesan] == 0).all()
+    assert (cut[(table["food"] == "Cheese") & ~parmesan & (table["sodium_mg"] > 600)] > 0).all()
+
+
+def test_average_targets_are_met_with_the_fewest_changes():
+    table = products.nutrient_table()
+    cheese = table["food"] == "Cheese"
+    rule = limit(max_by_food={"Cheese": 2000}, mean_by_food={"Cheese": 500})
+    cut = products.required_cut([rule])
+    after = (table["sodium_mg"] * (1 - cut))[cheese]
+    assert after.mean() == pytest.approx(500, abs=0.5)
+    # Every product cut ends at the same level, and none below that level is touched.
+    assert after[cut[cheese] > 0].std() < 0.01
+    assert table["sodium_mg"][cheese][cut[cheese] == 0].max() <= after.max() + 0.01
+
+
+def test_average_targets_cost_more_and_are_off_by_default():
+    policy = load_policy("sodium_targets_2024")
+    assert not policy.meet_averages
+    low = estimate(policy).summary().loc["total", "median"]
+    assert estimate(policy.with_(meet_averages=True)).summary().loc["total", "median"] > 1.3 * low
+
+
+def test_exempt_foods_are_left_out():
+    table = products.nutrient_table()
+    sugars = products.MOSTLY_THE_NUTRIENT["added_sugars_g"]
+    rule = {"nutrient": "added_sugars_g", "max": 5, "exempt": sugars}
+    assert (products.required_cut([rule])[table["food"].isin(sugars)] == 0).all()
+    assert set().union(*products.MOSTLY_THE_NUTRIENT.values()) <= set(table["food"].cat.categories)
+
+
+def test_sugar_is_harder_to_cut_where_it_gives_bulk():
+    def major(food):
+        found = products.from_limits([{"nutrient": "added_sugars_g", "max": 10, "foods": [food]}])
+        return found[found["role"] == "major"]["upcs"].sum() / found["upcs"].sum()
+
+    assert major("Bakery") > major("Breakfast Cereal")
+
+
 def test_bigger_cuts_are_harder():
     roles = products.from_limits([limit(max=2000, foods=["Cheese"])]).groupby("role")["upcs"].sum()
     tight = products.from_limits([limit(max=300, foods=["Cheese"])]).groupby("role")["upcs"].sum()
@@ -305,7 +349,7 @@ def test_limit_no_product_breaks_costs_nothing():
 
 @pytest.mark.parametrize("bad", [
     limit(max=5, nutrient="salt"), limit(max=5, per="cup"), limit(), limit(max=5, foods=["Cheeze"]), limit(max=-1),
-    limit(max=5, max_by_food={"Cheese": 5}),
+    limit(max=5, max_by_food={"Cheese": 5}), limit(max=5, exempt=["Cheeze"]),
 ])
 def test_bad_limits_rejected(bad):
     with pytest.raises(ValueError):
@@ -414,3 +458,11 @@ def test_equipment_adds_to_the_cost_of_each_recipe():
     assert median(plain, method="fda") == median(plain.with_(equipment_per_recipe=25_000), method="fda")
     with pytest.raises(ValueError):
         plain.with_(equipment_per_recipe=-1)
+
+
+def test_planned_changes_save_more_with_a_later_deadline():
+    def saving(months):
+        policy = load_policy("sodium_targets_2024").with_(compliance_months=months)
+        return 1 - median(policy) / median(policy, without=("routine",))
+
+    assert 0 < saving(12) < saving(48) < 0.15

@@ -23,6 +23,7 @@ ADJUSTMENTS = {
     "firm_sizes": "a separate cost for $1M to $10M firms",
     "product_exit": "dropping products not worth fixing",
     "turnover": "products due to be retired anyway",
+    "routine": "recipe changes already planned",
     "ongoing": "yearly costs in the choice to keep a product",
     "responses": "responses other than reformulating or dropping",
 }
@@ -48,8 +49,12 @@ class Policy:
     # Limits on a nutrient, counted from USDA label data. Each is a dict with `nutrient`
     # (sodium_mg, added_sugars_g or saturated_fat_g), `per` (serving, 100g or 100kcal) and
     # either `max`, optionally with `foods` (USDA or model categories), or `max_by_food`.
+    # `exempt` lists foods the limit leaves out.
+    # `max_by_food` can come with `mean_by_food`, targets for the average of each food. They
+    # count only if `meet_averages` is true.
     # With ingredient_role "by_cut", difficulty depends on how much must come out.
     limits: tuple[dict[str, Any], ...] = ()
+    meet_averages: bool = False
     # Direct counts, used when `substances` is empty. Each group is a dict with
     # name, category, optional size, baseline ("incremental" or "voluntary") and
     # `formulas`: named factors, each [low, central, high], multiplied together.
@@ -107,6 +112,12 @@ class Policy:
             raise ValueError("retail_sales_per_upc needs a 'default' entry")
         if self.formulas_per_family < 1:
             raise ValueError("formulas_per_family must be at least 1")
+
+    @property
+    def active_limits(self) -> tuple[dict[str, Any], ...]:
+        if self.meet_averages:
+            return self.limits
+        return tuple({k: v for k, v in limit.items() if k != "mean_by_food"} for limit in self.limits)
 
     def with_(self, **changes: Any) -> "Policy":
         return replace(self, **changes)
@@ -215,7 +226,7 @@ def _groups(policy: Policy, baseline: str, dollar_year: int, rng: np.random.Gene
             table = table[~table["pledged"]]
         table = table.assign(role=policy.ingredient_role)
     else:
-        table = products.from_limits(policy.limits)
+        table = products.from_limits(policy.active_limits)
         if policy.ingredient_role != BY_CUT:
             table = table.assign(role=policy.ingredient_role)
     for (category, role), rows in table.groupby(["category", "role"]):
@@ -244,7 +255,8 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
     Further recipes in a company's product family cost less than the first. Firms
     with $1M to $10M in sales get their own cost. A product worth less to its owner than its
     compliance cost is dropped, with the lost profit counted instead. Products due to be
-    retired before the deadline cost nothing. What a product is worth depends on its sales
+    retired before the deadline cost nothing, and some recipe changes can be combined with
+    ones already planned. What a product is worth depends on its sales
     in the regulated market, which may be only part of its total sales, and on any yearly
     cost its owner cannot recover. Yearly costs are reported separately. Groups with no
     sales figure have no exit, turnover or yearly cost. Name adjustments in `without` to
@@ -275,6 +287,9 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
         label_unit[kind] = costs.triangular_ppf(label_u, costs.label_cost(kind, dollar_year))
 
     n = policy.formulas_per_family
+    routine = load()["routine_changes"]
+    planned = 1 - (1 - _triangular(rng, _bounds(routine["per_year"]), draws)) ** (policy.compliance_months / 12)
+    folded_in = 1 - planned * _triangular(rng, _bounds(routine["saving"]), draws)
 
     def unit_cost(role: str, category: str, size: str) -> np.ndarray:
         """Average cost per recipe in a product family, before any product is dropped."""
@@ -288,6 +303,8 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
             if repeat is None:
                 repeat = built.repeat_share(role, size)
             cost = cost * (1 + (n - 1) * repeat) / n
+        if "routine" in active:
+            cost = cost * folded_in
         if method == "expanded":
             cost = cost + policy.equipment_per_recipe * load()["steps"]["scale"]["values"][size]["other"][1]
         return cost
@@ -302,7 +319,7 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
     drift = _triangular(rng, _bounds(ongoing_params["change_after_10_years"]), draws)
     salt = {}
     if policy.limits and all(limit["nutrient"] == "sodium_mg" for limit in policy.limits):
-        salt = products.salt_removed(policy.limits)
+        salt = products.salt_removed(policy.active_limits)
 
     def ongoing_share(role: str, own: tuple[float, float, float] | None) -> np.ndarray:
         if method != "expanded":
