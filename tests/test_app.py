@@ -58,5 +58,5 @@ def test_canada_controls():
     app = AppTest.from_file(APP, default_timeout=60).run()
     app.sidebar.selectbox[0].select_index(6).run()
     before = app.metric[0].value
-    app.sidebar.checkbox[0].check().run()  # label work waits until the last year
+    next(s for s in app.sidebar.slider if s.label.startswith("Labels left")).set_range(100, 100).run()
     assert not app.exception and app.metric[0].value != before

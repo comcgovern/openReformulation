@@ -141,11 +141,14 @@ with st.sidebar:
         st.caption(f"{len(exceptions)} of {len(policy.product_groups)} product groups use a different role. "
                    "Choosing another role here applies it to every group.")
     policy = policy.with_(compliance_months=months)
-    if policy.definition and months > 12 and st.checkbox(
-            "Label work waits until the last year", key=f"late-{preset}",
-            help="By default, companies use the whole period, so many new labels fall in with redesigns they had already "
-                 "planned. Canada's government assumed they would wait until the final year, to use up old labels."):
-        policy = policy.with_(label_months=12)
+    if policy.definition and months > 12:
+        default = load()["labeling"]["late_share"]
+        late = st.slider("Labels left to the last year (%)", 0, 100, (round(100 * default["low"]), round(100 * default["high"])),
+                         key=f"late-{preset}",
+                         help="Labels done early can wait for a redesign already planned, which costs far less. The range comes from "
+                              "how fast FDA's 2016 Nutrition Facts label spread. Canada's government assumed 100%.")
+        low, high = late[0] / 100, late[1] / 100
+        policy = policy.with_(late_label_share=(low, min(max(low, default["value"]), high), high))
     if not policy.product_groups and not policy.definition:
         covered = st.number_input("Share of US sales covered (%)", 0.1, 100.0, 100 * policy.market_share, step=5.0,
                                   format="%.1f", key=f"share-{preset}",

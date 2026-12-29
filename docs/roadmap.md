@@ -17,13 +17,14 @@ Last reviewed December 2026. Items marked **tested** were checked with data or a
 - **Food prices by category** now set the yearly cost of cutting sodium. The total barely moved
 - **Mix of dyed products** corrected. Candy had too much weight
 - **Front-of-package labels:** FDA's proposed box, and a theoretical label on ultra-processed foods. [How](methodology.md#front-of-package-labels)
+- **Label timing** measured from FDA's 2016 Nutrition Facts label. [How](methodology.md#when-companies-change-their-labels)
 - **A test against Canada's label rule.** [Results](methodology.md#testing-the-model-on-canada)
 
 ## Do first
 
 | | Work | Why it comes first | What it needs |
 |---|---|---|---|
-| 1 | [Get the hours checked](#1-the-core-cost-is-still-a-judgment) | Doubling them raises the dye estimate by 36% | **People** who have run reformulation projects |
+| 1 | [Get the hours checked](#1-the-core-cost-is-still-a-judgment) | Doubling them raises the dye estimate by 35% | **People** who have run reformulation projects |
 | 2 | [Say which products cannot comply](#2-some-products-cannot-meet-a-limit) | The model treats every cut as possible | Food science evidence, or reviewers |
 | 3 | [Firm up yearly costs](#3-yearly-costs-rest-on-thin-evidence) | For dyes, they add up to more than the one-time cost | Public prices |
 | 4 | [Put state laws in the baseline](#4-state-laws-are-not-in-the-baseline) | Counting them would lower the cost of a federal ban | **A choice** about laws that are in court |
@@ -70,15 +71,15 @@ The model already knows what a change costs at each size of company. It does not
 | What a product is worth to its owner | A judgment. Moves the dye estimate from -23% to +15%, and schools from -35% to +26% | Profit by product type, resale prices of brands |
 | How uneven sales are | From household goods in 2006 to 2015. Moves results by 15% to 38% either way | Food-only sales data |
 | Work shared across similar products | A judgment. Moves the dye estimate by about a third either way | Company or consultant accounts of real projects |
-| Kind of ingredient change | Three levels, chosen by the user. Moves the dye estimate from $0.5B to $3.4B | A checklist: does it affect texture, safety, shelf life, taste or color? |
+| Kind of ingredient change | Three levels, chosen by the user. Moves the dye estimate from $0.6B to $3.4B | A checklist: does it affect texture, safety, shelf life, taste or color? |
 | Product counts | FDA's count includes discontinued products. Only dyes have been checked against sales | Test the same correction on other ingredients |
 | How companies respond to state laws | Depends on the cost of a separate version, which is a judgment | Accounts from companies that sell state versions |
 | Sales kept after dropping a product | From peanut butter. Moves the dye estimate by 6% to 8% either way | The same study for other foods |
-| Sales lost to an ultra-processed label | No study of real sales. Moves the one-time cost from $1.2B to $4.3B | A study of real purchases |
+| Sales lost to an ultra-processed label | No study of real sales. Moves the one-time cost from $1.9B to $5.1B | A study of real purchases |
 | Which foods could avoid that label | A rule of thumb: at least 1 in 20 products does today | Food science evidence by food |
 | School product counts | Mostly judgments | Published district bids and state contracts |
 | Chance of failure | A judgment: 25% extra work. In a [UK industry survey](https://www.fdf.org.uk/fdf/resources/publications/reports/operational-realities-of-healthier-product-innovation/), 69% of companies had a reformulated product fail to launch or be pulled | A failure rate per project |
-| Hours for each step | Mostly judgments. Half to twice the hours moves the dye estimate from -21% to +36% | Review by people who have run projects |
+| Hours for each step | Mostly judgments. Half to twice the hours moves the dye estimate from -20% to +35% | Review by people who have run projects |
 
 The reported ranges do not include most of these. They should be widened, and the app should say which input matters most for each policy.
 
@@ -91,7 +92,7 @@ The reported ranges do not include most of these. They should be widened, and th
 
 ## What needs deeper research
 
-1. **When companies start on label changes.** Waiting until the last year makes labels three to four times as expensive. Photos of packages over time, as in Québec's and Toronto's surveys, could show it.
+1. **When companies change labels.** The model uses one US rule whose deadline moved. The bioengineered food label (2022) or dated photos of Canadian packages could check it. Whether late changes were part of planned redesigns is unknown.
 2. **What reformulation actually cost, after the fact.** Trans fat, UK salt and sugar targets, Chile, Mexico and Canada are the best places to look. A review of 28 rules, many of them on pollution and worker safety, found total costs were [overestimated for 14 and underestimated for 3](https://econpapers.repec.org/RePEc:wly:jpamgt:v:19:y:2000:i:2:p:297-322).
 3. **Food safety.** Salt, sugar and preservatives keep food safe. Removing them can require new safety testing, shorter shelf life or refrigeration. This may be a separate cost for preservatives, nitrites and sodium.
 4. **Lost sales when taste changes.** [One study](https://www.ftc.gov/system/files/ftc_gov/pdf/lee-product-reformulation-a-suitable-substitute.pdf) found little change in sales after most recipe changes, but companies chose those changes. Evidence on forced ones is missing.

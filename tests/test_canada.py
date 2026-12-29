@@ -62,12 +62,18 @@ def test_little_reformulation_as_observed(rule):
 
 
 def test_waiting_to_change_labels_costs_more(rule):
-    late, early = estimate(rule.with_(label_months=12)), estimate(rule)
-    assert late.draws["labeling"].median() > 3 * early.draws["labeling"].median()
+    everyone, some, no_one = (estimate(rule.with_(late_label_share=share)).draws["labeling"].median()
+                              for share in ((1, 1, 1), None, (0, 0, 0)))
+    assert everyone > 3 * no_one and no_one < some < everyone
+
+
+def test_late_labels_leave_fdas_method_alone(rule):
+    a, b = (estimate(rule.with_(late_label_share=share), method="fda").draws["labeling"] for share in ((1, 1, 1), (0, 0, 0)))
+    assert (a == b).all()
 
 
 @pytest.mark.parametrize("bad", [dict(products_on_market=100), dict(definition=EVERY_PRODUCT, market_size=0),
-                                 dict(definition=EVERY_PRODUCT, label_months=30)])
+                                 dict(definition=EVERY_PRODUCT, late_label_share=(0.5, 0.2, 0.6))])
 def test_bad_markets_rejected(bad):
     with pytest.raises(ValueError):
         Policy(**{"name": "x", "compliance_months": 24, "ingredient_role": "major"} | bad)

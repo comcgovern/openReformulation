@@ -24,9 +24,11 @@ ADJUSTMENTS = {
     "product_exit": "dropping products not worth fixing",
     "turnover": "products due to be retired anyway",
     "routine": "recipe changes already planned",
+    "late_labels": "companies that leave labels to the last year",
     "ongoing": "yearly costs in the choice to keep a product",
     "responses": "responses other than reformulating or dropping",
 }
+LAST_YEAR = 12  # months before the deadline that count as late for label work
 # What a company can do with a product. Keys of Result.by_response.
 RESPONSES = {
     "reformulate": "Reformulated everywhere",
@@ -97,9 +99,9 @@ class Policy:
     # categories as in the US. `market_size` is its food spending as a share of US spending. Used with `definition`.
     products_on_market: float | None = None
     market_size: float = 1.0
-    # Months before the deadline when companies start on labels. None means they use the whole period, so more
-    # new labels fall in with redesigns they had already planned.
-    label_months: int | None = None
+    # (low, central, high) share of products whose labels are left to the last year before the deadline, when few can
+    # be folded into a planned redesign. None means the share in parameters.yaml.
+    late_label_share: tuple[float, float, float] | None = None
     label_change: bool = True
     formulas_per_family: float = 1.0
     repeat_cost_share: float | None = None  # fixes the expanded method's value; None draws from parameters.yaml
@@ -116,8 +118,9 @@ class Policy:
             raise ValueError("A front-of-package label can only be modeled for the whole country")
         if self.check_every_product and not self.definition:
             raise ValueError("check_every_product needs a definition")
-        if self.label_months is not None and not 0 < self.label_months <= self.compliance_months:
-            raise ValueError("label_months must be positive and no longer than compliance_months")
+        if self.late_label_share is not None and not (
+                0 <= self.late_label_share[0] <= self.late_label_share[1] <= self.late_label_share[2] <= 1):
+            raise ValueError("late_label_share must be low <= central <= high, between 0 and 1")
         if (self.products_on_market is not None or self.market_size != 1) and not self.definition:
             raise ValueError("products_on_market and market_size need a definition")
         if not (self.products_on_market is None or self.products_on_market > 0) or self.market_size <= 0:
@@ -147,10 +150,6 @@ class Policy:
             raise ValueError("retail_sales_per_upc needs a 'default' entry")
         if self.formulas_per_family < 1:
             raise ValueError("formulas_per_family must be at least 1")
-
-    @property
-    def months_for_labels(self) -> int:
-        return self.label_months or self.compliance_months
 
     @property
     def count_scale(self) -> float:
@@ -346,6 +345,10 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
         label_unit[kind] = costs.triangular_ppf(label_u, costs.label_cost(kind, dollar_year))
         label_unit[f"front_{kind}"] = costs.triangular_ppf(label_u, costs.label_cost(kind, dollar_year, front=True))
 
+    late = np.zeros(draws)  # share of labels left to the last year
+    if "late_labels" in active and policy.compliance_months > LAST_YEAR:
+        late = _triangular(np.random.default_rng([seed, 2]), policy.late_label_share or _bounds(load()["labeling"]["late_share"]), draws)
+
     n = policy.formulas_per_family
     routine = load()["routine_changes"]
     planned = 1 - (1 - _triangular(rng, _bounds(routine["per_year"]), draws)) ** (policy.compliance_months / 12)
@@ -407,8 +410,9 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
         unit = {k: unit_cost(role, category, k) for k in shares}
         average_unit = sum(shares[k] * unit[k] for k in shares)
         per_upc = formulas / upcs
-        alone = (private * costs.uncoordinated_share(policy.months_for_labels, True)
-                 + (1 - private) * costs.uncoordinated_share(policy.months_for_labels, False))
+        on_time, rushed = (private * costs.uncoordinated_share(months, True) + (1 - private) * costs.uncoordinated_share(months, False)
+                           for months in (policy.compliance_months, LAST_YEAR))
+        alone = (1 - late) * on_time + late * max(rushed, on_time)
         new_label = alone * label_unit["uncoordinated"] + (1 - alone) * label_unit["coordinated"]
         label_per_upc = new_label if policy.label_change else np.zeros(draws)
         required_label = new_label  # for a product that keeps its recipe
@@ -560,8 +564,8 @@ def _label_cases(policy: Policy, options: dict) -> dict[str, tuple[Policy, dict]
     if policy.label_sales_loss:
         cases |= {f"Labeled products sell {loss:.0%} less": (policy.with_(label_sales_loss=(loss,) * 3), options)
                   for loss in (0.0, 0.05, 0.1, 0.26)}
-    if policy.months_for_labels > 12:
-        cases["Label work waits until the last year"] = (policy.with_(label_months=12), options)
+    if policy.compliance_months > LAST_YEAR and options["method"] == "expanded":
+        cases["Every company leaves labels to the last year"] = (policy.with_(late_label_share=(1.0, 1.0, 1.0)), options)
     return cases
 
 
