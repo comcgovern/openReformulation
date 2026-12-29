@@ -65,10 +65,17 @@ Everything rests on the cost per formula, so it was checked against figures from
 | Same, large firm | $239,000 | $798,000 | 0.30 |
 | Canada, 2022, one product line | $100,000 | $324,000 | 0.31 |
 | US trans fat, one large company's average | $200,000 | $498,000 | 0.40 |
+| RTI's own 2002 model | $153,000 | $361,000 | 0.42 |
+| Australia and New Zealand infant formula, 2026 | $135,000 | $324,000 | 0.42 |
+| UK retail trade group, 2009 | $59,000 | $324,000 | 0.18 |
 
-- *Australia and New Zealand.* The food regulator [published](https://oia.pmc.gov.au/sites/default/files/posts/2026/10/Publish%20Version%20-%20P1067%20SD3%20Consultation%20Regulation%20Impact%20Statement.pdf) costs of A$30,500, A$243,000 and A$370,900 for "substitution of a minor functional ingredient for a food of medium complexity" (Appendix B). It had commissioned a report on how reformulation works and what it costs. That report was not found, and the wording resembles RTI's, so the two may not be fully independent.
+- *Australia and New Zealand.* The food regulator [published](https://oia.pmc.gov.au/sites/default/files/posts/2026/10/Publish%20Version%20-%20P1067%20SD3%20Consultation%20Regulation%20Impact%20Statement.pdf) costs of A$30,500, A$243,000 and A$370,900 for "substitution of a minor functional ingredient for a food of medium complexity" (Appendix B). The label for this change is RTI's own category name, and the regulator commissioned a report from FoodSouth in 2025, which was not found. So this looks like RTI's framework with new local numbers, not a fully separate method.
 - *Canada.* From an [industry consultation](https://gazette.gc.ca/rp-pr/p2/2022/2022-07-20/html/sor-dors168-eng.html). Its companies are smaller, and a product line can cover several products.
 - *Trans fat.* FDA [cites](https://www.fda.gov/media/170845/download) a producer that spent "$25 million for 187 product lines, or $134,000 per product" in under a year. The source is a report on a 2006 conference, so this treats the figure as 2007 dollars. The mix of easy and functional changes is assumed. An earlier version of this page treated it as 2013 dollars and compared it with RTI's average for all firms, which made the match look better than it is.
+
+- *RTI in 2002.* The middle estimate for a [functional ingredient](https://www.foodrisk.org/files/reformulating_cost_FR.pdf) was $85,719. It is set here against RTI's 2014 average for a medium-complexity food.
+- *Infant formula.* The regulator used [A$200,000 per product](https://www.foodstandards.gov.au/sites/default/files/2026-05/P1066_Supporting%20Document%205%20-%20Preliminary%20consideration%20of%20costs%20and%20benefits.pdf) and says "a number of submitters" supported it. One said its own cost would be higher.
+- *UK.* The British Retail Consortium gave the food regulator [£25,000 per product line](https://researchonline.gcu.ac.uk/ws/files/3796757/UK_Salt_Paper_resubmission_2_with_tables_H._Mason_.pdf) for cutting salt. This is reported secondhand.
 
 The expanded method therefore multiplies RTI's cost by a number between 0.15 and 1.8, most likely 0.5. Why not lower?
 
@@ -77,6 +84,34 @@ The expanded method therefore multiplies RTI's cost by a number between 0.15 and
 - Companies giving figures to a regulator have a reason to report high costs, not low ones. That makes the low Canadian figure more believable, but it is still one figure.
 
 The center is a judgment. At a quarter of RTI's cost, the dye ban estimate falls 43%. At RTI's full cost, it rises 65%.
+
+#### Why RTI's costs are high
+
+RTI's cost is mostly staff time. One functional ingredient swap in a medium-complexity food takes a medium firm about 4,300 hours, or two people for a year. At a large firm it takes about 10,800 hours.
+
+**The work around the recipe grew, not the recipe work.** RTI's 2002 and 2014 models can be compared step by step, in 2014 dollars, for a functional ingredient:
+
+| Step | Share of the increase from 2002 to 2014 |
+|---|---|
+| Recordkeeping, not a separate step in 2002 | 32% |
+| Product, package and consumer tests | 26% |
+| Plant trials and scale-up | 25% |
+| Project management | 13% |
+| Packaging and planning | 6% |
+| Developing the recipe | -2% |
+
+The 2014 column is a medium firm. Some tests were optional extras in 2002, so part of the testing increase is a change in what is counted. RTI says its 2002 model "likely overstated the costs for the vast majority of products," yet the 2014 cost for a medium firm is more than twice as high.
+
+**The large-firm hours are not a separate estimate.** For every activity they are 2.5 times the medium-firm hours, or 2 times for deciding how to respond. RTI set the smallest and largest cases first, then "the cost estimates between these extremes."
+
+**No check against real projects is described.** The panel's agenda lists finding manufacturers for "validation of the model results." The report does not say this happened.
+
+**The costs look too high for the industry as a whole.** These are rough tests, not proof:
+
+- US food, beverage and tobacco makers spent [$7.9 billion on research and development in 2022](https://ncses.nsf.gov/pubs/nsf24335/assets/data-tables/tables/nsf24335-tab017.pdf). At RTI's functional cost, that pays for about 25,000 recipe changes, or 4% of the 589,000 formulas RTI counts. New products alone are probably more than that. The total leaves out companies with fewer than 10 workers, retailers and ingredient suppliers, and some of RTI's cost is not research.
+- RTI's hours for the dye ban would take about 55 million hours of food scientists' time. That is two years of work for all of the roughly 13,000 in the country. The headcount comes from secondary sites citing the Bureau of Labor Statistics, and RTI's job category is somewhat broader.
+
+**Where RTI may be right.** Large firms running a full project with consumer tests do report costs this high (see the UK survey below). RTI also leaves out equipment, failed projects and lasting ingredient costs. Its small-firm costs are close to Australia's.
 
 **Labels were left alone.** Canada's figure is higher than the model's $7,600 (about $12,600 to $21,600 per product). A [2025 survey](https://www.foodstandards.gov.au/sites/default/files/2025-04/P1059%20-%20Supporting%20document%201_0.pdf) for Australia's food regulator is lower, at about $1,200 to $7,800 depending on the size of the change. The model sits between them, and labels are a small part of every estimate here.
 
