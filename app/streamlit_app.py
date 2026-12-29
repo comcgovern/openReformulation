@@ -16,6 +16,7 @@ PRESETS = {
     "H.R. 5027: ban nine dyes and titanium dioxide": "hr5027_food_dyes",
     "2024 school meals rule: yogurt and flavored milk": "school_added_sugars_2024",
     "FDA's draft sodium targets": "sodium_targets_2024",
+    "West Virginia's dye ban": "wv_hb2354",
     "Your own ingredient ban": "ban",
     "Your own nutrient limit": "limit",
 }
@@ -96,6 +97,19 @@ with st.sidebar:
         st.caption(f"{len(exceptions)} of {len(policy.product_groups)} product groups use a different role. "
                    "Choosing another role here applies it to every group.")
     policy = policy.with_(compliance_months=months)
+    if not policy.product_groups:
+        covered = st.number_input("Share of US sales covered (%)", 0.1, 100.0, 100 * policy.market_share, step=5.0,
+                                  format="%.1f", key=f"share-{preset}",
+                                  help="100 for a national law. For a state law, use the state's share of the US "
+                                       "population. Texas is about 9%, California about 11%.")
+        policy = policy.with_(market_share=covered / 100)
+        if st.checkbox("Companies may add a warning instead", key=f"warn-{preset}",
+                       help="The law lets a company keep its recipe if the package carries a statement or warning."):
+            sales_loss = st.slider("Sales lost to the warning (%)", 0, 50, (0, 26), key=f"loss-{preset}",
+                                   help="In Chile, sales of cereals with a warning fell 26% compared with cereals without one. "
+                                        "For soft drinks it was 10%. Another study found no effect for cookies and chocolate.")
+            low, high = sales_loss[0] / 100, sales_loss[1] / 100
+            policy = policy.with_(label_sales_loss=(low, min(max(low, 0.1), high), high))
     if role != policy.ingredient_role:
         policy = policy.with_role(role)
 
@@ -225,12 +239,12 @@ with breakdown:
     st.altair_chart(bars(by_group, "group"), width="stretch")
     table = by_group.assign(**{c: by_group[c] / 1e6 for c in ("reformulation", "labeling", "lost_products", "ongoing",
                                                                   "sales_per_product", "breakeven_sales")})
-    table["share_dropped"] *= 100
+    table[["share_dropped", "share_of_sales_dropped"]] *= 100
     shown = {"group": "Product group", "upcs": "Products", "reformulation": "Reformulation ($M)",
              "labeling": "Labels ($M)", "cost": "Total ($M)"}
     if method == "expanded":
         shown = {"group": "Product group", "upcs": "Products", "cost": "Total ($M)", "ongoing": "Each year after ($M)",
-                 "share_dropped": "Dropped (%)",
+                 "share_dropped": "Dropped (% of products)", "share_of_sales_dropped": "Dropped (% of sales)",
                  "sales_per_product": "Sales per product ($M)", "breakeven_sales": "Break-even sales ($M)",
                  "reformulation": "Reformulation ($M)", "labeling": "Labels ($M)",
                  "lost_products": "Lost profit ($M)"}
@@ -238,6 +252,13 @@ with breakdown:
         st.caption("The share of products dropped is the least certain output. Most dropped products are "
                    "very low sellers. Products due to be retired anyway are not counted. Lost profit is what "
                    "companies give up on the products they drop. For school meals, sales are school sales only.")
+        if len(result.by_response):
+            by_response = result.by_response.assign(share_of_products=result.by_response["share_of_products"] * 100,
+                                                    share_of_sales=result.by_response["share_of_sales"] * 100)
+            st.dataframe(by_response.rename(columns={
+                "response": "What companies do", "upcs": "Products", "share_of_products": "Share of products (%)",
+                "share_of_sales": "Share of sales (%)"}).style.format(precision=0, thousands=","),
+                hide_index=True, width="stretch")
     table = table[list(shown)].rename(columns=shown)
     st.dataframe(table.style.format({c: "{:,.0f}" if c == "Products" else "{:,.1f}" for c in table.columns[1:]}),
                  hide_index=True, width="stretch")

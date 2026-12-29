@@ -1,10 +1,11 @@
 import numpy as np
 import pytest
 
+from reformcost.engine import RESPONSES
 from reformcost import Policy, costs, estimate, load_policy, products, sensitivity, steps
 from reformcost.params import inflate, load
 
-POLICIES = ("hr5027_food_dyes", "school_added_sugars_2024", "sodium_targets_2024")
+POLICIES = ("hr5027_food_dyes", "school_added_sugars_2024", "sodium_targets_2024", "wv_hb2354")
 WITH_PLEDGES = POLICIES[:2]
 
 
@@ -100,7 +101,7 @@ def test_factor_named_twice_uses_one_draw():
              "annual_sales": {"dollars": [1e7, 1e7, 1e7], "share": [0.1, 0.5, 0.9]}}
     from reformcost.engine import _groups
     policy = Policy(name="t", compliance_months=36, ingredient_role="major", product_groups=(group,))
-    *_, upcs, formulas, sales, _ = next(_groups(policy, "gross", 2025, np.random.default_rng(0), 1000))
+    *_, upcs, formulas, sales, _, _ = next(_groups(policy, "gross", 2025, np.random.default_rng(0), 1000))
     assert np.allclose(sales, 1e7 / 10 * formulas / upcs)
 
 
@@ -118,27 +119,83 @@ def test_already_banned_substances_do_not_count():
     assert less < more
 
 
+def lines(cost):
+    """Reformulating at a fixed cost, or giving up everything the product is worth."""
+    zero = np.zeros(1)
+    return [(np.array([float(cost)]), zero), (zero, np.ones(1))]
+
+
 def test_exit_limits():
     """Free compliance: nothing dropped. Unaffordable compliance: everything is."""
     value, spread = np.array([1e6]), np.array([1.6])
-    spend, lost, dropped = costs.cost_with_exit([(1.0, np.array([1e-3]))], value, spread)
-    assert dropped[0] < 1e-6 and spend[0] == pytest.approx(1e-3, rel=1e-3)
-    spend, lost, dropped = costs.cost_with_exit([(1.0, np.array([1e14]))], value, spread)
-    assert dropped[0] > 0.999 and lost[0] == pytest.approx(1e6, rel=1e-3)
+    fix, drop = costs.choose([(1.0, lines(1e-3))], value, spread)
+    assert drop[0][0] < 1e-6 and fix[1][0] == pytest.approx(1e-3, rel=1e-3)
+    fix, drop = costs.choose([(1.0, lines(1e14))], value, spread)
+    assert drop[0][0] > 0.999 and drop[2][0] == pytest.approx(1e6, rel=1e-3)
 
 
-def test_exit_matches_simulation():
+def test_choice_matches_simulation():
+    """Four responses, two firm sizes and some products retired anyway, against picking the cheapest one by one."""
     rng = np.random.default_rng(1)
-    value, spread = 1e6, 1.6
+    value, spread, retired = 1e6, 1.6, 0.1
     z = np.sort(rng.standard_normal(400_000))
     worth = np.exp(np.log(value) - spread**2 / 2 + spread * z)
-    cost = np.where(np.arange(z.size) < 0.3 * z.size, 2e4, 5e5)
-    keep = worth >= cost
-    spend, lost, dropped = costs.cost_with_exit(
-        [(0.3, np.array([2e4])), (0.7, np.array([5e5]))], np.array([value]), np.array([spread]))
-    assert spend[0] == pytest.approx((cost * keep).mean(), rel=0.01)
-    assert lost[0] == pytest.approx((worth * ~keep).mean(), rel=0.02)
-    assert dropped[0] == pytest.approx((~keep).mean(), abs=0.005)
+    rank = np.arange(z.size) / z.size
+    fixed = np.where((rank < 0.4)[:, None], [2e4, 2e4, 3e3, 0], [2e5, 2e5, 5e3, 0])
+    slope = np.array([0.03, 0.015, 0.05, 0.1])
+    pick = (fixed + slope * worth[:, None]).argmin(axis=1)
+    tier = lambda row: [(np.array([float(f)]), np.array([s])) for f, s in zip(row, slope)]
+    out = costs.choose([(0.4, tier(fixed[0])), (0.6, tier(fixed[-1]))], np.array([value]), np.array([spread]), retired)
+    for i, (share, spent, valued) in enumerate(out):
+        chosen = (pick == i) & (rank >= retired)
+        assert share[0] == pytest.approx(chosen.mean(), abs=0.005)
+        assert spent[0] == pytest.approx((fixed[:, i] * chosen).mean(), rel=0.02, abs=20)
+        assert valued[0] == pytest.approx((worth * chosen).mean(), rel=0.03, abs=2000)
+
+
+def share(result, response):
+    table = result.by_response.set_index("response")["share_of_sales"]
+    return table.get(RESPONSES[response], 0.0)
+
+
+def test_responses_add_up(dyes):
+    for policy in (dyes, dyes.with_(market_share=0.1), dyes.with_(market_share=0.1, label_sales_loss=(0, 0.1, 0.3))):
+        table = estimate(policy).by_response
+        assert table["share_of_products"].sum() == pytest.approx(1)
+        assert table["share_of_sales"].sum() == pytest.approx(1)
+
+
+def test_state_law_costs_less_and_moves_companies_out(dyes):
+    results = [estimate(dyes.with_(market_share=m)) for m in (0.005, 0.1, 1.0)]
+    totals = [r.summary().loc["total", "median"] for r in results]
+    assert totals[0] < totals[1] < totals[2]
+    assert share(results[0], "leave") > share(results[1], "leave") > share(results[2], "leave")
+    # Extra choices can only lower what a company pays over the life of the product.
+    assert share(results[0], "reformulate") < 0.05 < share(results[1], "separate")
+
+
+def test_more_choices_never_cost_more(dyes):
+    """Averaged over draws, one-time cost plus unrecovered yearly cost falls as choices are added."""
+    base = estimate(dyes, without=("ongoing", "responses")).draws["total"]
+    more = estimate(dyes.with_(label_sales_loss=(0.0, 0.1, 0.26)), without=("ongoing",)).draws["total"]
+    assert (more <= base * (1 + 1e-9)).all()
+
+
+def test_warning_label_choice_follows_chile(dyes):
+    """A warning that costs no sales gives no reason to reformulate. Chile saw no loss for cookies, and 5% were
+    reformulated. A loss as large as Chile's for cereal, 26%, makes reformulating the better choice for most sales."""
+    no_loss = estimate(dyes.with_(label_sales_loss=(0.0, 0.0, 0.0)))
+    assert share(no_loss, "label") > 0.95 and share(no_loss, "reformulate") < 0.05
+    large_loss = estimate(dyes.with_(label_sales_loss=(0.26, 0.26, 0.26)))
+    assert share(large_loss, "reformulate") > 0.5
+
+
+def test_school_yogurt_most_sales_survive():
+    """The model drops most small-selling products but few sales, as in Chile, where nearly all yogurt sales were
+    reformulated."""
+    groups = estimate(load_policy("school_added_sugars_2024")).by_group.set_index("group")
+    assert groups.loc["School yogurt", "share_dropped"] > 0.5
+    assert groups.loc["School yogurt", "share_of_sales_dropped"] < 0.2
 
 
 def test_inflation():
@@ -149,6 +206,7 @@ def test_inflation():
 
 @pytest.mark.parametrize("bad", [
     dict(ingredient_role="huge"), dict(compliance_months=0), dict(substances=()), dict(repeat_cost_share=2),
+    dict(market_share=0), dict(market_share=1.1), dict(label_sales_loss=(0.3, 0.2, 0.1)),
 ])
 def test_bad_policies_rejected(dyes, bad):
     with pytest.raises(ValueError):

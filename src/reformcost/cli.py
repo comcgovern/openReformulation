@@ -27,6 +27,8 @@ def main() -> None:
     table = result.by_group.copy()
     table[["reformulation", "labeling", "lost_products", "total", "ongoing", "sales_per_product", "breakeven_sales"]] /= 1e6
     print(table.round(2).to_string(index=False), "\n")
+    if len(result.by_response):
+        print(result.by_response.round(3).to_string(index=False), "\n")
     for rate in (0.03, 0.07):
         print(f"One-time and ongoing, per year over 10 years at {rate:.0%}: {result.annualized(rate)['median'] / 1e6:,.1f}")
     if args.steps:

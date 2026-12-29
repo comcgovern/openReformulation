@@ -103,33 +103,47 @@ def normal_cdf(x: np.ndarray | float) -> np.ndarray:
     return np.interp(x, _GRID, _CDF)
 
 
-def cost_with_exit(cost_by_tier: list[tuple[float, np.ndarray]], mean_value: np.ndarray,
-                   spread: np.ndarray, retired: float = 0.0) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Average cost per product when owners may drop it instead of complying.
+def choose(tiers: list[tuple[float, list[tuple[np.ndarray, np.ndarray]]]], mean_value: np.ndarray,
+           spread: np.ndarray, retired: float = 0.0) -> list[tuple[np.ndarray, np.ndarray, np.ndarray]]:
+    """Which response each product's owner picks, if every owner picks the cheapest.
 
-    Product value is lognormal with the given mean and log standard deviation.
-    `cost_by_tier` lists (share of products, compliance cost), smallest sellers
-    first: small firms have the low-selling products and the low costs.
-    `retired` is the share due to leave the market anyway, taken to be the lowest
-    sellers. They cost nothing and are not counted as dropped.
-    Returns per-product averages of (compliance spending, profit lost on dropped
-    products) and the share of products dropped.
+    A response costs a fixed amount plus a share of what the product is worth. Worth is
+    lognormal with the given mean and log standard deviation. `tiers` lists (share of
+    products, [(fixed cost, share of worth), ...]) with the same responses in the same order,
+    smallest sellers first: small firms have the low-selling products and the low costs.
+    `retired` is the share due to leave the market anyway, taken to be the lowest sellers.
+    They cost nothing and are not counted under any response.
+    Returns, for each response and averaged over all products: the share of products that take
+    it, the fixed costs they pay, and what those products are worth.
     """
     mu = np.log(mean_value) - spread**2 / 2
-    spending, lost, dropped = np.zeros_like(mean_value), np.zeros_like(mean_value), np.zeros_like(mean_value)
+    options = len(tiers[0][1])
+    out = [tuple(np.zeros_like(mean_value) for _ in range(3)) for _ in range(options)]
     start = 0.0
-    for share, cost in cost_by_tier:
+    for share, lines in tiers:
         stop = min(start + share, 1.0)
-        if stop <= retired:
-            start = stop
-            continue
-        low, high = np.interp([max(start, retired), stop], _CDF, _GRID)
-        breakeven = np.clip((np.log(cost) - mu) / spread, low, high)
-        spending += cost * (normal_cdf(high) - normal_cdf(breakeven))
-        lost += mean_value * (normal_cdf(breakeven - spread) - normal_cdf(low - spread))
-        dropped += normal_cdf(breakeven) - normal_cdf(low)
+        if stop > retired:
+            floor, roof = np.interp([max(start, retired), stop], _CDF, _GRID)
+            for i, (fixed, slope) in enumerate(lines):
+                # The worths at which this response beats every other one form a single interval.
+                low, high = np.zeros_like(mean_value), np.full_like(mean_value, np.inf)
+                for j, (other_fixed, other_slope) in enumerate(lines):
+                    if i == j:
+                        continue
+                    gap = np.asarray(slope - other_slope, dtype=float)
+                    with np.errstate(divide="ignore", invalid="ignore"):
+                        crossing = (other_fixed - fixed) / gap
+                    better = (fixed < other_fixed) | ((fixed == other_fixed) & (i < j))
+                    high = np.where(gap > 0, np.minimum(high, crossing), np.where((gap == 0) & ~better, 0.0, high))
+                    low = np.where(gap < 0, np.maximum(low, crossing), low)
+                with np.errstate(divide="ignore"):
+                    a = np.clip((np.log(np.maximum(low, 0)) - mu) / spread, floor, roof)
+                    b = np.maximum(np.clip((np.log(np.maximum(high, 0)) - mu) / spread, floor, roof), a)
+                taken = normal_cdf(b) - normal_cdf(a)
+                out[i] = (out[i][0] + taken, out[i][1] + fixed * taken,
+                          out[i][2] + mean_value * (normal_cdf(b - spread) - normal_cdf(a - spread)))
         start = stop
-    return spending, lost, dropped
+    return out
 
 
 def triangular_ppf(u: np.ndarray, bounds: tuple[float, float, float]) -> np.ndarray:
