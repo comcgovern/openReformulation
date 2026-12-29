@@ -61,16 +61,22 @@ with st.sidebar:
                         ingredient_role="minor_functional", substances=tuple(chosen), sources=("fdc", "fop", "gras"),
                         notes=("Counts include any ingredient that is already banned or being phased out.",))
     months = st.slider("Months to comply", 6, 60, policy.compliance_months, key=f"months-{preset}",
-                       help="Costs step up by half at 24 months or less, as in FDA's model.")
+                       help="Costs rise as the deadline gets shorter: from 36 months for large firms and 24 months for others.")
     role = st.selectbox("Role of the ingredient", list(ROLES), index=list(ROLES).index(policy.ingredient_role),
                         format_func=ROLES.get, key=f"role-{preset}")
-    policy = policy.with_(compliance_months=months, ingredient_role=role)
+    exceptions = [g["name"] for g in policy.product_groups if g.get("role", policy.ingredient_role) != policy.ingredient_role]
+    if exceptions and role == policy.ingredient_role:
+        st.caption(f"{len(exceptions)} of {len(policy.product_groups)} product groups use a different role. "
+                   "Choosing another role here applies it to every group.")
+    policy = policy.with_(compliance_months=months)
+    if role != policy.ingredient_role:
+        policy = policy.with_role(role)
 
     st.header("Estimate")
     baseline = st.radio("Count which changes?", list(BASELINES), format_func=BASELINES.get)
     method = st.radio("Method", list(METHODS), format_func=METHODS.get,
-                      help="FDA method: every product is reformulated at full cost. Expanded: companies share work "
-                           "across similar products and drop products not worth fixing.")
+                      help="FDA method: every product is reformulated at full cost. Expanded: changes five of RTI's "
+                           "assumptions. The What changes tab shows the effect of each.")
     year = st.selectbox("Dollar year", sorted(load()["deflator"]["values"], reverse=True))
 
 st.caption("Food reformulation cost model. Early version, not peer reviewed.")
@@ -113,7 +119,7 @@ other = "fda" if method == "expanded" else "expanded"
 alternative = run(policy, baseline, other, year).summary().loc["total", "median"]
 st.write(f"The {'FDA' if other == 'fda' else 'expanded'} method gives **{money(alternative)}**. "
          "The FDA method reformulates every product at full cost. The expanded method lets companies share work "
-         "across similar products and drop products not worth fixing.")
+         "across similar products and drop products not worth fixing, and changes a few other assumptions.")
 st.caption("The range covers uncertainty in unit costs and counts. It does not cover the choices in the sidebar, "
            "which often matter more. Costs exclude any lasting change in ingredient prices.")
 
@@ -158,8 +164,8 @@ with breakdown:
                  "reformulation": "Reformulation ($M)", "labeling": "Labels ($M)",
                  "lost_products": "Lost profit ($M)"}
         st.caption("Break-even sales are the average yearly sales a product needs before the change is worth making.")
-        st.caption("The share of products dropped is the least certain output. FDA's product count includes some "
-                   "products that are no longer sold, and the model cannot tell them apart. Lost profit is what "
+        st.caption("The share of products dropped is the least certain output. Most dropped products are "
+                   "very low sellers. Products due to be retired anyway are not counted. Lost profit is what "
                    "companies give up on the products they drop. For school meals, sales are school sales only.")
     table = table[list(shown)].rename(columns=shown)
     st.dataframe(table.style.format({c: "{:,.0f}" if c == "Products" else "{:,.1f}" for c in table.columns[1:]}),

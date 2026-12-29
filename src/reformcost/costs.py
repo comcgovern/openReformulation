@@ -9,6 +9,7 @@ from .params import inflate, load
 
 ROLES = ("minor_nonfunctional", "minor_functional", "major")
 SIZES = ("small", "medium", "large")
+EXPANDED_SIZES = ("small", "lower_medium", "medium", "large")
 
 
 def category_index(category: str) -> float:
@@ -21,23 +22,45 @@ def category_index(category: str) -> float:
     return values[category]["major_cost"] / average
 
 
+def size_shares(split_medium: bool = False) -> dict[str, float]:
+    """Share of formulas by firm size, smallest first."""
+    p = load()["reformulation"]
+    shares = dict(p["size_share"]["values"])
+    if not split_medium:
+        return {k: shares[k] for k in SIZES}
+    shares["lower_medium"] = p["lower_medium"]["share"]
+    shares["medium"] -= shares["lower_medium"]
+    return {k: shares[k] for k in EXPANDED_SIZES}
+
+
+def size_factor(role: str, size: str) -> float:
+    values = load()["reformulation"]["size_factor"]["values"][role]
+    if size == "lower_medium":
+        return math.sqrt(values["small"] * values["medium"])
+    if size not in values:
+        raise ValueError(f"Unknown firm size {size!r}; expected one of {EXPANDED_SIZES}")
+    return values[size]
+
+
+def deadline_multiplier(months: int, size: str) -> float:
+    p = load()["reformulation"]["short_deadline"]
+    return float(np.interp(months, p["months"], p["values"]["medium" if size == "lower_medium" else size]))
+
+
 def reformulation_cost(role: str, months: int, dollar_year: int, category: str | None = None,
                        size: str | None = None) -> float:
-    """Central one-time cost per formula. With no size, FDA's mix of firm sizes."""
+    """Central one-time cost per formula. With no size, the average over RTI's three firm sizes."""
     p = load()["reformulation"]
     if role not in p["role_factor"]["values"]:
         raise ValueError(f"Unknown ingredient role {role!r}; expected one of {ROLES}")
+    if size is None:
+        return sum(share * reformulation_cost(role, months, dollar_year, category, k)
+                   for k, share in size_shares().items())
     cost = inflate(p["blended_cost"]["value"], p["blended_cost"]["dollar_year"], dollar_year)
     cost *= p["role_factor"]["values"][role]
     if category is not None:
         cost *= category_index(category)
-    if size is not None:
-        if size not in p["size_factor"]["values"]:
-            raise ValueError(f"Unknown firm size {size!r}; expected one of {SIZES}")
-        cost *= p["size_factor"]["values"][size]
-    if months <= p["short_deadline"]["max_months"]:
-        cost *= p["short_deadline"]["multiplier"]
-    return cost
+    return cost * size_factor(role, size) * deadline_multiplier(months, size)
 
 
 def uncoordinated_share(months: int, private_label: bool) -> float:
@@ -81,12 +104,14 @@ def _normal_cdf(x: np.ndarray | float) -> np.ndarray:
 
 
 def cost_with_exit(cost_by_tier: list[tuple[float, np.ndarray]], mean_value: np.ndarray,
-                   spread: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+                   spread: np.ndarray, retired: float = 0.0) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Average cost per product when owners may drop it instead of complying.
 
     Product value is lognormal with the given mean and log standard deviation.
     `cost_by_tier` lists (share of products, compliance cost), smallest sellers
     first: small firms have the low-selling products and the low costs.
+    `retired` is the share due to leave the market anyway, taken to be the lowest
+    sellers. They cost nothing and are not counted as dropped.
     Returns per-product averages of (compliance spending, profit lost on dropped
     products) and the share of products dropped.
     """
@@ -95,7 +120,10 @@ def cost_with_exit(cost_by_tier: list[tuple[float, np.ndarray]], mean_value: np.
     start = 0.0
     for share, cost in cost_by_tier:
         stop = min(start + share, 1.0)
-        low, high = np.interp([start, stop], _CDF, _GRID)
+        if stop <= retired:
+            start = stop
+            continue
+        low, high = np.interp([max(start, retired), stop], _CDF, _GRID)
         breakeven = np.clip((np.log(cost) - mu) / spread, low, high)
         spending += cost * (_normal_cdf(high) - _normal_cdf(breakeven))
         lost += mean_value * (_normal_cdf(breakeven - spread) - _normal_cdf(low - spread))

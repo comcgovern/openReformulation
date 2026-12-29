@@ -5,13 +5,14 @@
 #         C  derived here from published figures; derivation given in note
 #         D  analyst judgment with little or no direct evidence
 #
-# RTI's model reports are cited in docs/sources.md for method history. No RTI
-# table, code or dataset is reproduced here: see docs/sources.md.
+# Values from RTI's 2015 report (rcm2015) are ratios and averages worked out for this
+# project, plus a few single facts. No RTI table is reproduced: see docs/sources.md.
 
 sources:
   fop: {title: "FDA, Front-of-Package Nutrition Information, Preliminary Regulatory Impact Analysis (FDA-2024-N-2910)", url: "https://www.fda.gov/media/185202/download"}
   gras: {title: "FDA, Substances Generally Recognized as Safe, Preliminary Regulatory Impact Analysis (FDA-2025-N-3262)", url: "https://www.fda.gov/media/194138/download"}
   infant: {title: "FDA, Infant Formula Nutrient Requirements, Preliminary Regulatory Impact Analysis (FDA-2026-N-10832)", url: "https://www.fda.gov/media/196128/download"}
+  rcm2015: {title: "Muth et al., Reformulation Cost Model, RTI International for FDA (August 2015), docket FDA-2012-N-1210", url: "https://downloads.regulations.gov/FDA-2012-N-1210-0882/content.pdf"}
   bvo: {title: "FDA, Brominated Vegetable Oil Final Rule, Regulatory Impact Analysis (FDA-2023-N-0937)", url: "https://www.fda.gov/media/179832/download"}
   pho: {title: "FDA, Partially Hydrogenated Oils Direct Final Rule, Regulatory Impact Analysis", url: "https://www.fda.gov/media/170845/download"}
   fns2024: {title: "USDA FNS, Child Nutrition Programs final rule, 89 FR 31962 (April 25, 2024)", url: "https://www.govinfo.gov/content/pkg/FR-2024-04-25/html/2024-08098.htm"}
@@ -20,6 +21,10 @@ sources:
   certification: {title: "FDA, Report on the Certification of Color Additives, 4th Quarter FY2026", url: "https://www.fda.gov/industry/color-certification-reports/report-certification-color-additives-4th-quarter-fiscal-year-2026-july-1-september-30"}
   fdc: {title: "USDA FoodData Central, Branded Foods, October 2026 release (CC0)", url: "https://fdc.nal.usda.gov/download-datasets"}
   nca2026: {title: "RTI International for the National Confectioners Association, Recoloring the U.S. Food Industry's Future (July 2026)", url: "https://candyusa.com/wordpress/wp-content/uploads/2026/07/Natural-Colorant-Roadmap_Digital.pdf"}
+  alm2024: {title: "Argente, Lee and Moreira, The Life Cycle of Products: Evidence and Implications, Journal of Political Economy 132(2), 2024 (figures from the working paper, Table 1 and section 4)", url: "https://economics.yale.edu/sites/default/files/paper_accessible.pdf"}
+  hrw2016: {title: "Hottman, Redding and Weinstein, Quantifying the Sources of Firm Heterogeneity, Quarterly Journal of Economics 131(3), 2016 (figures from the working paper, Table 1)", url: "https://www.princeton.edu/~reddings/papers/SourcesFirmSuccess.pdf"}
+  ucupf: {title: "Philipson, Fisher and Zhang, An Analysis of the Economic Effects of a Federal Ultra-Processed Food Label (October 2026)", url: "https://bpb-us-w2.wpmucdn.com/voices.uchicago.edu/dist/d/3128/files/2026/10/Economic-Costs-of-UPF-Labels-Oct-18th.pdf"}
+  fdf2026: {title: "Argon & Co for the Food and Drink Federation, Operational Realities of Healthier Product Innovation (UK, September 2026)", url: "https://www.fdf.org.uk/fdf/resources/publications/reports/operational-realities-of-healthier-product-innovation/"}
   milkbids: {title: "Park Hill School District (MO), Dairy/Juice Pricing 2025-2026", url: "https://boe.parkhill.k12.mo.us/attachments/bf23e34e-3247-47c3-83a1-d23104a9ee23.pdf"}
   bea: {title: "BEA, Personal Consumption Expenditures by Type of Product, Underlying Detail Table 2.4.5U (published December 23, 2026)", url: "https://apps.bea.gov/national/Release/XLS/Underlying/Section2All_xls.xlsx"}
   qfr: {title: "Census Quarterly Financial Report, food manufacturing, via FRED (QFR104311USNO and QFR101311USNO)", url: "https://fred.stlouisfed.org/series/QFR104311USNO"}
@@ -51,21 +56,44 @@ categories:
 
 reformulation:
   blended_cost: {value: 530000, dollar_year: 2024, source: gras, grade: B, note: "FDA's average per reformulation across firm sizes, complexity and ingredient roles (text following Table 24)."}
-  low_ratio: {value: 0.476, source: fop, grade: C, note: "Table 9 low divided by primary; about the same in every category."}
+  low_ratio: {value: 0.476, source: fop, grade: C, note: "Table 9 low divided by primary; about the same in every category. RTI built this range from the spread of individual wages and an assumed 20% either way on hours, so it is not a measured error range."}
   high_ratio: {value: 1.80, source: fop, grade: C, note: "Table 9 high divided by primary; about the same in every category."}
   role_factor:
     grade: C
-    source: model
-    note: "Relative to the all-role average, constrained to average 1. Fitted by hand to three published anchors; see tests/test_validation.py."
-    values: {minor_nonfunctional: 0.13, minor_functional: 0.65, major: 2.22}
+    source: rcm2015
+    note: "Relative to the all-role average, which FDA computes by weighting the three roles equally. Derived from the report's cost per formula, weighted by its count of formulas."
+    values: {minor_nonfunctional: 0.15, minor_functional: 0.60, major: 2.25}
   size_factor:
     grade: C
-    source: gras
-    note: "Table 24 column means (small $0.024M, medium $0.418M, large $1.048M) divided by the blended cost. FDA's NNN analysis gives the underlying revenue cutoffs as $1M and $500M."
-    values: {small: 0.045, medium: 0.789, large: 1.977}
-  size_share: {values: {small: 0.28, medium: 0.36, large: 0.36}, source: model, grade: D, note: "Share of products by firm size. Chosen so the size factors average to 1; many other splits would too."}
-  repeat_cost_share: {low: 0.25, value: 0.5, high: 1.0, source: model, grade: D, note: "Expanded method only. Cost of each further formula in a company's product family relative to the first. FDA's convention is 1.0 (nothing shared). No public measurement was found."}
-  short_deadline: {multiplier: 1.5, max_months: 24, source: infant, grade: B, note: "FDA applies 1.5 for compliance periods of two years or fewer."}
+    source: rcm2015
+    note: "Cost at a firm of this size relative to the average for the same role. Derived as above. Sales cutoffs are $1M and $500M."
+    values:
+      minor_nonfunctional: {small: 0.12, medium: 1.02, large: 2.42}
+      minor_functional: {small: 0.09, medium: 1.03, large: 2.44}
+      major: {small: 0.045, medium: 1.02, large: 2.60}
+  size_share: {values: {small: 0.19, medium: 0.71, large: 0.10}, source: rcm2015, grade: C, note: "Share of formulas by firm size, 2012 store scanner data. Private label counts as medium."}
+  # RTI treats every firm from $1M to $500M alike, so cost jumps about 9 to 23 times at $1M.
+  # The expanded method splits off firms from $1M to $10M and puts their cost between the two.
+  lower_medium: {share: 0.14, source: rcm2015, grade: D, note: "Taken out of the medium share. The share is from the report's alternative $10M cutoff. The cost, the geometric mean of small and medium, is judgment. A 2026 UK survey (fdf2026) points the same way: four of five small and mid-size firms put costs under 50,000 pounds a project, and large firms reported up to 5 million."}
+  recordkeeping:
+    source: rcm2015
+    grade: D
+    share: {minor_nonfunctional: 0.38, minor_functional: 0.18, major: 0.12}
+    kept: {low: 0.0, value: 0.1, high: 0.5}
+    note: "share: recordkeeping as a share of cost at a medium firm, from the report. kept (expanded method): how much of it to believe. The report allows a medium firm 960 staff hours to update records after a minor functional swap, against 700 hours to develop the new recipe (low-complexity food). FDA left recordkeeping out of its brominated vegetable oil analysis."
+  repeat_cost_share:
+    low: 0.25
+    value: {minor_nonfunctional: 0.45, minor_functional: 0.60, major: 0.40}
+    high: 1.0
+    source: rcm2015
+    grade: D
+    note: "Expanded method only. Cost of each further formula in a product family relative to the first. The center counts packaging, performance and scale-up tests in full (25%, 49% and 20% of cost by role in the report, without recordkeeping) and a quarter of everything else. The quarter and the range are judgment. FDA's convention is 1.0."
+  short_deadline:
+    source: rcm2015
+    grade: B
+    note: "Cost multiplier at 12, 24 and 36 months. The model draws straight lines between them and holds the 12-month value below that. FDA has also applied the large-firm 1.5 to every firm size."
+    months: [12, 24, 36]
+    values: {small: [1.75, 1.0, 1.0], medium: [2.25, 1.0, 1.0], large: [3.0, 1.5, 1.0]}
 
 formulas_per_upc: {low: 0.7, value: 0.8, high: 0.9, source: fop, grade: B, note: "FDA assumes 0.8. Distinct owner-and-ingredient-list combinations per UPC among dyed products in FoodData Central give 0.82. The range is judgment."}
 
@@ -98,6 +126,8 @@ exit:
     pooled: 435899
   manufacturer_share: {value: 0.65, source: model, grade: D, note: "Manufacturer price as a share of retail price."}
   # Profit lost if a product is dropped, as a multiple of its annual manufacturer sales.
-  loss_multiple: {low: 0.2, value: 0.5, high: 1.4, source: qfr, grade: D, note: "Center: 6.7% operating margin (Q3 2025 to Q3 2026) over 10 years at 7%. Low: 3 years. High: 20% contribution margin over 10 years."}
+  loss_multiple: {low: 0.25, value: 0.5, high: 1.4, source: qfr, grade: D, note: "Food makers' operating margin was 6.7% (Q3 2025 to Q3 2026). Low: that margin over 10 years at 7%, with sales falling 17% a year, the pace implied by alm2024's finding that a product's sales halve in four years. High: a 20% contribution margin over 10 years with level sales. Center: the 6.7% margin with level sales. ucupf's margin and discount rate imply 0.63."}
   # Spread of sales across products (standard deviation of log sales).
-  sales_spread: {low: 1.2, value: 1.6, high: 2.0, source: model, grade: D, note: "Judgment. Product sales are heavily skewed; no public source was found that measures this for US packaged food."}
+  sales_spread: {low: 1.7, value: 2.2, high: 2.9, source: alm2024, grade: C, note: "Worked out from published percentiles of sales per barcode, assuming a lognormal shape. hrw2016: 1.7 from the mean and standard deviation, 2.2 from the 90th and 10th percentiles. alm2024: 2.9 from the 90th percentile and median. All cover household goods in general, not only food."}
+  # Share of products on sale today that leave the market each year regardless of the rule.
+  annual_turnover: {value: 0.09, source: alm2024, grade: C, note: "Of products on sale in early 2006, 60% were gone by the end of 2015. That is about 9% a year. Covers household goods in general. Treating them as the lowest sellers is a simplification: the products that left sold about a seventh as much as those that stayed."}

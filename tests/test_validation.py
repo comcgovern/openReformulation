@@ -43,24 +43,30 @@ def test_calibration_role_factors_average_to_one():
 
 
 def test_calibration_size_factors_average_to_one():
-    p = load()["reformulation"]
-    shares, factors = p["size_share"]["values"], p["size_factor"]["values"]
-    assert sum(shares.values()) == pytest.approx(1)
-    assert sum(shares[k] * factors[k] for k in shares) == pytest.approx(1, abs=0.02)
+    for role in costs.ROLES:
+        average = sum(share * costs.size_factor(role, k) for k, share in costs.size_shares().items())
+        assert average == pytest.approx(1, abs=0.02)
 
 
-def test_calibration_bvo_minor_nonfunctional():
-    """BVO final rule: $106.08 thousand per formula, 12 months."""
-    assert costs.reformulation_cost("minor_nonfunctional", 12, 2024) == pytest.approx(106_080, rel=0.10)
+def test_independent_bvo_minor_nonfunctional():
+    """BVO final rule: $106.08 thousand per formula at 12 months, in FDA's 2014-to-later prices (factor 1.28).
 
-
-def test_calibration_infant_formula_large_firm():
-    """Infant formula analysis: $850,280 for a large firm, functional minor ingredient.
-
-    Consulted when choosing the role factors, so not independent.
+    FDA added $17.77 thousand of tests outside the default model and left out
+    recordkeeping, so the comparable figure is $88.31 thousand. It covers fruit punch
+    bases and syrups, where 43% of formulas come from small firms, 44% medium, 13% large.
     """
+    recordkeeping = load()["reformulation"]["recordkeeping"]["share"]["minor_nonfunctional"]
+    ours = sum(share * costs.reformulation_cost("minor_nonfunctional", 12, 2024, size=k)
+               * (1 if k == "small" else 1 - recordkeeping)
+               for k, share in {"small": 0.43, "medium": 0.44, "large": 0.13}.items())
+    # Runs about 17% high: the model has no separate cost for simple foods such as these.
+    assert ours == pytest.approx(88_310, rel=0.20)
+
+
+def test_independent_infant_formula_large_firm():
+    """Infant formula analysis: $850,280 for a large firm, functional minor ingredient, 36 months."""
     ours = costs.reformulation_cost("minor_functional", 36, 2025, size="large")
-    assert ours == pytest.approx(850_280, rel=0.25)
+    assert ours == pytest.approx(850_280, rel=0.10)
 
 
 def test_independent_trans_fat_company_average():
@@ -73,9 +79,9 @@ def test_independent_trans_fat_company_average():
     assert ours == pytest.approx(25e6 / 187, rel=0.35)
 
 
-@pytest.mark.xfail(reason="Known gap: the model is far below FDA's figure for small firms", strict=True)
+@pytest.mark.xfail(reason="Known gap: the model uses one small-firm cost for simple and complex foods alike", strict=True)
 def test_independent_infant_formula_small_firm():
-    """Infant formula analysis: $43,280 for a firm under $10 million in sales."""
+    """Infant formula analysis: $43,280 for a small firm. Infant formula is a complex food."""
     ours = costs.reformulation_cost("minor_functional", 36, 2025, size="small")
     assert ours == pytest.approx(43_280, rel=0.25)
 

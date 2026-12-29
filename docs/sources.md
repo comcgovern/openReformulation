@@ -7,8 +7,8 @@ This is a plain account of what was used, not legal advice.
 | Source | Used for | Terms |
 |---|---|---|
 | [FDA front-of-package analysis](https://www.fda.gov/media/185202/download) | Product counts, cost by category, label timing | Federal work, public domain in the US |
-| [FDA GRAS analysis](https://www.fda.gov/media/194138/download) | Average cost per reformulation, cost by firm size | Same |
-| [FDA infant formula analysis](https://www.fda.gov/media/196128/download) | Short-deadline factor, label cost | Same |
+| [FDA GRAS analysis](https://www.fda.gov/media/194138/download) | Average cost per reformulation | Same |
+| [FDA infant formula analysis](https://www.fda.gov/media/196128/download) | Label cost, check on cost by firm size | Same |
 | [FDA brominated vegetable oil analysis](https://www.fda.gov/media/179832/download) | Label cost, check on cost per formula | Same |
 | [FDA trans fat analysis](https://www.fda.gov/media/170845/download) | Independent check | Same |
 | [USDA school meals final rule, 2024](https://www.govinfo.gov/content/pkg/FR-2024-04-25/html/2024-08098.htm) | School yogurt and milk | Same |
@@ -18,6 +18,9 @@ This is a plain account of what was used, not legal advice.
 | [Census Quarterly Financial Report, via FRED](https://fred.stlouisfed.org/series/QFR104311USNO) | Operating margin | Same |
 | [USDA FoodData Central](https://fdc.nal.usda.gov/) | Share of products with each ingredient | CC0 1.0 |
 | [RTI report for the National Confectioners Association, 2026](https://candyusa.com/wordpress/wp-content/uploads/2026/07/Natural-Colorant-Roadmap_Digital.pdf) | Count and sales of dyed products in 2025 | Copyrighted. A few facts cited, no tables or text copied |
+| [RTI Reformulation Cost Model report, 2015](https://downloads.regulations.gov/FDA-2012-N-1210-0882/content.pdf) | Cost by ingredient role and firm size, deadline multipliers, recordkeeping, mix of firm sizes | Public docket. Prepared under FDA contract, no copyright notice found. Ratios and averages worked out for this project, plus single facts |
+| [Argente, Lee and Moreira, 2024](https://economics.yale.edu/sites/default/files/paper_accessible.pdf) and [Hottman, Redding and Weinstein, 2016](https://www.princeton.edu/~reddings/papers/SourcesFirmSuccess.pdf) | Spread of sales, product turnover | Copyrighted. Statistics cited |
+| [Argon & Co for the UK Food and Drink Federation, 2026](https://www.fdf.org.uk/fdf/resources/publications/reports/operational-realities-of-healthier-product-innovation/) | Check on cost by firm size | Copyrighted. A few facts cited |
 | [Park Hill School District milk prices, 2025-2026](https://boe.parkhill.k12.mo.us/attachments/bf23e34e-3247-47c3-83a1-d23104a9ee23.pdf) | School milk price | Public record. Prices cited |
 | [World Bank GDP deflator](https://data.worldbank.org/indicator/NY.GDP.DEFL.ZS?locations=US) | Inflation | CC BY 4.0, attribution required |
 
@@ -25,13 +28,15 @@ US federal works are not protected by US copyright ([17 U.S.C. 105](https://www.
 
 ## What was left out, and why
 
-RTI International developed the original models under contract to FDA. Work by federal contractors can be copyrighted by the contractor, so this repository contains no RTI report, table, code or dataset. It cites a handful of facts from a later RTI report, listed above. The model relies on figures FDA itself published in its rule analyses. The general approach, multiplying affected products by unit costs, is a method, and [17 U.S.C. 102(b)](https://www.law.cornell.edu/uscode/text/17/102) excludes methods from copyright.
+RTI International developed the original models under contract to FDA. Contractors can hold copyright in work they write for the government, and FDA posting a report does not make it public domain. So this repository contains no RTI table, text, code or dataset. It uses ratios and averages calculated from the 2015 report, and cites single facts from it. Facts and methods are not protected by copyright ([17 U.S.C. 102(b)](https://www.law.cornell.edu/uscode/text/17/102)).
+
+RTI's counts of products by firm size came from licensed Nielsen data. Only overall shares are used here.
 
 FDA's published figures come from RTI's models, so RTI deserves credit for the underlying research:
 
 - White et al., *Cost of Reformulating Foods and Cosmetics*, RTI International for FDA, 2002.
 - Muth et al., *2014 FDA Labeling Cost Model*, RTI International for FDA, August 2015.
-- RTI International, *FDA Reformulation Cost Model*, 2015. This report has not been reviewed for this project. What is said about it here comes from FDA's descriptions.
+- Muth et al., [*Reformulation Cost Model*](https://downloads.regulations.gov/FDA-2012-N-1210-0882/content.pdf), RTI International for FDA, August 2015.
 
 The project uses only material open to any member of the public.
 

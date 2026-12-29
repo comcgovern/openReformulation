@@ -13,7 +13,10 @@ The model now answers "what does this cost companies to comply?" Social cost ask
 
 ## Compliance cost
 
-- Review RTI's 2015 reformulation report, which is [posted in a public docket](https://downloads.regulations.gov/FDA-2012-N-1210-0882/content.pdf), and cite its methods
+- Add separate costs for simple and complex foods, which would close two known gaps
+- Model shortages of natural colors and of staff when a whole industry changes at once
+- Count failed reformulations
+- Test the core costs against actual project costs, if companies or researchers publish any
 - Add state dye laws to the baseline
 - Replace school milk and yogurt judgments with counts and sales from published district bids. [Park Hill, MO](https://boe.parkhill.k12.mo.us/attachments/bf23e34e-3247-47c3-83a1-d23104a9ee23.pdf) and [Northern Tioga, PA](https://www.ntiogasd.org/wp-content/uploads/2025/05/NTSD-Milk-Bid-25-26.pdf) post quantities by flavor
 - Let companies switch dropped school sales to plain milk or another compliant product
