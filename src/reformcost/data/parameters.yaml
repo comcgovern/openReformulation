@@ -29,6 +29,16 @@ sources:
   bea: {title: "BEA, Personal Consumption Expenditures by Type of Product, Underlying Detail Table 2.4.5U (published December 23, 2026)", url: "https://apps.bea.gov/national/Release/XLS/Underlying/Section2All_xls.xlsx"}
   qfr: {title: "Census Quarterly Financial Report, food manufacturing, via FRED (QFR104311USNO and QFR101311USNO)", url: "https://fred.stlouisfed.org/series/QFR104311USNO"}
   worldbank: {title: "World Bank, GDP deflator, United States (NY.GDP.DEFL.ZS), CC BY 4.0", url: "https://data.worldbank.org/indicator/NY.GDP.DEFL.ZS?locations=US"}
+  fsanz2026: {title: "Food Standards Australia New Zealand, P1067 Health Star Rating, Consultation Regulation Impact Statement (October 2026), Appendix B", url: "https://oia.pmc.gov.au/sites/default/files/posts/2026/10/Publish%20Version%20-%20P1067%20SD3%20Consultation%20Regulation%20Impact%20Statement.pdf"}
+  canada2022: {title: "Health Canada, Front-of-package nutrition symbol regulations, Canada Gazette Part II, SOR/2022-168", url: "https://gazette.gc.ca/rp-pr/p2/2022/2022-07-20/html/sor-dors168-eng.html"}
+  sensient2025: {title: "Sensient Technologies, Q2 2025 earnings call transcript (July 25, 2025)", url: "https://s202.q4cdn.com/397383768/files/doc_events/2025/Jul/25/SXT-Q2-2025-Call-Transcript.pdf"}
+  barahona: {title: "Barahona, Otero and Otero, Equilibrium Effects of Food Labeling Policies (working paper), section 5", url: "https://mpra.ub.uni-muenchen.de/114597/"}
+  ziraldo2024: {title: "Ziraldo et al., nutrient reformulation and price of Canadian packaged foods, Public Health Nutrition, 2024", url: "https://www.cambridge.org/core/journals/public-health-nutrition/article/investigating-reformulation-in-the-canadian-food-supply-between-2017-and-2020-and-its-impact-on-food-prices/AC7F77359B3D66851625E62AB4922C04"}
+  sangani: {title: "Sangani, Cheapflation Cycles, NBER Working Paper 35235 (figures from the NBER Digest, August 2026)", url: "https://www.nber.org/digest/202608/when-input-prices-rise-cheaper-varieties-see-higher-inflation"}
+  jaenke2017: {title: "Jaenke et al., Consumer acceptance of reformulated food products: salt-reduced foods, Critical Reviews in Food Science and Nutrition 57(16), 2017 (via PubMed)", url: "https://doi.org/10.1080/10408398.2015.1118009"}
+  sodium2024: {title: "FDA, Voluntary Sodium Reduction Goals, Phase II draft targets (Edition 2), Appendix Table 1 (August 2024)", url: "https://www.fda.gov/media/180794/download"}
+  collins2019: {title: "Collins et al., The Future Costs and Health Benefits of the US FDA Sodium Reformulation Targets, Milbank Quarterly 97(3), 2019", url: "https://www.milbank.org/wp-content/uploads/mq/Volume-97/Issue-03/COLLINS_et_al-2019-The_Milbank_Quarterly.pdf"}
+  dailyvalues: {title: "FDA, Daily Value on the Nutrition and Supplement Facts Labels (21 CFR 101.9)", url: "https://www.ecfr.gov/current/title-21/section-101.9"}
   model: {title: "This project", url: ""}
 
 deflator:
@@ -58,6 +68,14 @@ reformulation:
   blended_cost: {value: 530000, dollar_year: 2024, source: gras, grade: B, note: "FDA's average per reformulation across firm sizes, complexity and ingredient roles (text following Table 24)."}
   low_ratio: {value: 0.476, source: fop, grade: C, note: "Table 9 low divided by primary; about the same in every category. RTI built this range from the spread of individual wages and an assumed 20% either way on hours, so it is not a measured error range."}
   high_ratio: {value: 1.80, source: fop, grade: C, note: "Table 9 high divided by primary; about the same in every category."}
+  # Replaces low_ratio and high_ratio in the expanded method. Multiplies RTI's cost.
+  reported_cost:
+    low: 0.15
+    value: 0.5
+    high: 1.8
+    source: fsanz2026
+    grade: D
+    note: "Drawn on a log scale. RTI's cost is 1.0. High: the top of FDA's published range. Center: Australia's 2026 estimates for the same kind of change are 0.68, 0.47 and 0.30 of RTI's at small, medium and large firms, or 0.43 at RTI's mix of firms; Canada's industry consultation (canada2022) gives about 0.31 of RTI's functional cost. 0.5 leans slightly back toward RTI, because company figures may leave out staff time. Low: judgment, near one large company's average for removing trans fat (pho) set against RTI's cost at a large firm in a rush."
   role_factor:
     grade: C
     source: rcm2015
@@ -94,6 +112,28 @@ reformulation:
     note: "Cost multiplier at 12, 24 and 36 months. The model draws straight lines between them and holds the 12-month value below that. FDA has also applied the large-firm 1.5 to every firm size."
     months: [12, 24, 36]
     values: {small: [1.75, 1.0, 1.0], medium: [2.25, 1.0, 1.0], large: [3.0, 1.5, 1.0]}
+
+# Costs that come back every year, such as dearer ingredients. Expanded method only.
+ongoing:
+  # Added yearly cost as a share of the affected products' manufacturer sales.
+  cost_share:
+    source: barahona
+    grade: D
+    note: "Used when a policy gives no figure of its own. High end for major changes: replacing sugar in Chilean cereal added 5.4% of the average price. The center is lower because other evidence finds little change: recipe changes in 5,774 Canadian products had no significant link to price (ziraldo2024)."
+    low: {minor_nonfunctional: 0.0, minor_functional: 0.0, major: 0.0}
+    value: {minor_nonfunctional: 0.002, minor_functional: 0.01, major: 0.02}
+    high: {minor_nonfunctional: 0.01, minor_functional: 0.04, major: 0.055}
+  # Share of the added yearly cost recovered through higher prices. Only affects the choice to keep or drop a product.
+  pass_through: {low: 0.5, value: 0.9, high: 1.0, source: sangani, grade: D, note: "When a whole industry's ingredient costs rise, US food makers tend to pass them on cent for cent. The range is judgment, since rivals already in compliance face no increase."}
+  operating_margin: {value: 0.067, source: qfr, grade: A, note: "Food makers, Q3 2025 to Q3 2026. Converts an unrecovered yearly cost into a share of profit lost."}
+
+# For limits on a nutrient. How hard a change is depends on how much has to come out.
+nutrient_cut:
+  easy_up_to: 0.10
+  functional_up_to: {sodium_mg: 0.40, added_sugars_g: 0.30, saturated_fat_g: 0.30}
+  source: jaenke2017
+  grade: D
+  note: "Share of the nutrient that must be removed. Up to the first point counts as an easy change, up to the second as functional, and above that as major. For sodium, a review of 50 studies found salt could be cut about 40% in bread and 70% in processed meat without a significant loss of acceptance, with mixed results for other foods. For sugar and fat, which also add bulk, 30% is judgment. RTI's roles describe swapping an ingredient, not using less of one."
 
 formulas_per_upc: {low: 0.7, value: 0.8, high: 0.9, source: fop, grade: B, note: "FDA assumes 0.8. Distinct owner-and-ingredient-list combinations per UPC among dyed products in FoodData Central give 0.82. The range is judgment."}
 

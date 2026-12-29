@@ -69,14 +69,43 @@ def test_independent_infant_formula_large_firm():
     assert ours == pytest.approx(850_280, rel=0.10)
 
 
-def test_independent_trans_fat_company_average():
-    """Trans fat analysis: a producer reported $25 million for 187 product lines.
+# Costs reported outside RTI's panel, in 2025 US dollars: (RTI-based cost for the same kind of change, reported cost).
+# Exchange rates are the Federal Reserve's yearly averages. Sources are in parameters.yaml.
+def rti(role, size=None):
+    return costs.reformulation_cost(role, 42, 2025, size=size)
 
-    The mix of minor roles and the 2013 dollar year are assumptions, so the
-    tolerance is wide.
+
+REPORTED = {
+    "Australia 2026, small firm": (rti("minor_functional", "small"), 30_500 * 0.645),
+    "Australia 2026, medium firm": (rti("minor_functional", "medium"), 243_000 * 0.645),
+    "Australia 2026, large firm": (rti("minor_functional", "large"), 370_900 * 0.645),
+    "Canada 2022": (rti("minor_functional"), 100_000),
+    # $134,000 in a report on a 2006 conference, so 2007 dollars. A large company, mix of changes unknown.
+    "US trans fat, one large company": ((rti("minor_nonfunctional", "large") + rti("minor_functional", "large")) / 2, 200_000),
+}
+
+
+@pytest.mark.parametrize("source", REPORTED)
+def test_calibration_reported_costs_fall_inside_the_range(source):
+    p = load()["reformulation"]["reported_cost"]
+    ours, reported = REPORTED[source]
+    assert p["low"] < reported / ours < p["high"]
+
+
+def test_calibration_center_sits_between_reported_costs_and_rti():
+    ratios = [reported / ours for ours, reported in REPORTED.values()]
+    center = load()["reformulation"]["reported_cost"]["value"]
+    assert sum(ratios) / len(ratios) < center < 1
+
+
+def test_independent_sodium_cost_against_collins():
+    """Collins et al. 2019 used RTI's model for FDA's 2016 draft targets: $7.4 billion, 95% interval 3.3 to 13.6.
+
+    The targets, product counts and dollar years differ, so this only checks the order of magnitude.
     """
-    ours = sum(costs.reformulation_cost(r, 36, 2013) for r in ("minor_nonfunctional", "minor_functional")) / 2
-    assert ours == pytest.approx(25e6 / 187, rel=0.35)
+    from reformcost import estimate
+    total = estimate(load_policy("sodium_targets_2024"), method="fda").summary().loc["total", "median"]
+    assert 3.3e9 < total < 13.6e9
 
 
 @pytest.mark.xfail(reason="Known gap: the model uses one small-firm cost for simple and complex foods alike", strict=True)

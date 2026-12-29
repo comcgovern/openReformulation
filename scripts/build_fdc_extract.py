@@ -1,4 +1,4 @@
-"""Reduce USDA Branded Foods to the small prevalence table the model uses.
+"""Reduce USDA Branded Foods to the two small tables the model uses.
 
     pip install -e .[data]
     # download and unzip a "Branded" CSV release from
@@ -10,6 +10,7 @@ USDA FoodData Central is public domain (CC0 1.0): https://fdc.nal.usda.gov/
 from __future__ import annotations
 
 import argparse
+import gzip
 import json
 from pathlib import Path
 
@@ -70,13 +71,67 @@ def map_category(name: str | None) -> str:
     return "UNMAPPED"
 
 
+# FoodData Central nutrient ids, amounts per 100 g or 100 mL.
+NUTRIENT_IDS = {"1008": "kcal", "1093": "sodium_mg", "1235": "added_sugars_g", "1258": "saturated_fat_g",
+                "2000": "total_sugars", "1063": "total_sugars_nlea"}
+SWEETENED = r"sugar|syrup|honey|dextrose|fructose|sucrose|maltose|molasses|agave|juice concentrate|cane juice|nectar"
+
+
+def nutrient_extract(release_dir: Path, products: pl.DataFrame) -> dict:
+    """Write one row per product posted since 2023: food, private label, serving size and four nutrients.
+
+    A third of labels have no added sugars entry. These are filled in: zero if no sweetener
+    is listed or total sugars are zero, otherwise total sugars times the usual added share
+    for that kind of food. Missing saturated fat and sodium are read as zero, because labels
+    may leave out amounts too small to declare.
+    """
+    recent = products.filter(pl.col("vintage") == "2023+")
+    long = (
+        pl.scan_csv(release_dir / "food_nutrient.csv", infer_schema_length=0)
+        .select("fdc_id", "nutrient_id", pl.col("amount").cast(pl.Float64, strict=False))
+        .filter(pl.col("nutrient_id").is_in(list(NUTRIENT_IDS)))
+        .collect(engine="streaming")
+        .unique(["fdc_id", "nutrient_id"])
+    )
+    wide = long.pivot(on="nutrient_id", index="fdc_id", values="amount").rename(NUTRIENT_IDS)
+    t = recent.join(wide, on="fdc_id", how="left").with_columns(
+        pl.coalesce("total_sugars", "total_sugars_nlea").alias("total"),
+        pl.col("serving_size").cast(pl.Float64, strict=False).alias("serving"),
+        pl.col("ingredients").fill_null("").str.to_lowercase().str.contains(SWEETENED).alias("sweetened"),
+        pl.col("added_sugars_g").is_null().alias("filled"),
+    )
+    typical = (
+        t.filter(~pl.col("filled") & pl.col("sweetened") & (pl.col("total") > 0))
+        .with_columns((pl.col("added_sugars_g") / pl.col("total")).clip(0, 1).alias("part"))
+        .group_by("branded_food_category").agg(pl.col("part").median())
+    )
+    t = t.join(typical, on="branded_food_category", how="left").with_columns(
+        pl.when(~pl.col("filled")).then(pl.col("added_sugars_g"))
+        .when(pl.col("sweetened")).then(pl.col("total").fill_null(0) * pl.col("part").fill_null(1))
+        .otherwise(0.0).alias("added_sugars_g"),
+        pl.when((pl.col("serving") > 0) & (pl.col("serving") <= 1000)).then(pl.col("serving")).alias("serving"),
+    )
+    out = t.select(
+        pl.col("branded_food_category").alias("food"), pl.col("private_label").cast(pl.Int8),
+        pl.col("serving").round(1), pl.col("kcal").round(0).cast(pl.Int32, strict=False),
+        pl.col("sodium_mg").fill_null(0).round(0).cast(pl.Int64), pl.col("added_sugars_g").round(1),
+        pl.col("saturated_fat_g").fill_null(0).round(1),
+    )
+    out = out.sort(out.columns)
+    with gzip.GzipFile(DATA / "fdc_nutrients.csv.gz", "wb", mtime=0) as handle:
+        handle.write(out.write_csv().encode())
+    reported = t.select((~pl.col("filled")).mean()).item()
+    return {"products": out.height, "added_sugars_on_label": round(reported, 3),
+            "serving_size_known": round(1 - out["serving"].null_count() / out.height, 3)}
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("release_dir", type=Path)
     args = parser.parse_args()
 
     columns = ["fdc_id", "brand_owner", "gtin_upc", "ingredients", "branded_food_category",
-               "available_date", "market_country"]
+               "available_date", "market_country", "serving_size"]
     raw = pl.read_csv(args.release_dir / "branded_food.csv", infer_schema=False, columns=columns)
     products = (
         raw.filter(pl.col("market_country").is_in(["United States", "US"]))
@@ -126,6 +181,7 @@ def main() -> None:
             "formulas": dyed.select(pl.struct("owner", "formula").n_unique()).item(),
             "owner_category_families": dyed.select(pl.struct("owner", "branded_food_category").n_unique()).item(),
         },
+        "nutrients_2023plus": nutrient_extract(args.release_dir, products),
     }
     (DATA / "fdc_prevalence_meta.json").write_text(json.dumps(meta, indent=2) + "\n")
     print(table.shape, json.dumps(meta, indent=2))

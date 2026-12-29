@@ -2,7 +2,7 @@ name: "2024 school meals rule: added sugars limits for yogurt and flavored milk"
 description: >-
   Limits yogurt to 12 g added sugars per 6 oz and flavored milk to 10 g per
   8 fl oz in school meals from July 1, 2025. Estimates the one-time cost to
-  manufacturers. USDA's own analysis focused on food costs to schools.
+  manufacturers and the yearly cost of the new recipes. USDA's own analysis focused on food costs to schools.
 # April 25, 2024 publication to July 1, 2025.
 compliance_months: 14
 # Sugar is above the 2 percent by weight threshold FDA uses for a major ingredient.
@@ -17,6 +17,9 @@ ingredient_role: major
 product_groups:
   - name: School yogurt
     category: Dairy
+    # USDA says yogurt under the limit costs schools $0.05 more a portion, or 12% (fns2024).
+    # That is a price gap between products, so it is the high end.
+    ongoing_cost_share: [0.0, 0.03, 0.12]
     baseline: incremental
     formulas:
       "Yogurt products in USDA's 2022 catalog sample (fns2024)": [110, 110, 110]
@@ -29,6 +32,7 @@ product_groups:
   - name: Flavored milk, processors outside the industry pledge
     category: Dairy
     role: minor_functional
+    ongoing_cost_share: [0.0, 0.01, 0.03]  # judgment
     size: medium
     baseline: incremental
     formulas:
@@ -45,6 +49,7 @@ product_groups:
   - name: Flavored milk, processors in the industry pledge
     category: Dairy
     role: minor_functional
+    ongoing_cost_share: [0.0, 0.01, 0.03]  # judgment
     baseline: voluntary
     formulas:
       "Processors in the April 2023 pledge (fns2024)": [37, 37, 37]
@@ -57,7 +62,7 @@ product_groups:
       "Share of volume in the pledge (industry says over 90%)": [0.90, 0.92, 0.95]
       "Share still over the limit in 2023 (judgment)": [0.1, 0.25, 0.5]
       "Price per carton, dollars (district bids)": [0.35, 0.39, 0.46]
-sources: [fns2024, milkbids, rcm2015, alm2024, fop, gras]
+sources: [fns2024, milkbids, fsanz2026, canada2022, rcm2015, alm2024, fop, gras]
 notes:
   - "No open database lists school milk and yogurt products, so counts come from USDA's impact analysis plus stated judgments. Treat this as an order-of-magnitude estimate."
   - "The gross baseline adds the 37 processors that pledged in April 2023 to meet the same 10 g limit. The incremental baseline treats that pledge as voluntary."

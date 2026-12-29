@@ -4,7 +4,8 @@ import pytest
 from reformcost import Policy, costs, estimate, load_policy, products, sensitivity
 from reformcost.params import inflate, load
 
-POLICIES = ("hr5027_food_dyes", "school_added_sugars_2024")
+POLICIES = ("hr5027_food_dyes", "school_added_sugars_2024", "sodium_targets_2024")
+WITH_PLEDGES = POLICIES[:2]
 
 
 @pytest.fixture(scope="module")
@@ -61,8 +62,11 @@ def test_hand_calculation():
 def test_directions(name):
     policy = load_policy(name)
     base = median(policy)
-    assert median(policy, baseline="gross") > base
-    assert median(policy.with_(compliance_months=36)) < base
+    if name in WITH_PLEDGES:
+        assert median(policy, baseline="gross") > base
+    else:
+        assert median(policy, baseline="gross") == base
+    assert median(policy.with_(compliance_months=48)) < base
     assert median(policy.with_(ingredient_role="minor_nonfunctional")) < base
     assert median(policy, dollar_year=2020) < base
 
@@ -96,7 +100,7 @@ def test_factor_named_twice_uses_one_draw():
              "annual_sales": {"dollars": [1e7, 1e7, 1e7], "share": [0.1, 0.5, 0.9]}}
     from reformcost.engine import _groups
     policy = Policy(name="t", compliance_months=36, ingredient_role="major", product_groups=(group,))
-    *_, upcs, formulas, sales = next(_groups(policy, "gross", 2025, np.random.default_rng(0), 1000))
+    *_, upcs, formulas, sales, _ = next(_groups(policy, "gross", 2025, np.random.default_rng(0), 1000))
     assert np.allclose(sales, 1e7 / 10 * formulas / upcs)
 
 
@@ -158,9 +162,97 @@ def test_unknown_substance_rejected(dyes):
 
 def test_annualized_zero_and_positive_rates(dyes):
     result = estimate(dyes)
-    assert result.annualized(0.0)["median"] == pytest.approx(result.summary().loc["total", "median"] / 10)
+    # 24 months to comply, so 8 of the first 10 years carry the yearly cost.
+    by_hand = (result.draws["total"] + 8 * result.draws["ongoing"]).median()
+    assert result.present_value(0.0)["median"] == pytest.approx(by_hand)
+    assert result.annualized(0.0)["median"] == pytest.approx(by_hand / 10)
+    one_time = estimate(dyes, method="fda")
+    assert one_time.annualized(0.0)["median"] == pytest.approx(one_time.summary().loc["total", "median"] / 10)
     assert result.annualized(0.07)["median"] > result.annualized(0.03)["median"]
 
 
 def test_sensitivity_has_base_first(dyes):
     assert sensitivity(dyes)["case"].iloc[0] == "Base case"
+
+
+def one_group(**extra):
+    group = {"name": "g", "category": "Dairy", "formulas": {"count": [10, 10, 10]},
+             "annual_sales": {"dollars": [1e12, 1e12, 1e12]}} | extra
+    return Policy(name="t", compliance_months=36, ingredient_role="major", product_groups=(group,))
+
+
+def test_ongoing_cost_by_hand():
+    """Sales so large that nothing is dropped: yearly cost is the share times sales."""
+    result = estimate(one_group(ongoing_cost_share=[0.02, 0.02, 0.02]))
+    assert result.draws["ongoing"].median() == pytest.approx(0.02 * 1e12, rel=0.01)
+    assert estimate(one_group(ongoing_cost_share=[0.02, 0.02, 0.02]), method="fda").draws["ongoing"].max() == 0
+
+
+def test_ongoing_cost_makes_dropping_more_likely():
+    cheap, dear = (one_group(annual_sales={"dollars": [1e7, 1e7, 1e7]}, ongoing_cost_share=[s, s, s]) for s in (0, 0.2))
+    assert estimate(dear).counts["dropped"] > estimate(cheap).counts["dropped"]
+    assert estimate(dear, without=("ongoing",)).counts["dropped"] == estimate(cheap).counts["dropped"]
+
+
+def test_ongoing_cost_is_not_in_the_one_time_total(dyes):
+    a, b = estimate(dyes, without=("ongoing",)), estimate(dyes.with_(ongoing_cost_share=(0, 0, 0)))
+    assert np.allclose(a.draws["total"], b.draws["total"])
+    assert (a.draws["ongoing"] > 0).all()
+
+
+@pytest.mark.parametrize("bad", [(0.1, 0.05, 0.2), (0, 0.1), (-0.1, 0, 0.1)])
+def test_bad_ongoing_shares_rejected(dyes, bad):
+    with pytest.raises(ValueError):
+        dyes.with_(ongoing_cost_share=bad)
+
+
+def limit(**kwargs):
+    return {"nutrient": "sodium_mg", "per": "100g"} | kwargs
+
+
+def test_nutrient_cut_by_hand():
+    table = products.nutrient_table()
+    per_100g = products.required_cut([limit(max=400)])
+    i = table.index[(table["sodium_mg"] == 800)][0]
+    assert per_100g[i] == pytest.approx(0.5)
+    assert (per_100g[table["sodium_mg"] <= 400] == 0).all()
+    per_serving = products.required_cut([limit(max=100, per="serving")])
+    assert per_serving[i] == pytest.approx(max(0, 1 - 100 / (800 * table["serving"][i] / 100)))
+    per_kcal = products.required_cut([limit(max=100, per="100kcal")])
+    assert per_kcal[i] == pytest.approx(max(0, 1 - 100 / (800 / table["kcal"][i] * 100)))
+
+
+def test_tighter_and_wider_limits_catch_more():
+    def count(*rules):
+        return products.from_limits(rules)["upcs"].sum()
+
+    assert count(limit(max=300)) > count(limit(max=600))
+    assert count(limit(max=300, foods=["Dairy"])) < count(limit(max=300))
+    assert count(limit(max=600), {"nutrient": "added_sugars_g", "max": 10}) > count(limit(max=600))
+    assert count(limit(max_by_food={"Cheese": 600})) == pytest.approx(count(limit(max=600, foods=["Cheese"])))
+
+
+def test_bigger_cuts_are_harder():
+    roles = products.from_limits([limit(max=2000, foods=["Cheese"])]).groupby("role")["upcs"].sum()
+    tight = products.from_limits([limit(max=300, foods=["Cheese"])]).groupby("role")["upcs"].sum()
+    assert tight["major"] / tight.sum() > roles.get("major", 0) / roles.sum()
+
+
+def test_limit_no_product_breaks_costs_nothing():
+    policy = Policy(name="t", compliance_months=36, ingredient_role="by_cut", limits=(limit(max=1e9),))
+    assert estimate(policy).summary().loc["total", "median"] == 0
+
+
+@pytest.mark.parametrize("bad", [
+    limit(max=5, nutrient="salt"), limit(max=5, per="cup"), limit(), limit(max=5, foods=["Cheeze"]), limit(max=-1),
+    limit(max=5, max_by_food={"Cheese": 5}),
+])
+def test_bad_limits_rejected(bad):
+    with pytest.raises(ValueError):
+        products.from_limits([bad])
+
+
+def test_groups_and_roles_add_up_to_the_total():
+    result = estimate(load_policy("sodium_targets_2024"))
+    assert result.by_group["upcs"].sum() == pytest.approx(result.counts["upcs"])
+    assert result.by_role["upcs"].sum() == pytest.approx(result.counts["upcs"])

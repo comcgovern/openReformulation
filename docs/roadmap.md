@@ -4,70 +4,51 @@ The goal is a model for any law that makes companies change food products: ingre
 
 Last reviewed December 2026. Items marked **tested** were checked with data or a trial run. The rest are proposals.
 
+## Done in this round
+
+- **Core cost rechecked.** The expanded method now centers on half of RTI's cost. [Why](methodology.md#the-core-cost)
+- **Yearly costs added,** reported separately from one-time costs. [How](methodology.md#yearly-costs)
+- **Nutrient limits supported,** with FDA's draft sodium targets as the test case. [How](methodology.md#nutrient-limits)
+
 ## Do first
 
 | | Work | Why it comes first |
 |---|---|---|
-| 1 | [Recheck the core cost per formula](#1-the-core-cost-may-be-too-high) | The best outside figure is about a third of ours |
-| 2 | [Add ongoing costs](#2-ongoing-costs-are-missing) | They could be larger than everything the model counts now |
-| 3 | [Support nutrient limits](#3-nutrient-limits-need-hand-entered-counts) | Sodium, sugar and fat rules need product counts typed in by hand today. **Tested:** free USDA data can supply them |
+| 1 | [Firm up the core cost](#1-the-core-cost-is-still-a-judgment) | It still moves every estimate by 40% or more |
+| 2 | [Firm up yearly costs](#2-yearly-costs-rest-on-thin-evidence) | For dyes, they add up to more than the one-time cost |
+| 3 | [Match foods to limits better](#3-nutrient-limits-match-foods-loosely) | Products are sometimes judged against the wrong limit |
 | 4 | [Let companies respond in more ways](#4-companies-have-only-two-choices) | The model allows only "fix it" or "drop it" |
-| 5 | [Measure how often recipes change anyway](#5-routine-recipe-changes-are-ignored) | **Tested:** the same USDA data can show this |
+| 5 | [Measure how often recipes change anyway](#5-routine-recipe-changes-are-ignored) | **Tested:** USDA's product data can show this |
 
-### 1. The core cost may be too high
+### 1. The core cost is still a judgment
 
-Every estimate rests on RTI's 2014 expert panel. Halving that cost lowers the dye ban estimate by 40% and the school meals estimate by 30%. Doubling it raises them by 54% and 28%.
+Five figures from three sources put the cost at 0.30 to 0.68 of RTI's. The model uses 0.5, within a range of 0.15 to 1.8. At a quarter of RTI's cost, the dye ban's one-time estimate falls 43%. At RTI's full cost, it rises 65%.
 
-Canada collected costs from industry for its front-of-package label rule. It [reports](https://gazette.gc.ca/rp-pr/p2/2022/2022-07-20/html/sor-dors168-eng.html) that reformulation "can range from $75,000 and $100,000 (2017 CAD) per product line," and used $107,093 in 2021 Canadian dollars. In 2025 US dollars:
+- Find the 2025 FoodSouth report behind Australia's figures, and the survey behind Canada's. Neither was found online
+- Read RTI's [2002 cost report](https://www.foodrisk.org/files/reformulating_cost_FR.pdf) for costs the 2015 model replaced
+- Search public comments on past FDA and USDA rules, and company filings, for costs companies reported themselves
+- Check the cost of major changes separately. All five figures are for minor or mixed changes, so the $1.2 million cost of a major change has no outside check
 
-| | Canada | This model, without a deadline rush |
-|---|---|---|
-| Reformulation | about $100,000 per product line | $324,000 per formula, functional ingredient. $1.2 million, major ingredient |
-| Label change | about $21,600 per product | $7,600 per product |
+### 2. Yearly costs rest on thin evidence
 
-So the model may be too high on recipes and too low on labels. The comparison is loose. Canada's figures come from a 2017 industry survey, its companies are smaller, a product line can cover several products, and the label figure is the top of its range.
-
-- Rebuild the cost range so it covers both sources, not just RTI's
-- Find the survey behind Canada's figures, and look for others from the UK, Australia, the EU and Latin America
-- Search public comments on past FDA and USDA rules for costs companies reported themselves
-- Search company filings for reformulation spending
-
-### 2. Ongoing costs are missing
-
-The model counts one-time costs only. A new recipe can also cost more to make every year.
-
-Economists who studied Chile's warning labels made the opposite choice. They counted no one-time cost, because cereal makers replaced sugar "with little cost in research and development," while ingredient costs rose by more than 20%. They estimate the change added about 5.4% of the average cereal price to the cost of making it ([Barahona, Otero and Otero, working paper, section 5](https://mpra.ub.uni-muenchen.de/114597/)).
-
-For scale, the dye ban's one-time cost, spread over 10 years, equals about 2.1% of affected manufacturers' sales. A lasting cost increase of that size would double the estimate.
-
-- Add a yearly cost per product, as a share of sales, with a source for each kind of change
+- Find a price series for natural colors, or a second supplier's figures. The dye figure depends on one company that sells the replacement
+- Collect prices by ingredient. For salt, comments to FDA say substitutes cost [1.1 to 14.6 times](https://www.fda.gov/media/195699/download) as much
+- Let the yearly cost fall over time as suppliers scale up. The color supplier expects this
 - Add equipment, which RTI also leaves out
-- Collect price evidence by ingredient. For salt, comments to FDA say substitutes cost [1.1 to 14.6 times](https://www.fda.gov/media/195699/download) as much
-- Include the yearly cost when deciding whether a product is worth keeping
 
-### 3. Nutrient limits need hand-entered counts
+### 3. Nutrient limits match foods loosely
 
-The model can count products for a ban on 17 listed additives. For anything else, the user must supply the counts.
-
-**Tested** on 152,605 products posted since 2023:
-
-| Nutrient | Products with data | At or above 20% of the daily value per serving | Of those, less than a quarter over that line | At least double it |
-|---|---|---|---|---|
-| Sodium | nearly all | 14% | 35% | 17% |
-| Saturated fat | 90% | 24% | 28% | 24% |
-| Added sugars | 60% | 30% | 24% | 29% |
-
-The last two columns matter most. A product just over a limit needs trimming. One at double the limit may need a new recipe. The model charges both the same.
-
-- Let a policy set a limit per serving, per 100 grams or per 100 calories, with different limits by food
-- Make cost depend on how far a product is from the limit
-- Find out what missing added sugars data means before relying on it
+- FDA has 163 sodium categories, and USDA's file sorts products differently. Sorting products by name would fix cases such as parmesan being judged as ordinary cheese
+- Add total sugars, trans fat and fiber
+- Add FDA's lower targets for the average of each food, not only the upper limits
+- Exempt foods that are mostly sugar or fat by default
+- Find evidence on how much sugar or fat can come out before a recipe needs rebuilding
 
 ### 4. Companies have only two choices
 
 Real companies also do these things:
 
-- **Keep the recipe and accept a warning label.** In Chile, nearly all yogurts over the limit were reformulated, but [only 5% of cookies](https://business.columbia.edu/sites/default/files-efs/citation_file_upload/foodlabels_policy.pdf) were. The model expects 84% of school yogurts over the limit to be dropped, which looks doubtful beside that.
+- **Keep the recipe and accept a warning label.** In Chile, nearly all yogurts over the limit were reformulated, but [only 5% of cookies](https://business.columbia.edu/sites/default/files-efs/citation_file_upload/foodlabels_policy.pdf) were. The model expects 76% of school yogurts over the limit to be dropped, which looks doubtful beside that.
 - **Add the ingredient and declare it.** After sesame became a major allergen, some companies [added sesame](https://www.cspi.org/article/sesame-allergy-food-manufacturing-shortcut-creates-new-risks) instead of keeping it out.
 - **Make a separate version** for one state or for schools
 - **Change the serving size,** or raise the price and pay a tax or fee
@@ -87,10 +68,10 @@ USDA's file keeps past versions of each product. **Tested:** across 339,000 prod
 
 | Input | Problem | What would help |
 |---|---|---|
-| What a product is worth to its owner | A judgment. Moves the dye estimate from -32% to +21%, and schools from -48% to +43% | Profit by product type, resale prices of brands |
-| How uneven sales are | From household goods in 2006 to 2015. Moves results by about 30 to 40% either way | Food-only sales data |
-| Work shared across similar products | A judgment. Moves the dye estimate by about 30% either way | Company or consultant accounts of real projects |
-| Kind of ingredient change | Three levels, chosen by the user. Moves the dye estimate from $1.0B to $7.8B | A checklist: does it affect texture, safety, shelf life, taste or color? |
+| What a product is worth to its owner | A judgment. Moves the dye estimate from -24% to +15%, and schools from -40% to +34% | Profit by product type, resale prices of brands |
+| How uneven sales are | From household goods in 2006 to 2015. Moves results by about 25 to 40% either way | Food-only sales data |
+| Work shared across similar products | A judgment. Moves the dye estimate by about a third either way | Company or consultant accounts of real projects |
+| Kind of ingredient change | Three levels, chosen by the user. Moves the dye estimate from $0.5B to $5.1B | A checklist: does it affect texture, safety, shelf life, taste or color? |
 | Product counts | FDA's count includes discontinued products. Only dyes have been checked against sales | Test the same correction on other ingredients |
 | School product counts | Mostly judgments | Published district bids and state contracts |
 | Chance of failure | Not modeled. In a [UK industry survey](https://www.fdf.org.uk/fdf/resources/publications/reports/operational-realities-of-healthier-product-innovation/), 69% of companies had a reformulated product fail to launch or be pulled | A failure rate per project |
@@ -126,11 +107,10 @@ The reported ranges do not include most of these. They should be widened, and th
 
 ## Next test cases
 
-Dyes and school dairy exercise only part of the model. These would cover the rest:
+Dyes, school dairy and sodium exercise only part of the model. These would cover the rest:
 
 | Case | What it tests | Benchmark |
 |---|---|---|
-| FDA's voluntary sodium targets | Nutrient limits, many foods, two steps | [Collins et al. 2019](https://www.milbank.org/wp-content/uploads/mq/Volume-97/Issue-03/COLLINS_et_al-2019-The_Milbank_Quarterly.pdf) estimate $7.4 billion for the first targets and $16.6 billion for both. They used RTI's model, so this checks our math, not RTI's costs |
 | Canada's front-of-package label | Choosing between a label and a new recipe | Canada assumed 20% of products would be reformulated |
 | A preservative ban | Food safety and shelf life | None found |
 | A new allergen | Cleaning, separate production lines, adding the allergen | None found |
@@ -167,6 +147,6 @@ The model answers "what does this cost companies to comply?" Social cost asks wh
 ## Smaller fixes
 
 - Add separate costs for simple and complex foods, which would close two known gaps
-- Correct the mix of dyed products. The model puts 58% of them in candy, but 2025 store data show 33%. **Tested:** fixing this raises the dye ban estimate from $3.7B to about $4.0B
+- Correct the mix of dyed products. The model puts 58% of them in candy, but 2025 store data show 33%. **Tested:** before this round, fixing it raised the dye ban estimate by about 8%
 - Add state dye laws to the baseline
 - Replace school milk and yogurt judgments with district bids. [Park Hill, MO](https://boe.parkhill.k12.mo.us/attachments/bf23e34e-3247-47c3-83a1-d23104a9ee23.pdf) and [Northern Tioga, PA](https://www.ntiogasd.org/wp-content/uploads/2025/05/NTSD-Milk-Bid-25-26.pdf) post quantities by flavor

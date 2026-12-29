@@ -8,5 +8,10 @@
     "upcs": 18064,
     "formulas": 14810,
     "owner_category_families": 3115
+  },
+  "nutrients_2023plus": {
+    "products": 152605,
+    "added_sugars_on_label": 0.602,
+    "serving_size_known": 1.0
   }
 }

@@ -10,18 +10,25 @@ This is a plain account of what was used, not legal advice.
 | [FDA GRAS analysis](https://www.fda.gov/media/194138/download) | Average cost per reformulation | Same |
 | [FDA infant formula analysis](https://www.fda.gov/media/196128/download) | Label cost, check on cost by firm size | Same |
 | [FDA brominated vegetable oil analysis](https://www.fda.gov/media/179832/download) | Label cost, check on cost per formula | Same |
-| [FDA trans fat analysis](https://www.fda.gov/media/170845/download) | Independent check | Same |
+| [FDA trans fat analysis](https://www.fda.gov/media/170845/download) | Core cost range | Same |
 | [USDA school meals final rule, 2024](https://www.govinfo.gov/content/pkg/FR-2024-04-25/html/2024-08098.htm) | School yogurt and milk | Same |
 | [H.R. 5027](https://www.govinfo.gov/content/pkg/BILLS-119hr5027ih/html/BILLS-119hr5027ih.htm) | Dye ban scenario | Same |
 | [FDA dye pledge tracker](https://www.fda.gov/food/color-additives-information-consumers/tracking-food-industry-pledges-remove-petroleum-based-food-dyes) | Voluntary baseline, content as of October 16, 2026 | Same |
 | [BEA consumer spending, table 2.4.5U](https://apps.bea.gov/national/Release/XLS/Underlying/Section2All_xls.xlsx) | Sales per product | Same |
 | [Census Quarterly Financial Report, via FRED](https://fred.stlouisfed.org/series/QFR104311USNO) | Operating margin | Same |
-| [USDA FoodData Central](https://fdc.nal.usda.gov/) | Share of products with each ingredient | CC0 1.0 |
+| [USDA FoodData Central](https://fdc.nal.usda.gov/) | Share of products with each ingredient or over a nutrient limit | CC0 1.0 |
 | [RTI report for the National Confectioners Association, 2026](https://candyusa.com/wordpress/wp-content/uploads/2026/07/Natural-Colorant-Roadmap_Digital.pdf) | Count and sales of dyed products in 2025 | Copyrighted. A few facts cited, no tables or text copied |
 | [RTI Reformulation Cost Model report, 2015](https://downloads.regulations.gov/FDA-2012-N-1210-0882/content.pdf) | Cost by ingredient role and firm size, deadline multipliers, recordkeeping, mix of firm sizes | Public docket. Prepared under FDA contract, no copyright notice found. Ratios and averages worked out for this project, plus single facts |
 | [Argente, Lee and Moreira, 2024](https://economics.yale.edu/sites/default/files/paper_accessible.pdf) and [Hottman, Redding and Weinstein, 2016](https://www.princeton.edu/~reddings/papers/SourcesFirmSuccess.pdf) | Spread of sales, product turnover | Copyrighted. Statistics cited |
 | [Argon & Co for the UK Food and Drink Federation, 2026](https://www.fdf.org.uk/fdf/resources/publications/reports/operational-realities-of-healthier-product-innovation/) | Check on cost by firm size | Copyrighted. A few facts cited |
-| [Canada's front-of-package label rule, 2022](https://gazette.gc.ca/rp-pr/p2/2022/2022-07-20/html/sor-dors168-eng.html) | Check on cost per reformulation and per label | Government of Canada. Single facts cited |
+| [Canada's front-of-package label rule, 2022](https://gazette.gc.ca/rp-pr/p2/2022/2022-07-20/html/sor-dors168-eng.html) | Center of the core cost range, check on cost per label | Government of Canada. Single facts cited |
+| [Food Standards Australia New Zealand, Health Star Rating impact statement, 2026](https://oia.pmc.gov.au/sites/default/files/posts/2026/10/Publish%20Version%20-%20P1067%20SD3%20Consultation%20Regulation%20Impact%20Statement.pdf) | Center of the core cost range | Government publication. Single facts cited |
+| [Sensient earnings call, July 2025](https://s202.q4cdn.com/397383768/files/doc_events/2025/Jul/25/SXT-Q2-2025-Call-Transcript.pdf) | Yearly cost of natural colors | Copyrighted. A few facts cited |
+| [Barahona, Otero and Otero](https://mpra.ub.uni-muenchen.de/114597/), [Ziraldo et al., 2024](https://www.cambridge.org/core/journals/public-health-nutrition/article/investigating-reformulation-in-the-canadian-food-supply-between-2017-and-2020-and-its-impact-on-food-prices/AC7F77359B3D66851625E62AB4922C04) and [Sangani, 2026](https://www.nber.org/digest/202608/when-input-prices-rise-cheaper-varieties-see-higher-inflation) | Yearly ingredient costs and who pays them | Copyrighted. Findings cited |
+| [FDA draft sodium targets, 2024](https://www.fda.gov/media/180794/download) | Limits in the sodium scenario | Federal work, public domain in the US |
+| [Jaenke et al., 2017](https://doi.org/10.1080/10408398.2015.1118009), via PubMed | How much salt can come out before taste suffers | Copyrighted. Findings cited |
+| [Collins et al., 2019](https://www.milbank.org/wp-content/uploads/mq/Volume-97/Issue-03/COLLINS_et_al-2019-The_Milbank_Quarterly.pdf) | Check on the sodium scenario | Copyrighted. One result cited |
+| [Federal Reserve exchange rates](https://www.federalreserve.gov/releases/g5a/current/) | Converting foreign costs | Federal work, public domain in the US |
 | [Park Hill School District milk prices, 2025-2026](https://boe.parkhill.k12.mo.us/attachments/bf23e34e-3247-47c3-83a1-d23104a9ee23.pdf) | School milk price | Public record. Prices cited |
 | [World Bank GDP deflator](https://data.worldbank.org/indicator/NY.GDP.DEFL.ZS?locations=US) | Inflation | CC BY 4.0, attribution required |
 
@@ -41,6 +48,6 @@ FDA's published figures come from RTI's models, so RTI deserves credit for the u
 
 The project uses only material open to any member of the public.
 
-## Rebuilding the ingredient data
+## Rebuilding the product data
 
-`src/reformcost/data/fdc_prevalence.csv` is a summary of about 436,000 products. It holds counts only, with no product or brand names. To rebuild it from the full USDA download, see `scripts/build_fdc_extract.py`.
+`src/reformcost/data/fdc_prevalence.csv` is a summary of about 436,000 products. It holds counts only, with no product or brand names. `fdc_nutrients.csv.gz` has one row for each of 152,605 products posted since 2023, with food type, serving size, calories, sodium, added sugars and saturated fat, also without names. To rebuild them from the full USDA download, see `scripts/build_fdc_extract.py`.

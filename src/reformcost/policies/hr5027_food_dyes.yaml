@@ -10,6 +10,12 @@ substances: [red_40, red_3, yellow_5, yellow_6, blue_1, blue_2, green_3, orange_
 already_banned: [red_3, orange_b]
 # Dyed products in FoodData Central: 14,810 formulas in 3,115 brand-owner-by-category families.
 formulas_per_family: 4.75
+# Extra yearly ingredient cost as a share of manufacturer sales. A large supplier puts natural
+# colors at about 10 times the cost of the synthetic color they replace, or 8 to 10 (sensient2025),
+# and says it sells $110 million a year of synthetic food colors. Ten times that is about $1 billion
+# more, or 2.6% of the $38 billion that makers earn on dyed products (nca2026), from one supplier
+# alone. Its market share is not public. At half the market the figure would be 5.3%.
+ongoing_cost_share: [0.015, 0.035, 0.07]
 # 2025 scanner data (nca2026) count 27,253 products with Red 40, 25,201 with Yellow 5,
 # 21,753 with Blue 1 and 18,050 with Yellow 6. The unadjusted model gives 32% to 46%
 # more. The reciprocals run from 0.68 to 0.76.
@@ -20,7 +26,7 @@ count_adjustment: [0.65, 0.72, 0.80]
 retail_sales_per_upc:
   Confectionary/Dessert/Sweeteners and Sugars: 930000
   default: 1600000
-sources: [hr5027, nca2026, rcm2015, alm2024, fdf2026, fdc, fop, gras, tracker]
+sources: [hr5027, nca2026, sensient2025, fsanz2026, canada2022, rcm2015, alm2024, fdf2026, fdc, fop, gras, tracker]
 notes:
   - "The bill as written takes effect January 1, 2027. That is not a realistic compliance date, so the scenario assumes 24 months from enactment."
   - "Product counts and sales per product are set to match 2025 retail scanner data published in an industry-funded RTI report."
