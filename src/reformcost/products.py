@@ -172,6 +172,20 @@ def required_cut(limits: Iterable[dict]) -> pd.Series:
 SALT_PER_SODIUM = 2.54
 
 
+def rarely_met(limits: Iterable[dict], share: float = 0.05, smallest: int = 20) -> tuple[float, list[str]]:
+    """Where a limit may be out of reach: foods in which fewer than `share` of products meet it today.
+
+    Returns the share of over-limit products in those foods, and the foods, largest first.
+    Foods with fewer than `smallest` products are not judged.
+    """
+    table = nutrient_table()
+    over = required_cut(limits) > 1e-4
+    food = table["type"].astype(object).fillna(table["food"].astype(object))
+    by_food = over.groupby(food).agg(["mean", "sum", "size"])
+    rare = by_food[(by_food["mean"] > 1 - share) & (by_food["size"] >= smallest)].sort_values("sum", ascending=False)
+    return float(rare["sum"].sum() / max(over.sum(), 1)), list(rare.index)
+
+
 def _difficulty(cut: pd.Series, nutrient: str, table: pd.DataFrame) -> np.ndarray:
     """0 for products that comply, then 1 to 3 for the roles in order."""
     steps = load()["nutrient_cut"]

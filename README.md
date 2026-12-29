@@ -2,12 +2,15 @@
 
 An open model of what it costs industry to reformulate and relabel food when a law or regulation requires it.
 
-It starts from the reformulation and labeling cost models RTI International built for FDA, then changes assumptions that do not hold up or have better evidence today. The largest changes: the cost of one recipe is built up from hours, pay and posted prices, companies share work across similar products, companies drop products that are not worth fixing, and higher yearly costs are counted. [Methodology](docs/methodology.md#where-the-model-departs-from-rti) lists every departure and what it does to the result.
+It starts from the reformulation and labeling cost models RTI International built for FDA, then changes assumptions that do not hold up or have better evidence today. The largest changes: the cost of one recipe is built up from hours, pay and posted prices, companies share work across similar products, companies can drop products that are not worth fixing or respond in other ways, and higher yearly costs are counted. [Methodology](docs/methodology.md#where-the-model-departs-from-rti) lists every departure and what it does to the result.
 
 It can model:
 
 - a ban on any of 17 additives
-- a limit on sodium, added sugars or saturated fat, per serving, per 100 grams or per 100 calories
+- a limit on sodium, added sugars, total sugars or saturated fat, per serving, per 100 grams or per 100 calories
+- a state law, given the share of US sales it covers
+- a law that lets companies add a warning instead of changing the recipe
+- two laws at once, without counting the same product twice
 - any other rule, if you supply the product counts
 
 **Status:** early version, not peer reviewed. It is not endorsed by FDA, USDA or RTI. It estimates compliance cost only.
@@ -18,11 +21,13 @@ Cost to industry, 2025 dollars. Brackets show the 5th to 95th percentile. These 
 
 | Policy | One-time | Each year after | FDA method, one-time |
 |---|---|---|---|
-| H.R. 5027, proposed ban on nine dyes and titanium dioxide | $2.0B ($1.0B to $3.9B) | $0.9B ($0.5B to $1.5B) | $10.9B ($6.7B to $16.2B) |
-| FDA's draft sodium targets, if every packaged product over the upper limit complied | $2.1B ($1.0B to $4.3B) | $0.3B ($0.1B to $0.7B) | $12.3B ($7.3B to $18.8B) |
-| 2024 school meals rule, added sugars limits on yogurt and flavored milk | $32M ($17M to $59M) | $9M ($3M to $19M) | $235M ($137M to $376M) |
+| H.R. 5027, proposed ban on nine dyes and titanium dioxide | $1.9B ($0.9B to $3.7B) | $1.1B ($0.6B to $1.6B) | $10.5B ($6.5B to $15.6B) |
+| FDA's draft sodium targets, if every packaged product over the upper limit complied | $2.0B ($0.9B to $4.0B) | $0.3B ($0.1B to $0.7B) | $12.0B ($7.2B to $18.3B) |
+| The same, if each food also met FDA's lower target for its average | $4.0B ($1.9B to $8.1B) | $0.6B ($0.1B to $1.4B) | $25.9B ($15.6B to $39.5B) |
+| 2024 school meals rule, added sugars limits on yogurt and flavored milk | $30M ($16M to $57M) | $9M ($2M to $18M) | $234M ($137M to $374M) |
+| West Virginia's dye ban, if it takes effect | $64M ($35M to $113M) | $2M ($0M to $7M) | $9.1B ($5.6B to $13.5B) |
 
-Counting pledged changes too, the dye ban costs $2.3B once and $1.1B a year, and the school meals rule $40M once and $13M a year.
+Counting pledged changes too, the dye ban costs $2.2B once and $1.3B a year, and the school meals rule $38M once and $13M a year.
 
 **Most of the staff hours behind these costs are judgments.** They are laid out [step by step](docs/methodology.md#the-core-cost) so they can be challenged, and the app lets you replace them. Doubling every hour raises the dye ban's one-time cost by 36%.
 
@@ -30,9 +35,13 @@ Counting pledged changes too, the dye ban costs $2.3B once and $1.1B a year, and
 
 **New equipment is not counted,** because no public figure was found. You can add your own in the app.
 
-How hard the change is matters as much as anything in those ranges. If swapping a dye is easy, the dye ban's one-time cost is about $0.6B. If it is as hard as replacing a major ingredient, about $3.6B. The base case is in between.
+How hard the change is matters as much as anything in those ranges. If swapping a dye is easy, the dye ban's one-time cost is about $0.5B. If it is as hard as replacing a major ingredient, about $3.4B. The base case is in between.
 
 For scale, products with these dyes had about $57.8 billion in US retail sales in 2025, according to an [industry-funded RTI report](https://candyusa.com/wordpress/wp-content/uploads/2026/07/Natural-Colorant-Roadmap_Digital.pdf).
+
+**West Virginia's cost is small because most companies would stop selling there,** not because the change is cheap. The model expects them to take products worth about 84% of affected sales out of the state and make separate versions of the rest. The FDA method assumes every product is changed nationwide. The law is [on hold in court](https://nationalaglawcenter.org/preliminary-injunction-halts-enforcement-of-west-virginias-food-dye-ban/).
+
+**Small changes in a limit can matter a lot.** If FDA's sodium limits were 20% lower, the one-time cost would more than double, to $4.3B.
 
 The school meals estimate rests on judgments about how many processors and products are affected. Treat it as an order of magnitude. It is lower under the expanded method because many products sell too little to schools to justify the change. [Methodology](docs/methodology.md#rules-that-cover-only-part-of-a-market) explains the break-even test.
 
@@ -49,6 +58,8 @@ Command line:
 reformcost hr5027_food_dyes --sensitivity
 reformcost school_added_sugars_2024 --baseline gross
 reformcost sodium_targets_2024
+reformcost wv_hb2354
+reformcost hr5027_food_dyes --with sodium_targets_2024    # two laws together
 reformcost hr5027_food_dyes --steps    # hours and costs behind one recipe change
 ```
 
@@ -77,6 +88,13 @@ policy = Policy(name="Sodium limit on bread and meals", compliance_months=36, in
                 limits=({"nutrient": "sodium_mg", "per": "serving", "max": 460,
                          "foods": ["Bakery", "Main Dishes and Meals"]},))
 print(estimate(policy).summary())
+```
+
+A state law, or a law that allows a warning:
+
+```python
+policy = load_policy("hr5027_food_dyes").with_(market_share=0.09)                  # a state with 9% of US sales
+policy = load_policy("hr5027_food_dyes").with_(label_sales_loss=(0.0, 0.1, 0.26))  # share of sales a warning costs
 ```
 
 To model another policy, copy a file in `src/reformcost/policies/`, edit it, and pass its path to `reformcost`.

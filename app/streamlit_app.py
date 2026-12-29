@@ -8,7 +8,7 @@ import streamlit as st
 from reformcost import Policy, estimate, load_policy, overlap, scale_limits, sensitivity, steps
 from reformcost.ingredients import SUBSTANCES
 from reformcost.params import load
-from reformcost.products import DAILY_VALUES, MOSTLY_THE_NUTRIENT, NUTRIENTS
+from reformcost.products import DAILY_VALUES, MOSTLY_THE_NUTRIENT, NUTRIENTS, rarely_met
 
 st.set_page_config(page_title="Food reformulation cost model", layout="wide")
 
@@ -221,6 +221,12 @@ st.write(f"The {'FDA' if other == 'fda' else 'expanded'} method gives **{money(a
          "The FDA method reformulates every product at full cost. The expanded method lets companies share work "
          "across similar products and drop products not worth fixing. It also builds the cost of one recipe from staff "
          "hours, wages and posted prices, which comes to less than half of RTI's figure for all but the smallest companies.")
+if policy.limits:
+    share, foods = rarely_met(policy.active_limits)
+    if share >= 0.01:
+        st.warning(f"**Some foods may not be able to comply.** {share:.0%} of the products over the limit are foods where fewer than "
+                   f"1 in 20 products meets it today, such as {', '.join(foods[:4]).lower()}. The model assumes every product can "
+                   "be fixed at a price, so it may understate how many would be dropped.")
 st.caption("The range covers uncertainty in unit costs and counts. It does not cover the choices in the sidebar, "
            "which often matter more.")
 

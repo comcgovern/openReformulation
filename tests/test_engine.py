@@ -499,3 +499,9 @@ def test_file_mix_moves_products_but_keeps_the_total():
     share = by_file[by_file["category"] == candy]["upcs"].sum() / by_file["upcs"].sum()
     # Candy alone is 33.4% of dyed products in 2025 store data. This category also holds desserts.
     assert 0.33 < share < 0.42
+
+
+def test_flags_foods_where_almost_nothing_complies():
+    share, foods = products.rarely_met([{"nutrient": "added_sugars_g", "max": 5, "per": "100g"}])
+    assert share > 0.2 and "Cookies" in foods
+    assert products.rarely_met(load_policy("sodium_targets_2024").active_limits)[0] < 0.02

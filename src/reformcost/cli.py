@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import argparse
 
-from . import steps
+from . import products, steps
 from .engine import BASELINES, METHODS, estimate, load_policy, overlap, sensitivity
 
 
@@ -32,6 +32,10 @@ def main() -> None:
         print(result.by_response.round(3).to_string(index=False), "\n")
     for rate in (0.03, 0.07):
         print(f"One-time and ongoing, per year over 10 years at {rate:.0%}: {result.annualized(rate)['median'] / 1e6:,.1f}")
+    if policy.limits:
+        share, foods = products.rarely_met(policy.active_limits)
+        print(f"\nOver-limit products in foods where under 5% of products comply today: {share:.0%}"
+              + (f" ({', '.join(foods[:5])})" if foods else ""))
     if args.other:
         both = overlap(policy, load_policy(args.other), args.baseline, args.dollars, args.method).set_index("case")
         both[["p5", "median", "p95"]] /= 1e6
