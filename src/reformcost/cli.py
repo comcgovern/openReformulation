@@ -26,10 +26,12 @@ def main() -> None:
           f"Dropped: {result.counts['dropped']:,.0f}\n")
     summary = result.summary()
     print((summary[summary["p95"] > 0] / 1e6).round(1).to_string(), "\n")
+    if summary.loc["won_by_rivals", "p95"] > 0:
+        print("won_by_rivals is profit on dropped products that competitors win. It is not in the total.\n")
     if summary.loc["label_shift", "p95"] > 0:
         print("label_shift is profit labeled products lose over their lives, mostly to unlabeled rivals. It is not in the total.\n")
     table = result.by_group.copy()
-    table[["reformulation", "labeling", "checking", "lost_products", "total", "ongoing", "sales_per_product", "breakeven_sales"]] /= 1e6
+    table[["reformulation", "labeling", "checking", "lost_products", "won_by_rivals", "total", "ongoing", "sales_per_product", "breakeven_sales"]] /= 1e6
     print(table.round(2).to_string(index=False), "\n")
     if len(result.by_response):
         print(result.by_response.round(3).to_string(index=False), "\n")

@@ -18,41 +18,41 @@ It can model:
 
 ## Results so far
 
-Cost to industry, 2025 dollars. Brackets show the 5th to 95th percentile. These are the costs a policy adds beyond changes companies have already pledged.
+Cost to industry, 2025 dollars. Brackets show the 5th to 95th percentile. These are the costs a policy adds beyond changes companies have already pledged. When a company drops a product, only the profit that no competitor picks up is counted. The rest is [shown separately](docs/methodology.md#profit-that-competitors-win).
 
 | Policy | One-time | Each year after | FDA method, one-time |
 |---|---|---|---|
-| H.R. 5027, proposed ban on nine dyes and titanium dioxide | $1.9B ($1.0B to $3.7B) | $1.1B ($0.6B to $1.6B) | $10.5B ($6.5B to $15.6B) |
-| FDA's draft sodium targets, if every packaged product over the upper limit complied | $2.1B ($1.0B to $4.2B) | $0.3B ($0.1B to $0.7B) | $12.0B ($7.2B to $18.3B) |
-| The same, if each food also met FDA's lower target for its average | $4.1B ($2.0B to $8.3B) | $0.7B ($0.2B to $1.5B) | $25.9B ($15.6B to $39.5B) |
-| 2024 school meals rule, added sugars limits on yogurt and flavored milk | $30M ($16M to $57M) | $9M ($2M to $18M) | $234M ($137M to $374M) |
-| West Virginia's dye ban, if it takes effect | $64M ($35M to $113M) | $2M ($0M to $7M) | $9.1B ($5.6B to $13.5B) |
+| H.R. 5027, proposed ban on nine dyes and titanium dioxide | $1.5B ($0.8B to $2.9B) | $1.1B ($0.6B to $1.6B) | $10.5B ($6.5B to $15.6B) |
+| FDA's draft sodium targets, if every packaged product over the upper limit complied | $1.9B ($1.0B to $3.7B) | $0.3B ($0.1B to $0.7B) | $12.0B ($7.2B to $18.3B) |
+| The same, if each food also met FDA's lower target for its average | $3.6B ($1.9B to $7.1B) | $0.6B ($0.2B to $1.5B) | $25.9B ($15.6B to $39.5B) |
+| 2024 school meals rule, added sugars limits on yogurt and flavored milk | $20M ($11M to $38M) | $9M ($2M to $18M) | $234M ($137M to $374M) |
+| West Virginia's dye ban, if it takes effect | $20M ($9M to $42M) | $2M ($0M to $7M) | $9.1B ($5.6B to $13.5B) |
 | *Theoretical:* a front-of-package label on [ultra-processed foods](docs/methodology.md#front-of-package-labels) | $2.6B ($1.5B to $5.7B) | $1.6B ($0B to $5.7B) | $1.4B ($0.9B to $2.0B) |
-| FDA's proposed front-of-package Nutrition Info box, labels only | $1.7B ($1.0B to $2.6B) | none | $1.0B ($0.6B to $1.6B) |
+| FDA's proposed front-of-package Nutrition Info box, labels only | $1.6B ($1.0B to $2.5B) | none | $1.0B ($0.6B to $1.6B) |
 
-Counting pledged changes too, the dye ban costs $2.2B once and $1.3B a year, and the school meals rule $38M once and $13M a year.
+Counting pledged changes too, the dye ban costs $1.8B once and $1.3B a year, and the school meals rule $27M once and $13M a year.
 
-**Most of the staff hours behind these costs are judgments.** They are laid out [step by step](docs/methodology.md#the-core-cost) so they can be challenged, and the app lets you replace them. Doubling every hour raises the dye ban's one-time cost by 35%.
+**Most of the staff hours behind these costs are judgments.** They are laid out [step by step](docs/methodology.md#the-core-cost) so they can be challenged, and the app lets you replace them. Doubling every hour raises the dye ban's one-time cost by 27%.
 
 **The yearly costs rest on thin evidence.** For dyes, two estimates agree, but both use one color supplier's price ratio. They still matter: over 10 years they add up to more than the dye ban's one-time cost. The model expects them to fall about 20% over ten years.
 
 **New equipment is not counted,** because no public figure was found. You can add your own in the app.
 
-How hard the change is matters as much as anything in those ranges. If swapping a dye is easy, the dye ban's one-time cost is about $0.6B. If it is as hard as replacing a major ingredient, about $3.4B. The base case is in between.
+How hard the change is matters as much as anything in those ranges. If swapping a dye is easy, the dye ban's one-time cost is about $0.5B. If it is as hard as replacing a major ingredient, about $2.4B. The base case is in between.
 
 For scale, products with these dyes had about $57.8 billion in US retail sales in 2025, according to an [industry-funded RTI report](https://candyusa.com/wordpress/wp-content/uploads/2026/07/Natural-Colorant-Roadmap_Digital.pdf).
 
-**West Virginia's cost is small because most companies would stop selling there,** not because the change is cheap. The model expects them to take products worth about 84% of affected sales out of the state and make separate versions of the rest. The FDA method assumes every product is changed nationwide. The law is [on hold in court](https://nationalaglawcenter.org/preliminary-injunction-halts-enforcement-of-west-virginias-food-dye-ban/).
+**West Virginia's cost is small because most companies would stop selling there,** not because the change is cheap. The model expects them to take products worth about 84% of affected sales out of the state and make separate versions of the rest. They would lose about $43M in profit to competitors there, which is not in the total. The FDA method assumes every product is changed nationwide. The law is [on hold in court](https://nationalaglawcenter.org/preliminary-injunction-halts-enforcement-of-west-virginias-food-dye-ban/).
 
-**No one has proposed the ultra-processed label.** It applies the December 2026 federal draft definition, which the agencies say is for research and should not be used in state laws. Read as drafted, the definition covers about four in five packaged foods, since sugar and spices count. Most companies would carry the label instead of changing the recipe. The result depends mostly on how much less a labeled product sells, which no study has measured. If the label moves no sales, the one-time cost is $1.9B and nothing after. If it costs 26% of sales, as Chile's warnings did for cereal, it is $5.1B and $3.7B a year.
+**No one has proposed the ultra-processed label.** It applies the December 2026 federal draft definition, which the agencies say is for research and should not be used in state laws. Read as drafted, the definition covers about four in five packaged foods, since sugar and spices count. Most companies would carry the label instead of changing the recipe. The result depends mostly on how much less a labeled product sells, which no study has measured. If the label moves no sales, the one-time cost is $1.9B and nothing after. If it costs 26% of sales, as Chile's warnings did for cereal, it is $5.0B and $3.7B a year.
 
 **When companies change their labels matters a lot for label rules.** Labels done in a hurry cost about six times as much as those folded into a planned redesign. The model has 0% to 60% done in a hurry, most likely 30%. The top of the range comes from how fast FDA's 2016 Nutrition Facts label spread. The 30% fits a check of package photos, where 61% of label changes came with no visible change to the front. No data show what late labels cost. The model also assumes some labels have no redesign due before the deadline, about 16% of national brands at three years. That comes from FDA's own description of a two- to five-year cycle. FDA's model uses 0%. [Evidence](docs/methodology.md#when-companies-change-their-labels)
 
-**Rushed recipe work is not in the base estimate.** Companies often finish recipe changes in the last year, but no data show whether that costs more. If 60% of the work were rushed, the dye ban would cost $2.7B and the sodium targets $3.5B. [Evidence](docs/methodology.md#when-companies-change-their-recipes)
+**Rushed recipe work is not in the base estimate.** Companies often finish recipe changes in the last year, but no data show whether that costs more. If 60% of the work were rushed, the dye ban would cost $2.0B and the sodium targets $3.0B. [Evidence](docs/methodology.md#when-companies-change-their-recipes)
 
 **Tested against Canada's front-of-package symbol, the model looks right on recipes and less sure on labels.** Canada's government assumed 20% of affected products would be reformulated. The model says about 1%, and surveys up to 2025 found little change. The model puts the cost at $0.2B, against the government's $1.9B in US dollars. If every company left its labels to the last year, as the government expected, the model says $0.4B. No one has published what companies actually paid. [Details](docs/methodology.md#testing-the-model-on-canada)
 
-**Small changes in a limit can matter a lot.** If FDA's sodium limits were 20% lower, the one-time cost would be about four times as high, at $8.6B. More than half of that is lost profit on dropped products, including the 6% or so that [could not comply](docs/methodology.md#products-that-cannot-meet-a-limit) at any price. Much of it would go to competitors.
+**Small changes in a limit can matter a lot.** If FDA's sodium limits were 20% lower, the one-time cost would be about three times as high, at $6.2B. About half of that is profit the industry loses on dropped products, including the 13% or so that [could not comply](docs/methodology.md#products-that-cannot-meet-a-limit) at any price. Another $7.5B in profit would move to competitors and is not in the total. How many products could comply is uncertain.
 
 The school meals estimate rests on judgments about how many processors and products are affected. Treat it as an order of magnitude. It is lower under the expanded method because many products sell too little to schools to justify the change. [Methodology](docs/methodology.md#rules-that-cover-only-part-of-a-market) explains the break-even test.
 

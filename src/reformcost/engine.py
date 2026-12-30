@@ -22,6 +22,7 @@ ADJUSTMENTS = {
     "shared_work": "shared work across a product family",
     "firm_sizes": "a separate cost for $1M to $10M firms",
     "product_exit": "dropping products not worth fixing",
+    "rivals": "competitors winning a dropped product's sales",
     "technical_limits": "products that cannot meet a nutrient limit",
     "turnover": "products due to be retired anyway",
     "routine": "recipe changes already planned",
@@ -188,8 +189,9 @@ class Result:
     dollar_year: int
     # Columns: reformulation, labeling, checking, lost_products, total (their sum, one-time),
     # ongoing (per year when the rule takes effect, not part of total), ongoing_year_10 (the same
-    # cost ten years later) and label_shift: profit that labeled products lose over their lives.
-    # It is not part of total, because most of it goes to rival products.
+    # cost ten years later), and two amounts that are not part of total, because rivals gain them:
+    # won_by_rivals (profit on dropped products that competitors win) and label_shift (profit that
+    # labeled products lose over their lives, most of which goes to rivals).
     draws: pd.DataFrame
     by_group: pd.DataFrame
     by_role: pd.DataFrame
@@ -336,7 +338,8 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
     Further recipes in a company's product family cost less than the first. Firms
     with $1M to $10M in sales get their own cost. A product worth less to its owner than its
     compliance cost is dropped, with the lost profit counted instead. Its other products may win
-    back some of those sales. Under a state law, a company can make a separate version or leave
+    back some of those sales. The profit that competitors win is not a cost to the industry, so it is
+    reported as won_by_rivals and left out of the total. Under a state law, a company can make a separate version or leave
     the state. If the law allows it, a company can keep the recipe and label it. Products due to be
     retired before the deadline cost nothing, and some recipe changes can be combined with
     ones already planned. What a product is worth depends on its sales
@@ -435,6 +438,10 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
     if policy.limits and "technical_limits" in active:
         followed = _triangular(np.random.default_rng([seed, 3]), _bounds(load()["technical_limit"]["peer_multiple"]), draws)
 
+    leaves_industry = np.ones(draws)  # share of a dropped product's lost sales that no competitor wins
+    if "rivals" in active:
+        leaves_industry = _triangular(np.random.default_rng([seed, 4]), _bounds(exit_params["lost_to_industry"]), draws)
+
     parts = []
     for name, category, role, size, private, upcs, formulas, sales, own_share, own_kept, can_change, labeled in _groups(
             policy, baseline, dollar_year, rng, draws, followed):
@@ -523,8 +530,9 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
                 ongoing = np.zeros(draws)
         parts.append({"group": name, "role": role, "upcs": upcs, "formulas": formulas,
                       "alone_cost": formulas * average_unit, "reformulation": group_reform, "labeling": group_label,
-                      "checking": np.zeros(draws), "lost_products": lost, "label_shift": shift,
-                      "total": group_reform + group_label + lost, "ongoing": ongoing,
+                      "checking": np.zeros(draws), "lost_products": lost * leaves_industry,
+                      "won_by_rivals": lost * (1 - leaves_industry), "label_shift": shift,
+                      "total": group_reform + group_label + lost * leaves_industry, "ongoing": ongoing,
                       "handling": extra_handling, "dropped": taken.get("leave", np.zeros(draws)) * upcs,
                       "sales": np.full(draws, np.nan) if sales is None else sales * upcs,
                       "breakeven": breakeven, "saveable": saveable, "cannot": np.zeros(draws) if can_change else upcs, "taken": taken, "sold": sold})
@@ -539,7 +547,7 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
             part["total"] = part["total"] + part["checking"]
     for part in parts:
         part["dropped_sales"] = part["sales"] * part["sold"].get("leave", 0)
-    amounts = ("upcs", "formulas", "alone_cost", "reformulation", "labeling", "checking", "lost_products", "total", "ongoing",
+    amounts = ("upcs", "formulas", "alone_cost", "reformulation", "labeling", "checking", "lost_products", "won_by_rivals", "total", "ongoing",
                "dropped", "dropped_sales", "sales", "breakeven", "saveable")
 
     def combine(key: str, names: list[str]) -> pd.DataFrame:
@@ -548,14 +556,14 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
         for name in names:
             t = {a: sum(part[a] for part in parts if part[key] == name) for a in amounts}
             rows.append({key: name, **{a: np.median(t[a]) for a in ("upcs", "formulas", "reformulation", "labeling",
-                                                                    "checking", "lost_products", "total", "ongoing")},
+                                                                    "checking", "lost_products", "won_by_rivals", "total", "ongoing")},
                          "unit_cost": np.median(t["alone_cost"] / t["formulas"]),
                          "share_dropped": np.median(t["dropped"] / t["upcs"]),
                          "share_of_sales_dropped": np.median(t["dropped_sales"] / t["sales"]),
                          "sales_per_product": np.median(t["sales"] / t["upcs"]),
                          "breakeven_sales": _median(t["breakeven"] / np.where(t["saveable"] > 0, t["saveable"], np.nan))})
         return pd.DataFrame(rows, columns=[key, "upcs", "formulas", "unit_cost", "reformulation", "labeling",
-                                           "checking", "lost_products", "total", "ongoing", "share_dropped",
+                                           "checking", "lost_products", "won_by_rivals", "total", "ongoing", "share_dropped",
                                            "share_of_sales_dropped", "sales_per_product",
                                            "breakeven_sales"])
 
@@ -563,7 +571,7 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
     by_group = by_group.sort_values("total", ascending=False, ignore_index=True)
     by_role = combine("role", [r for r in costs.ROLES if any(part["role"] == r for part in parts)])
     frame = pd.DataFrame({k: sum((part[k] for part in parts), np.zeros(draws))
-                          for k in ("reformulation", "labeling", "checking", "lost_products", "total", "ongoing", "label_shift")})
+                          for k in ("reformulation", "labeling", "checking", "lost_products", "total", "ongoing", "won_by_rivals", "label_shift")})
     # Ingredient costs drift. The cost of handling a separate version does not.
     steady = sum((part["handling"] for part in parts), np.zeros(draws))
     frame["ongoing_year_10"] = (frame["ongoing"] - steady) * (1 + drift) + steady

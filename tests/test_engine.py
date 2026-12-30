@@ -229,7 +229,8 @@ def test_annualized_zero_and_positive_rates(dyes):
     assert result.annualized(0.0)["median"] == pytest.approx(by_hand / 10)
     one_time = estimate(dyes, method="fda")
     assert one_time.annualized(0.0)["median"] == pytest.approx(one_time.summary().loc["total", "median"] / 10)
-    assert result.annualized(0.07)["median"] > result.annualized(0.03)["median"]
+    # Spreading a cost paid at the start costs more at a higher rate.
+    assert one_time.annualized(0.07)["median"] > one_time.annualized(0.03)["median"]
 
 
 def test_sensitivity_has_base_first(dyes):
@@ -545,10 +546,23 @@ def test_some_products_cannot_meet_a_tight_limit():
 def test_draft_sodium_limits_are_within_reach():
     policy = load_policy("sodium_targets_2024")
     result = estimate(policy, draws=1000)
-    assert result.counts["cannot"] < 0.01 * result.counts["upcs"]
-    # Averages can be met by many small cuts, so they put nothing out of reach.
+    assert result.counts["cannot"] < 0.02 * result.counts["upcs"]
+    # Averages can be met by many small cuts, so they put nothing more out of reach.
     averages = estimate(policy.with_(meet_averages=True), draws=1000)
-    assert averages.counts["cannot"] < 0.01 * averages.counts["upcs"]
+    assert averages.counts["cannot"] < 0.02 * averages.counts["upcs"]
+
+
+def test_profit_won_by_rivals_is_left_out_of_the_total(dyes):
+    result, all_lost = estimate(dyes), estimate(dyes, without=("rivals",))
+    d = result.draws
+    assert (all_lost.draws["won_by_rivals"] == 0).all()
+    # What companies do depends on their own loss, so only the accounting changes.
+    assert result.counts == all_lost.counts
+    assert np.allclose(d["total"] + d["won_by_rivals"], all_lost.draws["total"])
+    p, share = load()["exit"]["lost_to_industry"], d["lost_products"] / (d["lost_products"] + d["won_by_rivals"])
+    assert p["low"] <= share.min() and share.max() <= p["high"]
+    assert result.by_group["won_by_rivals"].sum() > 0
+    assert (estimate(dyes, method="fda").draws["won_by_rivals"] == 0).all()
 
 
 def test_a_product_that_cannot_change_is_not_changed():

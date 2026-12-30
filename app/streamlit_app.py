@@ -270,6 +270,10 @@ if policy.definition:
     if pieces["label_shift"]:
         st.write(f"Labeled products would also lose about {money(pieces['label_shift'])} in profit over their lives. Most of it would go "
                  "to unlabeled products, so it is left out of the cost to industry.")
+won = result.summary().loc["won_by_rivals", "median"]
+if won >= 0.05 * total["median"]:
+    st.write(f"Companies that drop products would also lose about **{money(won)}** in profit to competitors. That is a cost to them but not "
+             "to the industry as a whole, so it is left out of the total.")
 if policy.definition:
     st.write(f"The {'FDA' if other == 'fda' else 'expanded'} method gives **{money(alternative)}** in one-time cost. The FDA method "
              "relabels every product and changes no recipe. The expanded method lets companies change a recipe to avoid the "
@@ -282,13 +286,11 @@ else:
 if policy.limits:
     cannot, foods = result.counts["cannot"], hardest_foods(policy.active_limits)
     if cannot >= 0.01 * result.counts["upcs"]:
-        lost = result.summary().loc["lost_products", "median"]
         st.warning(f"**Some foods could not comply.** The model expects no recipe change to work for about {cannot:,.0f} products, "
                    f"{cannot / result.counts['upcs']:.0%} of those over the limit"
                    + (f", such as {', '.join(foods[:4]).lower()}" if foods else "") + ". They would "
                    + ("leave the market. " if policy.label_sales_loss is None else "carry the warning or leave the market. ")
-                   + f"Lost profit on all dropped products is {money(lost)} of the total. Much of that would go to competitors, "
-                   "so for a tight limit the total overstates the cost to the industry as a whole.")
+                   + "How many could comply is uncertain, and for a tight limit it drives the estimate.")
     elif method == "fda" and foods:
         st.warning(f"**Some foods could not comply.** The FDA method assumes every product can be fixed. "
                    f"That is unlikely for {', '.join(foods[:4]).lower()}.")
@@ -326,7 +328,7 @@ breakdown, what_if, versions, assumptions = st.tabs(
 with breakdown:
     by_group = result.by_group.assign(cost=result.by_group["total"] / 1e6)
     st.altair_chart(bars(by_group, "group"), width="stretch")
-    table = by_group.assign(**{c: by_group[c] / 1e6 for c in ("reformulation", "labeling", "checking", "lost_products", "ongoing",
+    table = by_group.assign(**{c: by_group[c] / 1e6 for c in ("reformulation", "labeling", "checking", "lost_products", "won_by_rivals", "ongoing",
                                                                   "sales_per_product", "breakeven_sales")})
     table[["share_dropped", "share_of_sales_dropped"]] *= 100
     shown = {"group": "Product group", "upcs": "Products", "reformulation": "Reformulation ($M)",
@@ -336,13 +338,13 @@ with breakdown:
                  "share_dropped": "Dropped (% of products)", "share_of_sales_dropped": "Dropped (% of sales)",
                  "sales_per_product": "Sales per product ($M)", "breakeven_sales": "Break-even sales ($M)",
                  "reformulation": "Reformulation ($M)", "labeling": "Labels ($M)",
-                 "lost_products": "Lost profit ($M)"}
+                 "lost_products": "Lost profit ($M)", "won_by_rivals": "Profit lost to rivals, not in total ($M)"}
         if policy.check_every_product:
             shown["checking"] = "Checking ($M)"
         st.caption("Break-even sales are the average yearly sales a product needs before the change is worth making.")
         st.caption("The share of products dropped is the least certain output. Most dropped products are "
                    "very low sellers. Products due to be retired anyway are not counted. Lost profit is what "
-                   "companies give up on the products they drop. For school meals, sales are school sales only.")
+                   "the industry gives up on the products companies drop. For school meals, sales are school sales only.")
         if len(result.by_response):
             by_response = result.by_response.assign(share_of_products=result.by_response["share_of_products"] * 100,
                                                     share_of_sales=result.by_response["share_of_sales"] * 100)
