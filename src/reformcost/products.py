@@ -16,6 +16,7 @@ from importlib import resources
 import numpy as np
 import pandas as pd
 
+from . import canada
 from .costs import ROLES
 from .ingredients import CERTIFIED_COLORS, SUBSTANCES
 from .params import load
@@ -104,7 +105,14 @@ def nutrient_table() -> pd.DataFrame:
 
 
 EVERY_PRODUCT = "every_product"
-DEFINITIONS = (*READINGS, EVERY_PRODUCT)
+HIGH_IN_CANADA = "high_in_canada"
+DEFINITIONS = (*READINGS, EVERY_PRODUCT, HIGH_IN_CANADA)
+
+
+def _role_to_avoid_symbol(cuts: pd.DataFrame, table: pd.DataFrame) -> pd.Series:
+    """Kind of change that would take a product under every one of Canada's thresholds: the hardest one counts."""
+    level = np.max([_difficulty(cuts[nutrient], nutrient, table) for nutrient in cuts], axis=0)
+    return pd.Series(np.array([None, *ROLES], dtype=object)[level], index=table.index)
 
 
 def labeled_products(definition: str) -> pd.Series:
@@ -112,6 +120,8 @@ def labeled_products(definition: str) -> pd.Series:
     table = nutrient_table()
     if definition == EVERY_PRODUCT:
         return pd.Series(True, index=table.index)
+    if definition == HIGH_IN_CANADA:
+        return (canada.required_cuts(table) > 0).any(axis=1)
     return pd.Series([is_upf(t, off, definition) for t, off in zip(table["triggers"], table["let_off"])], index=table.index)
 
 
@@ -133,6 +143,8 @@ def from_definition(definition: str, smallest: int = 20) -> pd.DataFrame:
     judged = share.where(food.map(by_food["size"]) >= smallest, table["category"].map(hit.groupby(table["category"]).mean()).astype(float))
     if definition == EVERY_PRODUCT:
         role = pd.Series("major", index=table.index)
+    elif definition == HIGH_IN_CANADA:
+        role = _role_to_avoid_symbol(canada.required_cuts(table), table)
     else:
         kinds = {t: change_needed(t, definition) for t in set(table["triggers"])}
         role = table["triggers"].map(kinds)

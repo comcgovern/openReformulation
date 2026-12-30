@@ -24,9 +24,12 @@ ADJUSTMENTS = {
     "product_exit": "dropping products not worth fixing",
     "turnover": "products due to be retired anyway",
     "routine": "recipe changes already planned",
+    "label_cycle": "the two- to five-year redesign cycle for labels",
+    "late_labels": "companies that leave labels to the last year",
     "ongoing": "yearly costs in the choice to keep a product",
     "responses": "responses other than reformulating or dropping",
 }
+LAST_YEAR = 12  # months before the deadline that count as late for label work
 # What a company can do with a product. Keys of Result.by_response.
 RESPONSES = {
     "reformulate": "Reformulated everywhere",
@@ -93,6 +96,16 @@ class Policy:
     definition: str | None = None
     # Count the cost of finding out which products need the label, for every product on the market.
     check_every_product: bool = False
+    # Another country's market. `products_on_market` is how many packaged products it has, spread over
+    # categories as in the US. `market_size` is its food spending as a share of US spending. Used with `definition`.
+    products_on_market: float | None = None
+    market_size: float = 1.0
+    # (low, central, high) share of products whose labels are left to the last year before the deadline, when few can
+    # be folded into a planned redesign. None means the share in parameters.yaml.
+    late_label_share: tuple[float, float, float] | None = None
+    # Share of recipe work rushed into the last year, at the 12-month deadline cost. Zero by default: recipes do
+    # change late, but nothing shows that the work started late or cost more. Expanded method only.
+    rushed_recipe_share: float = 0.0
     label_change: bool = True
     formulas_per_family: float = 1.0
     repeat_cost_share: float | None = None  # fixes the expanded method's value; None draws from parameters.yaml
@@ -109,6 +122,15 @@ class Policy:
             raise ValueError("A front-of-package label can only be modeled for the whole country")
         if self.check_every_product and not self.definition:
             raise ValueError("check_every_product needs a definition")
+        if self.late_label_share is not None and not (
+                0 <= self.late_label_share[0] <= self.late_label_share[1] <= self.late_label_share[2] <= 1):
+            raise ValueError("late_label_share must be low <= central <= high, between 0 and 1")
+        if not 0 <= self.rushed_recipe_share <= 1:
+            raise ValueError("rushed_recipe_share must be between 0 and 1")
+        if (self.products_on_market is not None or self.market_size != 1) and not self.definition:
+            raise ValueError("products_on_market and market_size need a definition")
+        if not (self.products_on_market is None or self.products_on_market > 0) or self.market_size <= 0:
+            raise ValueError("products_on_market and market_size must be positive")
         if self.ban_role not in costs.ROLES:
             raise ValueError(f"ban_role must be one of {costs.ROLES}")
         if self.ingredient_role not in costs.ROLES and not (
@@ -134,6 +156,13 @@ class Policy:
             raise ValueError("retail_sales_per_upc needs a 'default' entry")
         if self.formulas_per_family < 1:
             raise ValueError("formulas_per_family must be at least 1")
+
+    @property
+    def count_scale(self) -> float:
+        """Products on this market for each product on the US market."""
+        if self.products_on_market is None:
+            return 1.0
+        return self.products_on_market / sum(v["upcs"] for v in load()["categories"]["values"].values())
 
     @property
     def active_limits(self) -> tuple[dict[str, Any], ...]:
@@ -245,6 +274,7 @@ def _groups(policy: Policy, baseline: str, dollar_year: int, rng: np.random.Gene
     share = _triangular(rng, policy.count_adjustment or _bounds(p["prevalence_uncertainty"]), n)
     if policy.definition:
         table = products.from_definition(policy.definition)
+        table = table.assign(upcs=table["upcs"] * policy.count_scale)
         if policy.ingredient_role != BY_CUT:
             table = table.assign(role=policy.ingredient_role)
     elif policy.limits:
@@ -265,7 +295,7 @@ def _groups(policy: Policy, baseline: str, dollar_year: int, rng: np.random.Gene
         retail = None
         if policy.retail_sales_per_upc:
             retail = policy.retail_sales_per_upc.get(category, policy.retail_sales_per_upc["default"])
-        sales = np.full(n, costs.sales_per_upc(category, dollar_year, retail))
+        sales = np.full(n, costs.sales_per_upc(category, dollar_year, retail) * policy.market_size / policy.count_scale)
         # No more products can be affected than there are.
         upcs = upcs * (np.minimum(share, 1 / in_category[category]) if policy.definition else share)
         labeled = np.average(rows["labeled"], weights=rows["upcs"])
@@ -284,6 +314,7 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
 
     method="expanded": makes the changes listed in ADJUSTMENTS. The cost of one recipe is
     built up from hours, pay and bought-in costs for each step (see steps.py).
+    Some labels have no redesign planned before the deadline, and some are left to the last year.
     Further recipes in a company's product family cost less than the first. Firms
     with $1M to $10M in sales get their own cost. A product worth less to its owner than its
     compliance cost is dropped, with the lost profit counted instead. Its other products may win
@@ -321,6 +352,10 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
         label_unit[kind] = costs.triangular_ppf(label_u, costs.label_cost(kind, dollar_year))
         label_unit[f"front_{kind}"] = costs.triangular_ppf(label_u, costs.label_cost(kind, dollar_year, front=True))
 
+    late = np.zeros(draws)  # share of labels left to the last year
+    if "late_labels" in active and policy.compliance_months > LAST_YEAR:
+        late = _triangular(np.random.default_rng([seed, 2]), policy.late_label_share or _bounds(load()["labeling"]["late_share"]), draws)
+
     n = policy.formulas_per_family
     routine = load()["routine_changes"]
     planned = 1 - (1 - _triangular(rng, _bounds(routine["per_year"]), draws)) ** (policy.compliance_months / 12)
@@ -333,6 +368,9 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
                     * costs.deadline_multiplier(policy.compliance_months, size))
         else:
             cost = costs.reformulation_cost(role, policy.compliance_months, dollar_year, category, size) * rti_error
+        if method == "expanded" and policy.compliance_months > LAST_YEAR:
+            on_time, rushed = (costs.deadline_multiplier(months, size) for months in (policy.compliance_months, LAST_YEAR))
+            cost = cost * (1 + policy.rushed_recipe_share * (rushed / on_time - 1))
         if "shared_work" in active and n > 1:
             repeat = policy.repeat_cost_share
             if repeat is None:
@@ -382,8 +420,10 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
         unit = {k: unit_cost(role, category, k) for k in shares}
         average_unit = sum(shares[k] * unit[k] for k in shares)
         per_upc = formulas / upcs
-        alone = (private * costs.uncoordinated_share(policy.compliance_months, True)
-                 + (1 - private) * costs.uncoordinated_share(policy.compliance_months, False))
+        on_time, rushed = (sum(share * costs.uncoordinated_share(months, store_brand, "label_cycle" in active)
+                               for store_brand, share in ((True, private), (False, 1 - private)))
+                           for months in (policy.compliance_months, LAST_YEAR))
+        alone = (1 - late) * on_time + late * max(rushed, on_time)
         new_label = alone * label_unit["uncoordinated"] + (1 - alone) * label_unit["coordinated"]
         label_per_upc = new_label if policy.label_change else np.zeros(draws)
         required_label = new_label  # for a product that keeps its recipe
@@ -468,7 +508,7 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
                             load()["front_label"]["checking"]["dollar_year"], dollar_year) for k in ("low", "value", "high")), draws)
         for part in parts:  # products that need no label are checked too, and counted with their category
             covered = sum(other["upcs"] for other in parts if other["group"] == part["group"])
-            part["checking"] = check * load()["categories"]["values"][part["group"]]["upcs"] * part["upcs"] / covered
+            part["checking"] = check * load()["categories"]["values"][part["group"]]["upcs"] * policy.count_scale * part["upcs"] / covered
             part["total"] = part["total"] + part["checking"]
     for part in parts:
         part["dropped_sales"] = part["sales"] * part["sold"].get("leave", 0)
@@ -522,18 +562,23 @@ READING_NAMES = {
     "spices_exempt": "Natural flavors, herbs and spices exempt",
     "additives": "Only industrial additives count",
     "every_product": "Every product",
+    "high_in_canada": "High in saturated fat, sugars or sodium under Canada's rule",
 }
 
 
 def _label_cases(policy: Policy, options: dict) -> dict[str, tuple[Policy, dict]]:
     """Other readings of the definition and other effects of the label on sales."""
     cases = {}
-    if policy.definition != products.EVERY_PRODUCT:
+    if policy.definition in products.READINGS:
         cases |= {f"Reading: {READING_NAMES[r]}": (policy.with_(definition=r), options)
-                  for r in products.DEFINITIONS if r not in (policy.definition, products.EVERY_PRODUCT)}
+                  for r in products.READINGS if r != policy.definition}
     if policy.label_sales_loss:
         cases |= {f"Labeled products sell {loss:.0%} less": (policy.with_(label_sales_loss=(loss,) * 3), options)
                   for loss in (0.0, 0.05, 0.1, 0.26)}
+    if policy.compliance_months > LAST_YEAR and options["method"] == "expanded":
+        cases["Every company leaves labels to the last year"] = (policy.with_(late_label_share=(1.0, 1.0, 1.0)), options)
+        most = load()["reformulation"]["short_deadline"]["most_rushed"]["value"]
+        cases[f"{most:.0%} of recipe work is rushed into the last year"] = (policy.with_(rushed_recipe_share=most), options)
     return cases
 
 

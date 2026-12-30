@@ -9,7 +9,7 @@ from reformcost import Policy, estimate, load_policy, overlap, scale_limits, sen
 from reformcost.engine import READING_NAMES
 from reformcost.ingredients import SUBSTANCES
 from reformcost.params import load
-from reformcost.products import DAILY_VALUES, MOSTLY_THE_NUTRIENT, NUTRIENTS, from_definition, rarely_met
+from reformcost.products import DAILY_VALUES, HIGH_IN_CANADA, MOSTLY_THE_NUTRIENT, NUTRIENTS, from_definition, rarely_met
 from reformcost.upf import READINGS
 
 st.set_page_config(page_title="Food reformulation cost model", layout="wide")
@@ -21,6 +21,7 @@ PRESETS = {
     "West Virginia's dye ban": "wv_hb2354",
     "A label on ultra-processed foods (theoretical)": "upf_label",
     "FDA's proposed Nutrition Info box": "fda_nutrition_box_2025",
+    "Canada's front-of-package symbol": "canada_front_label",
     "Your own ingredient ban": "ban",
     "Your own nutrient limit": "limit",
 }
@@ -117,6 +118,11 @@ with st.sidebar:
                 check_every_product=st.checkbox("Count the cost of checking every product", value=True,
                                                 help="Every product has to be checked against the definition, including those that turn "
                                                      "out not to need the label."))
+        if policy.definition == HIGH_IN_CANADA:
+            loss = st.slider("How much less does a labeled product sell? (%)", 0, 50, (0, 8), key="canada-loss",
+                             help="Compared with an unlabeled product of the same kind. The range comes from Canadian sales up "
+                                  "to April 2026. Chile's warnings cut sales by 10% for soft drinks and 26% for cereals.")
+            policy = policy.with_(label_sales_loss=(loss[0] / 100, sum(loss) / 200, loss[1] / 100))
     else:
         chosen = st.multiselect("Ingredients to ban", SUBSTANCES, default=["bha", "bht"], format_func=LABELS.get)
         if not chosen:
@@ -135,6 +141,21 @@ with st.sidebar:
         st.caption(f"{len(exceptions)} of {len(policy.product_groups)} product groups use a different role. "
                    "Choosing another role here applies it to every group.")
     policy = policy.with_(compliance_months=months)
+    if policy.definition and months > 12:
+        default = load()["labeling"]["late_share"]
+        late = st.slider("Labels done in a hurry in the last year (%)", 0, 100, (round(100 * default["low"]), round(100 * default["high"])),
+                         key=f"late-{preset}",
+                         help="Most labels done early can wait for a redesign already planned, which costs far less. The top "
+                              "of the range comes from how fast FDA's 2016 Nutrition Facts label spread. The rest is judgment, since "
+                              "some late labels were part of a planned redesign. Canada's government assumed 100%.")
+        low, high = late[0] / 100, late[1] / 100
+        policy = policy.with_(late_label_share=(low, min(max(low, default["value"]), high), high))
+    if not policy.definition and months > 12:
+        rushed = st.slider("Recipe work rushed into the last year (%)", 0, 100, 0, step=5, key=f"rushed-{preset}",
+                           help="Rushed work is charged at the 12-month deadline cost, about two to three times as much. UK drinks "
+                                "makers finished most changes in the last year, which would support up to 60%. The default is 0 "
+                                "because finishing late does not show that the work was rushed. Applies to the expanded method.")
+        policy = policy.with_(rushed_recipe_share=rushed / 100)
     if not policy.product_groups and not policy.definition:
         covered = st.number_input("Share of US sales covered (%)", 0.1, 100.0, 100 * policy.market_share, step=5.0,
                                   format="%.1f", key=f"share-{preset}",
@@ -240,7 +261,7 @@ if ongoing["median"]:
              f"**{money(result.annualized(0.07)['median'])} a year**.")
 if policy.definition:
     pieces = result.summary()["median"]
-    if policy.definition in READINGS:
+    if policy.definition in (*READINGS, HIGH_IN_CANADA):
         table = from_definition(policy.definition)
         stuck = table.loc[~table["can_change"], "upcs"].sum() / table["upcs"].sum()
         st.write(f"The label would go on **{table['upcs'].sum() / sum(v['upcs'] for v in load()['categories']['values'].values()):.0%} of packaged foods**. "
@@ -325,13 +346,13 @@ with breakdown:
     table = table[list(shown)].rename(columns=shown)
     st.dataframe(table.style.format({c: "{:,.0f}" if c == "Products" else "{:,.1f}" for c in table.columns[1:]}),
                  hide_index=True, width="stretch")
-    if policy.limits or policy.definition in READINGS:
+    if policy.limits or policy.definition in (*READINGS, HIGH_IN_CANADA):
         by_role = result.by_role.assign(total=result.by_role["total"] / 1e6, role=result.by_role["role"].map(ROLES),
                                         share_dropped=result.by_role["share_dropped"] * 100)
         by_role = by_role[["role", "upcs", "total", "share_dropped"]].rename(columns={
             "role": "Kind of change", "upcs": "Products", "total": "Total ($M)", "share_dropped": "Dropped (%)"})
         st.dataframe(by_role.style.format({c: "{:,.0f}" for c in by_role.columns[1:]}), hide_index=True, width="stretch")
-        if policy.definition:
+        if policy.definition in READINGS:
             st.caption("Avoiding the label means removing every reason for it. One color, preservative, flavor or additive counts as "
                        "a minor change. Sugar, low-calorie sweeteners, or two or more reasons count as a major one. This is a "
                        "judgment.")

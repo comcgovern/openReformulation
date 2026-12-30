@@ -8,13 +8,13 @@ from streamlit.testing.v1 import AppTest  # noqa: E402
 APP = str(Path(__file__).resolve().parents[1] / "app" / "streamlit_app.py")
 
 
-@pytest.mark.parametrize("scenario", range(8))
+@pytest.mark.parametrize("scenario", range(9))
 def test_each_scenario_renders(scenario):
     app = AppTest.from_file(APP, default_timeout=90).run()
     app.sidebar.selectbox[0].select_index(scenario).run()
     assert not app.exception
     assert len(app.metric) == 4
-    if scenario in (2, 4, 5, 7):  # nutrient limits and labels have no voluntary baseline to choose
+    if scenario in (2, 4, 5, 6, 8):  # nutrient limits and labels have no voluntary baseline to choose
         assert len(app.sidebar.radio) == 1
     else:
         app.sidebar.radio[0].set_value("gross").run()
@@ -33,7 +33,8 @@ def test_warning_option_adds_a_response():
     app = AppTest.from_file(APP, default_timeout=30).run()
     app.sidebar.checkbox[0].check().run()
     assert not app.exception
-    assert len(app.sidebar.slider) == 2
+    assert [s.label for s in app.sidebar.slider] == [
+        "Months to comply", "Recipe work rushed into the last year (%)", "Sales lost to the warning (%)"]
 
 
 def test_second_law_shows_the_overlap():
@@ -52,3 +53,11 @@ def test_label_controls():
     assert any("packaged foods" in m.value for m in app.markdown)
     app.sidebar.checkbox[0].uncheck().run()
     assert not app.exception
+
+
+def test_canada_controls():
+    app = AppTest.from_file(APP, default_timeout=60).run()
+    app.sidebar.selectbox[0].select_index(6).run()
+    before = app.metric[0].value
+    next(s for s in app.sidebar.slider if s.label.startswith("Labels done in a hurry")).set_range(100, 100).run()
+    assert not app.exception and app.metric[0].value != before

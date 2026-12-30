@@ -28,6 +28,13 @@ sources:
   upfcov: {title: "Covington, HHS and USDA Propose Federal Research Definition of Ultra-Processed Food (December 2026)", url: "https://www.cov.com/en/news-and-insights/insights/2026/12/hhs-and-usda-propose-federal-research-definition-of-ultra-processed-food"}
   healthy: {title: "FDA, conditions for the claim healthy, 21 CFR 101.65(d)", url: "https://www.ecfr.gov/current/title-21/chapter-I/subchapter-B/part-101/subpart-D/section-101.65"}
   effects: {title: "FDA, physical or technical functional effects of food ingredients, 21 CFR 170.3(o)", url: "https://www.ecfr.gov/current/title-21/chapter-I/subchapter-B/part-170/subpart-A/section-170.3"}
+  scarborough2020: {title: "Scarborough et al., Impact of the UK Soft Drinks Industry Levy on sugar content, PLOS Medicine, 2020 (via PubMed)", url: "https://doi.org/10.1371/journal.pmed.1003025"}
+  nfltiming: {title: "Hatton et al., Product Reformulation in Response to the 2016 FDA Updated Nutrition Facts Label, JAMA Health Forum, 2026, supplement (via PubMed), and USDA FoodData Central label dates", url: "https://doi.org/10.1001/jamahealthforum.2026.1253"}
+  canadarule: {title: "Food and Drug Regulations, SOR/2022-168, section B.01.350, and Health Canada's Table of Reference Amounts for Food, October 2024", url: "https://www.canada.ca/en/health-canada/services/technical-documents-labelling-requirements/table-reference-amounts-food/nutrition-labelling.html"}
+  canadapop: {title: "Statistics Canada, population estimates, July 1, 2025 (41,651,653)", url: "https://www150.statcan.gc.ca/n1/daily-quotidien/250924/dq250924a-eng.htm"}
+  niq2026: {title: "NielsenIQ, How Health, Regulation and Longevity are Reshaping Canadian FMCG Demand, May 2026", url: "https://nielseniq.com/global/en/wp-content/uploads/sites/4/2026/05/How-Health-Regulation-and-Longevity-are-Reshaping-Canadian-FMCG-Demand.pdf"}
+  quebec2026: {title: "Guillemette et al., Portrait de 15 catégories d'aliments transformés, Observatoire de la qualité de l'offre alimentaire, Université Laval, 2026", url: "https://doi.org/10.60918/37582"}
+  lee2025ca: {title: "Lee et al., share of 17,008 Canadian packaged foods that need the symbol, PLOS One, 2025 (via PubMed)", url: "https://doi.org/10.1371/journal.pone.0330720"}
   chilebest: {title: "Rebolledo et al., best-selling packaged foods in Chile after full implementation of its label law, BMC Medicine 23:46, 2025 (via PubMed)", url: "https://doi.org/10.1186/s12916-025-03878-6"}
   upftrial: {title: "Trial of ultra-processed food warnings with 4,107 US Latino adults, American Journal of Preventive Medicine (via PubMed)", url: "https://doi.org/10.1016/j.amepre.2026.108643"}
   upfbrazil: {title: "Trial of adding an ultra-processed food warning to nutrient warnings in Brazil (via PubMed)", url: "https://doi.org/10.1186/s12966-024-01664-w"}
@@ -119,6 +126,8 @@ reformulation:
     note: "Cost multiplier at 12, 24 and 36 months. The model draws straight lines between them and holds the 12-month value below that. FDA has also applied the large-firm 1.5 to every firm size."
     months: [12, 24, 36]
     values: {small: [1.75, 1.0, 1.0], medium: [2.25, 1.0, 1.0], large: [3.0, 1.5, 1.0]}
+    # Used only as a sensitivity test. The base estimate has no rushed work when the law gives enough time.
+    most_rushed: {value: 0.6, source: scarborough2020, grade: D, note: "Upper bound on the share of recipe work rushed into the last year. About 80% of UK soft drinks that got under the 2018 sugar levy's limit before it started did so in its last 12 months, read off a chart. An even pace over the 25 months would put about half there, which leaves about 60%. It is an upper bound because recipes that change late may have been started on time."}
 
 # Cost of reformulating one recipe, step by step. Expanded method only: it replaces RTI's
 # blended_cost, role_factor and size_factor. Every triple is [low, central, high].
@@ -290,6 +299,8 @@ labeling:
     grade: B
     note: "FDA gives 12 months: 89% branded, 95% private label; 36 months: 0% and 43%. The model interpolates with a square-root curve that reaches zero at the month shown and reproduces those four points."
     zero_at_months: {branded: 24, private_label: 42}
+  relabel_cycle_years: {low: 2, high: 5, source: fop, grade: C, note: "Expanded method only. FDA says 'most products that voluntarily relabel do so in a two- to five-year cycle', yet its cost model has every national brand folding in a new label within 24 months. Cycle lengths are spread evenly over the range here, which is an assumption. That leaves 39% with no planned change within 24 months, 16% within 36 and 4% within 48. The model uses this or FDA's share, whichever is higher. Products that never relabel by choice are not covered, so it could be low. Store brands relabel less often, so at long deadlines it is probably low for them."}
+  late_share: {low: 0.0, value: 0.30, high: 0.60, source: nfltiming, grade: D, note: "Share of products whose labels are left to the last year, when few can be folded into a planned redesign. From how fast FDA's 2016 Nutrition Facts label spread. Among brands, 34% first used it in the last year or later. In USDA's file, 45% to 72% of products did, most likely 63%. An even pace over the 43 months would put 28% there. Taking out the even pace leaves 10% to 60%. The range starts at 0 and centers on 30% because a label changed late may still have been part of a planned redesign, at no extra cost. A check of package photos fits this: 61% of label changes came with no visible change to the front, and 50% times 61% is about 30%. What late labels cost is still judgment."}
   private_label_share: {value: 0.23, source: fdc, grade: C, note: "Share of 2023+ products whose brand owner is a retailer or wholesaler. Only used when a policy does not supply its own split."}
 
 # Labels on the front of the package.

@@ -235,6 +235,29 @@ def test_sensitivity_has_base_first(dyes):
     assert sensitivity(dyes)["case"].iloc[0] == "Base case"
 
 
+def test_rushed_recipe_work_costs_more():
+    base, some, every = (estimate(load_policy("sodium_targets_2024").with_(rushed_recipe_share=share)).draws["total"].median()
+                         for share in (0, 0.6, 1))
+    assert base < some < every
+
+
+def test_rushing_everything_matches_a_12_month_deadline_per_recipe():
+    dyes = load_policy("hr5027_food_dyes")
+    off = ("product_exit", "turnover", "routine", "responses", "late_labels")  # these also depend on the months
+    rushed, short = (estimate(p, without=off).draws["reformulation"].median()
+                     for p in (dyes.with_(rushed_recipe_share=1), dyes.with_(compliance_months=12)))
+    assert rushed == pytest.approx(short)
+
+
+def test_rushed_share_leaves_fdas_method_and_short_deadlines_alone():
+    dyes = load_policy("hr5027_food_dyes")
+    for policy, method in ((dyes, "fda"), (dyes.with_(compliance_months=12), "expanded")):
+        a, b = (estimate(policy.with_(rushed_recipe_share=s), method=method).draws["total"] for s in (0, 1))
+        assert (a == b).all()
+    with pytest.raises(ValueError):
+        dyes.with_(rushed_recipe_share=1.5)
+
+
 def one_group(**extra):
     group = {"name": "g", "category": "Dairy", "formulas": {"count": [10, 10, 10]},
              "annual_sales": {"dollars": [1e12, 1e12, 1e12]}} | extra
