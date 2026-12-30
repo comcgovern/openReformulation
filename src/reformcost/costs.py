@@ -104,17 +104,15 @@ def label_cost(kind: str, dollar_year: int, front: bool = False) -> tuple[float,
 def sales_per_upc(category: str, dollar_year: int, retail: float | None = None) -> float:
     """Average annual manufacturer sales of one product.
 
-    `retail` is yearly retail sales per product where known. Otherwise household
-    spending in the category is divided by FDA's count of products.
+    `retail` is yearly retail sales per product where known. Otherwise store sales in the
+    group of categories are divided by FDA's count of products. Store data miss some
+    sales, so the engine then raises the result by `store_gap`.
     """
     p = load()["exit"]
     if retail is None:
         upcs = {c: v["upcs"] for c, v in load()["categories"]["values"].items()}
-        direct = p["retail_sales"]["values"]
-        if category in direct:
-            retail = direct[category] * 1e6 / upcs[category]
-        else:
-            retail = p["retail_sales"]["pooled"] * 1e6 / sum(n for c, n in upcs.items() if c not in direct)
+        group = next(g for g in p["retail_sales"]["groups"] if category in g["categories"])
+        retail = group["sales"] * 1e6 / sum(upcs[c] for c in group["categories"])
     return inflate(retail * p["manufacturer_share"]["value"], p["retail_sales"]["dollar_year"], dollar_year)
 
 

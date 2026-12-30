@@ -238,9 +238,21 @@ def test_independent_sales_of_small_companies():
 
 
 def test_independent_total_sales_against_census():
-    """Makers' sales of packaged food in the model against the same Census total, moved to 2025 dollars."""
+    """Makers' sales of packaged food in stores must be well under the same Census total.
+
+    Census also counts sales to restaurants, sales to other food makers, and exports.
+    """
     modeled = sum(v["upcs"] * costs.sales_per_upc(c, 2022) for c, v in load()["categories"]["values"].items())
-    assert modeled == pytest.approx(657e9, rel=0.2)
+    gap = load()["exit"]["store_gap"]
+    assert 0.4 * 657e9 < modeled * gap["low"] < modeled * gap["high"] < 0.8 * 657e9
+
+
+@pytest.mark.parametrize("name, on_labels", [("bha", 1_726), ("bht", 2_974), ("tbhq", 2_730)])
+def test_calibration_preservative_counts(name, on_labels):
+    """Share of labels with each preservative in USDA's file against a separate database of 172,081 labels (ewg2026)."""
+    table = products.nutrient_table()
+    share = np.mean([name in s for s in table["substances"]])
+    assert share == pytest.approx(on_labels / 172_081, rel=0.45) and share > on_labels / 172_081
 
 
 def test_independent_label_cost_for_a_small_company():

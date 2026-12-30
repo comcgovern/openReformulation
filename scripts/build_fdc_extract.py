@@ -172,7 +172,8 @@ def _definition(row: tuple) -> tuple[str, bool]:
 
 def nutrient_extract(release_dir: Path, products: pl.DataFrame) -> dict:
     """Write one row per product posted since 2023: food, finer type, private label,
-    dye pledge, size of company, company number where its sales are known, tracked substances, serving size, calories, four nutrients and what upf.py needs.
+    dye pledge, size of company, company number where its sales are known, tracked substances, serving size, calories, four nutrients, what upf.py needs,
+    and numbers for its recipe and its family: one company's recipes in one USDA food group.
 
     A third of labels have no added sugars entry. These are filled in: zero if no sweetener
     is listed or total sugars are zero, otherwise total sugars times the usual added share
@@ -220,8 +221,11 @@ def nutrient_extract(release_dir: Path, products: pl.DataFrame) -> dict:
         pl.max_horizontal(pl.col("total").fill_null(0), "added_sugars_g").round(1).alias("total_sugars_g"),
         pl.col("saturated_fat_g").fill_null(0).round(1),
         pl.Series("triggers", [d[0] for d in definition]), pl.Series("let_off", [int(d[1]) for d in definition]), pl.col("company"),
+        pl.struct("owner", "formula").alias("recipe"), pl.struct("owner", "branded_food_category").alias("family"),
     )
     out = out.sort(out.columns)
+    # Numbers in place of names.
+    out = out.with_columns(pl.col(c).rank("dense").alias(c) for c in ("recipe", "family"))
     with gzip.GzipFile(DATA / "fdc_nutrients.csv.gz", "wb", mtime=0) as handle:
         handle.write(out.write_csv().encode())
     reported = t.select((~pl.col("filled")).mean()).item()

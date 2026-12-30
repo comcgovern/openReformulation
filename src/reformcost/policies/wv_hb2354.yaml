@@ -11,8 +11,7 @@ substances: [red_40, red_3, yellow_5, yellow_6, blue_1, blue_2, green_3, bha, pr
 already_banned: [red_3]
 # West Virginia had 1,766,147 of the country's 341,784,857 people in July 2025 (census2025).
 market_share: 0.0052
-# The next four are taken from the H.R. 5027 scenario, which covers nearly the same products.
-formulas_per_family: 4.75
+# The next three are taken from the H.R. 5027 scenario, which covers nearly the same products.
 ongoing_cost_share: [0.015, 0.035, 0.07]
 count_adjustment: [0.70, 0.79, 0.86]
 file_mix: true

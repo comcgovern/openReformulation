@@ -9,7 +9,7 @@ from reformcost.engine import RESPONSES
 from reformcost import Policy, costs, estimate, load_policy, overlap, products, scale_limits, sensitivity, steps
 from reformcost.params import inflate, load
 
-POLICIES = ("hr5027_food_dyes", "school_added_sugars_2024", "sodium_targets_2024", "wv_hb2354")
+POLICIES = ("hr5027_food_dyes", "school_added_sugars_2024", "sodium_targets_2024", "wv_hb2354", "hr10913_preservatives")
 WITH_PLEDGES = (*POLICIES[:2], "wv_hb2354")
 
 
@@ -712,7 +712,7 @@ def test_foods_that_can_change_match_chile():
 
 @pytest.mark.parametrize("method", ["fda", "expanded"])
 @pytest.mark.parametrize("name", ["hr5027_food_dyes", "sodium_targets_2024", "wv_hb2354", "upf_label", "fda_nutrition_box_2025",
-                                  "school_added_sugars_2024"])
+                                  "school_added_sugars_2024", "hr10913_preservatives"])
 def test_costs_by_company_size_add_up(name, method):
     result = estimate(load_policy(name), method=method, draws=500)
     assert list(result.size_draws) == list(costs.size_shares(split_medium=method == "expanded"))
@@ -831,3 +831,38 @@ def test_measured_sales_do_not_depend_on_who_makes_the_products(name):
     left = estimate(policy, draws=500)
     average = sum(p["sales"] for p in left.size_draws.values()).median() / left.counts["upcs"]
     assert average < 0.95 * np.median(sales[0]) / estimate(policy, **options).counts["upcs"]
+
+
+def test_recipe_families_are_worked_out_for_any_ban(dyes):
+    """Counted by hand from USDA's file: recipes with a tracked ingredient, for each company and food group."""
+    assert dyes.formulas_per_family is None and dyes.family_size == pytest.approx(4.68, abs=0.01)
+    assert load_policy("sodium_targets_2024").family_size == pytest.approx(3.45, abs=0.01)
+    assert dyes.with_(formulas_per_family=2.0).family_size == 2
+    assert load_policy("upf_label").family_size == load_policy("school_added_sugars_2024").family_size == 1
+    ban = Policy(name="t", compliance_months=24, ingredient_role="major", substances=("potassium_bromate",))
+    table = products.nutrient_table()
+    hit = table[["potassium_bromate" in s for s in table["substances"]]]
+    assert ban.family_size == hit["recipe"].nunique() / hit["family"].nunique()
+    assert median(ban) < median(ban.with_(formulas_per_family=1.0))
+
+
+def test_a_mix_of_easy_and_hard_changes():
+    ban = load_policy("hr10913_preservatives")
+    easy, hard = (ban.with_role(r) for r in ("minor_nonfunctional", "minor_functional"))
+    assert easy.role_mix is None
+    assert median(ban.with_(role_mix={"minor_functional": 1.0}), draws=500) == pytest.approx(median(hard, draws=500))
+    at = {name: estimate(p, method="fda", draws=500).draws["total"] for name, p in (("mix", ban), ("easy", easy), ("hard", hard))}
+    assert np.allclose(at["mix"], 0.37 * at["easy"] + 0.63 * at["hard"])
+    assert "Ingredient role: minor functional" in set(sensitivity(ban)["case"])
+    for wrong in ({"major": 0.5}, {"major": 1.5, "minor_functional": -0.5}, {"hard": 1.0}):
+        with pytest.raises(ValueError, match="role_mix"):
+            ban.with_(role_mix=wrong)
+    with pytest.raises(ValueError, match="role_mix"):
+        load_policy("sodium_targets_2024").with_(role_mix={"major": 1.0})
+
+
+def test_a_ban_not_checked_in_stores_gets_a_wider_range(dyes):
+    ban = Policy(name="t", compliance_months=24, ingredient_role="minor_functional", substances=dyes.substances)
+    assert dyes.checked_in_stores and not ban.checked_in_stores and load_policy("upf_label").checked_in_stores
+    spread = lambda p: (lambda s: s["p95"] / s["p5"])(estimate(p, draws=2000).summary().loc["ongoing"])
+    assert spread(ban) > spread(dyes)

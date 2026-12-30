@@ -6,8 +6,6 @@ description: >-
 compliance_months: 36
 # Difficulty depends on how much sodium has to come out.
 ingredient_role: by_cut
-# Products over a limit in FoodData Central: 17,303 formulas in 5,010 brand-owner-by-category families.
-formulas_per_family: 3.45
 # FDA's Phase II targets for packaged foods, milligrams of sodium per 100 grams (sodium2024). Products
 # are sorted by name into finer types (food_types.py) that follow FDA's groups. Where the name does not
 # settle it, the USDA group's limit applies. A blank means exempt: FDA sets no target, or states it for

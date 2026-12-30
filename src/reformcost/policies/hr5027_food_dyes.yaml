@@ -8,8 +8,6 @@ ingredient_role: minor_functional
 substances: [red_40, red_3, yellow_5, yellow_6, blue_1, blue_2, green_3, orange_b, citrus_red_2, titanium_dioxide]
 # FDA has already revoked these, so removing them is not a cost of this bill.
 already_banned: [red_3, orange_b]
-# Dyed products in FoodData Central: 14,810 formulas in 3,115 brand-owner-by-category families.
-formulas_per_family: 4.75
 # Extra yearly ingredient cost as a share of manufacturer sales. A large supplier puts natural
 # colors at about 10 times the cost of the synthetic color they replace, or 8 to 10 (sensient2025),
 # and says it sells $110 million a year of synthetic food colors. Ten times that is about $1 billion

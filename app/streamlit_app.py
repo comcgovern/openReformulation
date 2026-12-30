@@ -22,11 +22,14 @@ PRESETS = {
     "A label on ultra-processed foods (theoretical)": "upf_label",
     "FDA's proposed Nutrition Info box": "fda_nutrition_box_2025",
     "Canada's front-of-package symbol": "canada_front_label",
+    "H.R. 10913: ban BHA, BHT and TBHQ": "hr10913_preservatives",
     "Your own ingredient ban": "ban",
     "Your own nutrient limit": "limit",
 }
+COST_ROLES = ("minor_nonfunctional", "minor_functional", "major")
 BASES = {"serving": "Per serving", "100g": "Per 100 g or 100 mL", "100kcal": "Per 100 calories"}
 ROLES = {
+    "mix": "A mix, set by this scenario",
     "by_cut": "Set product by product",
     "minor_nonfunctional": "Minor, easy to replace",
     "minor_functional": "Minor, but affects taste, color or shelf life",
@@ -89,7 +92,7 @@ with st.sidebar:
                        help="Leaves out " + ", ".join(MOSTLY_THE_NUTRIENT[nutrient]) + "."):
             rule["exempt"] = MOSTLY_THE_NUTRIENT[nutrient]
         policy = Policy(name=f"Limit on {NUTRIENTS[nutrient]}: {ceiling:g} {unit} {BASES[per].lower()}",
-                        compliance_months=36, ingredient_role="by_cut", limits=(rule,), formulas_per_family=4,
+                        compliance_months=36, ingredient_role="by_cut", limits=(rule,),
                         sources=(*{"salt": ("usgssalt", "saltsub"), "fat": ("wasde2026", "hosoy", "comtrade2025", "oleogel2022", "amstrim", "lyoner2008", "fmmo"), "sugar": ("erssugar", "barahona", "comtrade2025", "census2022materials", "iza2021")}[kind], "fmap", "pho", "fdc", "oews2025", "osufic", "fsanz2026", "canada2022", "jaenke2017", "fop", "gras",
                                  *(("uksugar",) if "sugars" in nutrient else ()), "dailyvalues"),
                         notes=("The model asks which products on sale since 2023 are over the limit. It does not predict who would "
@@ -138,8 +141,8 @@ with st.sidebar:
                         notes=("Counts include any ingredient that is already banned or being phased out.",))
     months = st.slider("Months to comply", 6, 60, policy.compliance_months, key=f"months-{preset}",
                        help="Costs rise as the deadline gets shorter: from 36 months for large firms and 24 months for others.")
-    roles = [r for r in ROLES if r != "by_cut" or policy.limits or policy.definition]
-    role = st.selectbox("How hard is the change?", roles, index=roles.index(policy.ingredient_role),
+    roles = [r for r in ROLES if (r != "by_cut" or policy.limits or policy.definition) and (r != "mix" or policy.role_mix)]
+    role = st.selectbox("How hard is the change?", roles, index=roles.index("mix" if policy.role_mix else policy.ingredient_role),
                         format_func=ROLES.get, key=f"role-{preset}")
     exceptions = [g["name"] for g in policy.product_groups if g.get("role", policy.ingredient_role) != policy.ingredient_role]
     if exceptions and role == policy.ingredient_role:
@@ -174,7 +177,7 @@ with st.sidebar:
                                         "For soft drinks it was 10%. Another study found no effect for cookies and chocolate.")
             low, high = sales_loss[0] / 100, sales_loss[1] / 100
             policy = policy.with_(label_sales_loss=(low, min(max(low, 0.1), high), high))
-    if role != policy.ingredient_role:
+    if role != "mix" and (policy.role_mix or role != policy.ingredient_role):
         policy = policy.with_role(role)
 
     st.header("Estimate")
@@ -211,9 +214,9 @@ if policy.product_groups:
 
 changes: dict = {}
 if method == "expanded":
-    used = {"by_cut": list(ROLES)[1:]}.get(policy.ingredient_role, [policy.ingredient_role])
+    used = {"by_cut": list(COST_ROLES)}.get(policy.ingredient_role, list(policy.role_mix or [policy.ingredient_role]))
     if policy.product_groups:
-        used = [r for r in ROLES if r in {g.get("role", policy.ingredient_role) for g in policy.product_groups}]
+        used = [r for r in COST_ROLES if r in {g.get("role", policy.ingredient_role) for g in policy.product_groups}]
     with st.expander("Edit the cost of one recipe", expanded=False):
         st.caption(r"Hours and bought-in costs are for a company with \$10M to \$500M in sales changing one recipe. "
                    "Costs for other company sizes, and the range around each number, move with them.")
@@ -314,6 +317,10 @@ if policy.limits:
     elif method == "fda" and foods:
         st.warning(f"**Some foods could not comply.** The FDA method assumes every product can be fixed. "
                    f"That is unlikely for {', '.join(foods[:4]).lower()}.")
+if policy.substances and not policy.checked_in_stores:
+    st.caption("**Not checked against store data.** The count and sales of products with these ingredients come from general "
+               "rules. For nine ingredients that could be checked, the count was off by up to about half and sales per product by "
+               "up to about double. The range allows for errors of about that size.")
 st.caption("The range covers uncertainty in unit costs and counts. It does not cover the choices in the sidebar, "
            "which often matter more.")
 

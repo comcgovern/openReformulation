@@ -136,6 +136,17 @@ def from_ingredients(substances: Iterable[str], already_banned: Iterable[str] = 
     return out
 
 
+def recipes_per_family(limits: Iterable[dict] = (), substances: Iterable[str] = (), already_banned: Iterable[str] = ()) -> float:
+    """Recipes a rule touches for each company and USDA food group it touches."""
+    targets, table = _targets(substances, already_banned), nutrient_table()
+    hit = pd.Series([bool(s & targets) for s in table["substances"]], index=table.index)
+    if limits := tuple(limits):
+        hit |= required_cut(limits) > 1e-4
+    if not hit.any():
+        return 1.0
+    return table.loc[hit, "recipe"].nunique() / table.loc[hit, "family"].nunique()
+
+
 NUTRIENTS = {"sodium_mg": "sodium", "added_sugars_g": "added sugars", "total_sugars_g": "total sugars",
              "saturated_fat_g": "saturated fat"}
 DAILY_VALUES = {"sodium_mg": 2300, "added_sugars_g": 50, "saturated_fat_g": 20}  # 21 CFR 101.9(c)
@@ -481,4 +492,8 @@ def affected_products(policy) -> pd.DataFrame:
         over = _over_limits([], policy.substances, policy.already_banned, policy.ingredient_role)
     if policy.ingredient_role != "by_cut":
         over = over.assign(role=policy.ingredient_role)
+    if policy.role_mix:
+        # The mix does not say which products are hard, so they are picked at random, the same way every time.
+        kinds, shares = zip(*policy.role_mix.items())
+        over = over.assign(role=np.random.default_rng(0).choice(kinds, size=len(over), p=shares))
     return over
