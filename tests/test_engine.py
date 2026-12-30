@@ -9,7 +9,8 @@ from reformcost.engine import RESPONSES
 from reformcost import Policy, costs, estimate, load_policy, overlap, products, scale_limits, sensitivity, steps
 from reformcost.params import inflate, load
 
-POLICIES = ("hr5027_food_dyes", "school_added_sugars_2024", "sodium_targets_2024", "wv_hb2354", "hr10913_preservatives")
+POLICIES = ("hr5027_food_dyes", "school_added_sugars_2024", "sodium_targets_2024", "wv_hb2354", "hr10913_preservatives",
+            "nitrite_ban_added", "nitrite_ban_any_source")
 WITH_PLEDGES = (*POLICIES[:2], "wv_hb2354")
 
 
@@ -639,7 +640,7 @@ def test_peer_multiple_matches_the_published_results():
 
 
 def test_sensitivity_skips_settings_that_do_nothing(dyes):
-    label = "Without products that cannot meet a nutrient limit"
+    label = "Without products that no recipe change can bring into line"
     assert label not in set(sensitivity(dyes)["case"])
     assert label in set(sensitivity(sugar_cap(10))["case"])
 
@@ -712,7 +713,7 @@ def test_foods_that_can_change_match_chile():
 
 @pytest.mark.parametrize("method", ["fda", "expanded"])
 @pytest.mark.parametrize("name", ["hr5027_food_dyes", "sodium_targets_2024", "wv_hb2354", "upf_label", "fda_nutrition_box_2025",
-                                  "school_added_sugars_2024", "hr10913_preservatives"])
+                                  "school_added_sugars_2024", "hr10913_preservatives", "nitrite_ban_any_source"])
 def test_costs_by_company_size_add_up(name, method):
     result = estimate(load_policy(name), method=method, draws=500)
     assert list(result.size_draws) == list(costs.size_shares(split_medium=method == "expanded"))
@@ -866,3 +867,43 @@ def test_a_ban_not_checked_in_stores_gets_a_wider_range(dyes):
     assert dyes.checked_in_stores and not ban.checked_in_stores and load_policy("upf_label").checked_in_stores
     spread = lambda p: (lambda s: s["p95"] / s["p5"])(estimate(p, draws=2000).summary().loc["ongoing"])
     assert spread(ban) > spread(dyes)
+
+
+def _with_cannot(policy, share):
+    return policy.with_(product_groups=tuple(g | {"cannot_change": [share] * 3} for g in policy.product_groups))
+
+
+def test_products_that_cannot_be_made_safe_are_dropped():
+    group = {"name": "g", "category": "Dairy", "formulas": {"count": [80, 80, 80]}, "annual_sales": {"dollars": [1e12, 1e12, 1e12]}}
+    policy = Policy(name="t", compliance_months=24, ingredient_role="major", product_groups=(group,))
+    all_can, some, few_can = (estimate(_with_cannot(policy, s), draws=2000) for s in (0.0, 0.25, 0.999))
+    assert np.allclose(all_can.draws["total"], estimate(policy, draws=2000).draws["total"])
+    assert all_can.counts["cannot"] == 0 and all_can.counts["dropped"] < 1  # sales this large are always worth a new recipe
+    assert some.counts["cannot"] == pytest.approx(0.25 * some.counts["upcs"], rel=0.01)
+    staying = 0.91**2  # the rest were due to be retired within two years
+    assert some.counts["dropped"] == pytest.approx(0.25 * staying * some.counts["upcs"], rel=0.02)
+    assert np.allclose(few_can.draws["reformulation"], 0.001 * all_can.draws["reformulation"], rtol=0.02)
+    assert some.draws["reformulation"].median() == pytest.approx(0.75 * all_can.draws["reformulation"].median(), rel=0.02)
+
+
+def test_share_that_cannot_change_applies_only_where_it_should():
+    ban = load_policy("nitrite_ban_any_source")
+    assert estimate(ban, draws=500).counts["cannot"] > 0
+    assert estimate(ban, draws=500, without=("technical_limits",)).counts["cannot"] == 0
+    assert estimate(ban, draws=500, method="fda").counts["cannot"] == 0
+    assert "Without products that no recipe change can bring into line" in set(sensitivity(ban)["case"])
+    assert "Without products that no recipe change can bring into line" not in set(sensitivity(load_policy("nitrite_ban_added"))["case"])
+    for wrong in ([0.5, 0.2, 0.6], [0.1, 0.5, 1.2]):
+        with pytest.raises(ValueError, match="cannot_change"):
+            ban.with_(product_groups=(ban.product_groups[0] | {"cannot_change": wrong},))
+    no_sales = {k: v for k, v in ban.product_groups[0].items() if k != "annual_sales"}
+    with pytest.raises(ValueError, match="annual_sales"):
+        ban.with_(product_groups=(no_sales,))
+
+
+def test_closing_the_celery_route_costs_more():
+    """A ban that also covers vegetable sources reaches more products, and each is harder to change."""
+    added, any_source = (estimate(load_policy(f"nitrite_ban_{n}")) for n in ("added", "any_source"))
+    assert any_source.counts["upcs"] > added.counts["upcs"]
+    for row in ("total", "ongoing"):
+        assert any_source.summary().loc[row, "median"] > 1.5 * added.summary().loc[row, "median"]

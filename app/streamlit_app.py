@@ -23,6 +23,8 @@ PRESETS = {
     "FDA's proposed Nutrition Info box": "fda_nutrition_box_2025",
     "Canada's front-of-package symbol": "canada_front_label",
     "H.R. 10913: ban BHA, BHT and TBHQ": "hr10913_preservatives",
+    "Ban on added nitrite in cured meat (theoretical)": "nitrite_ban_added",
+    "Ban on nitrite from any source (theoretical)": "nitrite_ban_any_source",
     "Your own ingredient ban": "ban",
     "Your own nutrient limit": "limit",
 }
@@ -317,6 +319,14 @@ if policy.limits:
     elif method == "fda" and foods:
         st.warning(f"**Some foods could not comply.** The FDA method assumes every product can be fixed. "
                    f"That is unlikely for {', '.join(foods[:4]).lower()}.")
+if any(g.get("cannot_change") for g in policy.product_groups):
+    if method == "expanded":
+        cannot = result.counts["cannot"]
+        st.warning(f"**Some foods could not comply.** The scenario assumes no recipe would be safe for about {cannot:,.0f} products, "
+                   f"{cannot / result.counts['upcs']:.0%} of those affected. They would leave the market. That share is a judgment, "
+                   "and no study was found that measures it.")
+    else:
+        st.warning("**Some foods could not comply.** The FDA method assumes every product can be fixed, which is unlikely here.")
 if policy.substances and not policy.checked_in_stores:
     st.caption("**Not checked against store data.** The count and sales of products with these ingredients come from general "
                "rules. For nine ingredients that could be checked, the count was off by up to about half and sales per product by "

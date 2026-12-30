@@ -65,6 +65,9 @@ def main() -> None:
         print("Companies cannot be counted for this policy. It needs the expanded method and a policy for the national market.\n")
     for rate in (0.03, 0.07):
         print(f"One-time and ongoing, per year over 10 years at {rate:.0%}: {result.annualized(rate)['median'] / 1e6:,.1f}")
+    if any(g.get("cannot_change") for g in policy.product_groups) and args.method == "expanded":
+        cannot = result.counts["cannot"]
+        print(f"\nProducts assumed to have no recipe that would comply: {cannot:,.0f} ({cannot / result.counts['upcs']:.0%})")
     if policy.limits:
         cannot, foods = result.counts["cannot"], products.hardest_foods(policy.active_limits)
         print(f"\nOver-limit products that no recipe change could fix: {cannot:,.0f} ({cannot / result.counts['upcs']:.0%})"

@@ -1,0 +1,95 @@
+name: "Ban on nitrite from any source in cured meat (theoretical)"
+description: >-
+  Bans curing with nitrite or nitrate from any source, including celery powder and other vegetables.
+  No bill in Congress or a state is known to do this. Nitrite holds back Listeria and the germ that
+  causes botulism, so each product would need another way to stay safe. Some might have none.
+# The EU gave about two years for its 2023 cut in nitrite limits (eu2023nitrite).
+compliance_months: 24
+# A new recipe, a new way to keep the food safe and new safety studies. The major level includes $5,000 to
+# $75,000 of bought-in tests per recipe.
+ingredient_role: major
+# Counts and sales are set here because FDA's count of products leaves out meat, which USDA regulates.
+# "Listed in USDA's file" is products posted since 2023 whose ingredients name sodium or potassium nitrite or
+# nitrate, or a vegetable source used to cure (fdc).
+# "In stores for each one listed": store data have 1,791 bacon, sausage and hot dog products with paprika, and
+# the file 632 to 830, which is 2.2 to 2.8 times (nca2026). For prepared foods it is 1.55, and for all food 1.9.
+# All bacon, sausage and hot dogs, whatever they contain, give 7.4 to 9.4, but most of those hardly sell.
+product_groups:
+  - name: Bacon, ham, hot dogs, sausage and lunch meat
+    category: Processed fish/meat/egg
+    private_label_share: 0.14
+    # Three parts, all rough. Replacement ingredient: about what celery powder costs, 2.5%. Shorter shelf life: UK
+    # nitrite-free ham and bacon keeps about 25 days, not 30 to 35 (footprint2025), so more is thrown out, taken as
+    # 1% to 3%. High-pressure treatment: 15 to 20 cents a pound (hpp2017), or 5% to 6%, on about a third of products.
+    # The high end puts it on all of them.
+    ongoing_cost_share: [0.02, 0.06, 0.15]
+    # French and UK companies sell nitrite-free ham and bacon, so most products probably have a way. But of bacon
+    # products in USDA's file, 97% use some source of nitrite. In one study of cooked ham with none, the botulism
+    # germ grew and made its toxin (lebrun2020). How many products would fail is judgment.
+    cannot_change: [0.0, 0.1, 0.3]
+    formulas:
+      "Products cured with any nitrite source listed in USDA's file (fdc)": [3092, 3092, 3092]
+      "In stores for each one listed (from nca2026)": [1.8, 2.5, 4.0]
+      "Recipes per product (fop)": [0.8, 0.8, 0.8]
+    annual_sales:
+      # Bacon $7.1B, lunch meat $6.9B, dinner sausage $5.8B, hot dogs $3.3B, breakfast sausage $2.5B and smoked ham
+      # $2.0B (meat2025), each times the share of its products in USDA's file that list any source.
+      "Store sales a year, dollars (meat2025, fdc)": [1.7e+10, 1.97e+10, 2.3e+10]
+      "Maker's share of the store price (censusmargins)": [0.65, 0.65, 0.65]
+  - name: Jerky and meat sticks
+    category: Processed fish/meat/egg
+    private_label_share: 0.09
+    role: minor_functional  # dryness protects these foods too, and 22% of them in USDA's file list no source of nitrite
+    ongoing_cost_share: [0.003, 0.015, 0.05]  # judgment
+    cannot_change: [0.0, 0.05, 0.2]  # judgment
+    formulas:
+      "Products cured with any nitrite source listed in USDA's file (fdc)": [572, 572, 572]
+      "In stores for each one listed (judgment, from nca2026)": [1.2, 2.0, 3.5]
+      "Recipes per product (fop)": [0.8, 0.8, 0.8]
+    annual_sales:
+      # $6.7 billion, times the 78% of jerky and sticks in USDA's file that list any source.
+      "Store sales a year, dollars (snacks2026, fdc)": [4.3e+9, 5.2e+9, 6.2e+9]
+      "Maker's share of the store price (censusmargins)": [0.65, 0.65, 0.65]
+  - name: Canned meat
+    category: Processed fish/meat/egg
+    private_label_share: 0.15
+    ongoing_cost_share: [0.005, 0.02, 0.06]  # judgment
+    # In these cans, the spores that survive heating are held back mainly by salt, nitrite and how strong the
+    # heating is (canned1985). Full sterilizing works without nitrite, as for canned chicken, but changes the food.
+    # The share is judgment.
+    cannot_change: [0.1, 0.4, 0.8]
+    formulas:
+      "Products cured with any nitrite source listed in USDA's file (fdc)": [67, 67, 67]
+      "In stores for each one listed (judgment, from nca2026)": [1.5, 2.0, 3.5]
+      "Recipes per product (fop)": [0.8, 0.8, 0.8]
+    annual_sales:
+      "Products cured with any nitrite source listed in USDA's file (fdc)": [67, 67, 67]
+      "In stores for each one listed (judgment, from nca2026)": [1.5, 2.0, 3.5]
+      "Store sales per product, about the same as other cured meat (judgment)": [1.2e+6, 2.6e+6, 5.0e+6]
+      "Maker's share of the store price (censusmargins)": [0.65, 0.65, 0.65]
+  - name: Pizza, sandwiches, meals and other foods with cured meat in them
+    category: Main Dishes and Meals
+    role: minor_functional  # the meat changes in taste, color and shelf life, so the food needs its own tests
+    private_label_share: 0.23
+    ongoing_cost_share: [0.001, 0.006, 0.02]  # judgment: a tenth of the cost for cured meat, since it is a small part of the food
+    formulas:
+      "Products cured with any nitrite source listed in USDA's file (fdc)": [2912, 2912, 2912]
+      "In stores for each one listed (from nca2026)": [1.3, 1.7, 2.3]
+      "Recipes per product (fop)": [0.8, 0.8, 0.8]
+    annual_sales:
+      "Products cured with any nitrite source listed in USDA's file (fdc)": [2912, 2912, 2912]
+      "In stores for each one listed (from nca2026)": [1.3, 1.7, 2.3]
+      # The general figure for meals is $1.4 million. Prepared foods with paprika average $2.2 million.
+      "Store sales per product, dollars (from nca2026)": [9.0e+5, 1.6e+6, 2.3e+6]
+      "Maker's share of the store price (censusmargins)": [0.65, 0.65, 0.65]
+# Recipes with nitrite for each company and USDA food group in USDA's file.
+formulas_per_family: 3.2
+sources: [fdc, nca2026, meat2025, snacks2026, provisioner2019, waltons, footprint2025, hpp2017, lebrun2020, canned1985, cfr424, eu2023nitrite, censusmargins, oews2025, osufic, fsanz2026, canada2022, alm2024, fop]
+notes:
+  - "No known bill would do this. It tests how the model handles a rule that affects food safety."
+  - "The share of products that could not be made safe is judgment, and it matters. No study was found that counts them."
+  - "USDA already lets companies sell products such as hot dogs without nitrite if the name starts with 'Uncured' (9 CFR 319.2). Its bacon rules set an amount of nitrite (9 CFR 424.22), so a ban would mean changing them."
+  - "New equipment for high-pressure treatment ($1 million to $4 million a plant) is only covered through the yearly cost per pound."
+  - "Lost sales from gray color or a different taste, higher illness risk and losses to hog farmers are not counted. Neither is any health gain from less nitrite."
+  - "Meat sliced at the deli counter ($8.4 billion a year in stores) and meat sold to restaurants are not counted, so the full cost would be higher."
+  - "The mix of company sizes is the model's general one. No check was made of who makes cured meat."

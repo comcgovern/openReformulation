@@ -1,0 +1,79 @@
+name: "Ban on added nitrite and nitrate (theoretical)"
+description: >-
+  Bans sodium and potassium nitrite and nitrate in food. No bill in Congress or a state is known to
+  do this. Meat could still be cured with celery powder and other vegetable sources, which supply
+  the same nitrite. The "any source" version closes that route.
+# The EU gave about two years for its 2023 cut in nitrite limits (eu2023nitrite).
+compliance_months: 24
+ingredient_role: minor_functional
+# Counts and sales are set here because FDA's count of products leaves out meat, which USDA regulates.
+# "Listed in USDA's file" is products posted since 2023 whose ingredients name sodium or potassium nitrite or
+# nitrate, leaving out phrases such as "no nitrates or nitrites added" (fdc).
+# "In stores for each one listed": store data have 1,791 bacon, sausage and hot dog products with paprika, and
+# the file 632 to 830, which is 2.2 to 2.8 times (nca2026). For prepared foods it is 1.55, and for all food 1.9.
+# All bacon, sausage and hot dogs, whatever they contain, give 7.4 to 9.4, but most of those hardly sell.
+product_groups:
+  - name: Bacon, ham, hot dogs, sausage and lunch meat
+    category: Processed fish/meat/egg
+    private_label_share: 0.14
+    # Celery powder is priced in "pennies versus dollars per pound" (provisioner2019). Small lots sell for about
+    # $35 a pound, and 2 to 2.5 ounces cure 25 pounds of meat (waltons). Processed meat sells for $5.04 a pound
+    # (meat2025), or $3.28 to its maker, so that is 5% to 7%. Bulk buyers should pay far less. No bulk price was found.
+    ongoing_cost_share: [0.01, 0.025, 0.06]
+    formulas:
+      "Products with added nitrite listed in USDA's file (fdc)": [2517, 2517, 2517]
+      "In stores for each one listed (from nca2026)": [1.8, 2.5, 4.0]
+      "Recipes per product (fop)": [0.8, 0.8, 0.8]
+    annual_sales:
+      # Bacon $7.1B, lunch meat $6.9B, dinner sausage $5.8B, hot dogs $3.3B, breakfast sausage $2.5B and smoked ham
+      # $2.0B (meat2025), each times the share of its products in USDA's file that list added nitrite.
+      "Store sales a year, dollars (meat2025, fdc)": [1.4e+10, 1.64e+10, 2.1e+10]
+      "Maker's share of the store price (censusmargins)": [0.65, 0.65, 0.65]
+  - name: Jerky and meat sticks
+    category: Processed fish/meat/egg
+    private_label_share: 0.09
+    ongoing_cost_share: [0.003, 0.01, 0.03]  # judgment: the same powder in food that sells for several times as much a pound
+    formulas:
+      "Products with added nitrite listed in USDA's file (fdc)": [413, 413, 413]
+      "In stores for each one listed (judgment, from nca2026)": [1.2, 2.0, 3.5]
+      "Recipes per product (fop)": [0.8, 0.8, 0.8]
+    annual_sales:
+      # $6.7 billion, times the 56% of jerky and sticks in USDA's file that list added nitrite.
+      "Store sales a year, dollars (snacks2026, fdc)": [3.0e+9, 3.75e+9, 5.0e+9]
+      "Maker's share of the store price (censusmargins)": [0.65, 0.65, 0.65]
+  - name: Canned meat
+    category: Processed fish/meat/egg
+    private_label_share: 0.15
+    ongoing_cost_share: [0.01, 0.025, 0.06]
+    formulas:
+      "Products with added nitrite listed in USDA's file (fdc)": [67, 67, 67]
+      "In stores for each one listed (judgment, from nca2026)": [1.5, 2.0, 3.5]
+      "Recipes per product (fop)": [0.8, 0.8, 0.8]
+    annual_sales:
+      "Products with added nitrite listed in USDA's file (fdc)": [67, 67, 67]
+      "In stores for each one listed (judgment, from nca2026)": [1.5, 2.0, 3.5]
+      "Store sales per product, about the same as other cured meat (judgment)": [1.2e+6, 2.6e+6, 5.0e+6]
+      "Maker's share of the store price (censusmargins)": [0.65, 0.65, 0.65]
+  - name: Pizza, sandwiches, meals and other foods with cured meat in them
+    category: Main Dishes and Meals
+    role: minor_nonfunctional  # the supplier of the meat does most of the work
+    private_label_share: 0.23
+    ongoing_cost_share: [0.0005, 0.0025, 0.01]  # judgment: a tenth of the cost for cured meat, since it is a small part of the food
+    formulas:
+      "Products with added nitrite listed in USDA's file (fdc)": [2306, 2306, 2306]
+      "In stores for each one listed (from nca2026)": [1.3, 1.7, 2.3]
+      "Recipes per product (fop)": [0.8, 0.8, 0.8]
+    annual_sales:
+      "Products with added nitrite listed in USDA's file (fdc)": [2306, 2306, 2306]
+      "In stores for each one listed (from nca2026)": [1.3, 1.7, 2.3]
+      # The general figure for meals is $1.4 million. Prepared foods with paprika average $2.2 million.
+      "Store sales per product, dollars (from nca2026)": [9.0e+5, 1.6e+6, 2.3e+6]
+      "Maker's share of the store price (censusmargins)": [0.65, 0.65, 0.65]
+# Recipes with nitrite for each company and USDA food group in USDA's file.
+formulas_per_family: 3.1
+sources: [fdc, nca2026, meat2025, snacks2026, provisioner2019, waltons, eu2023nitrite, fsis2020, cfr424, censusmargins, oews2025, osufic, fsanz2026, canada2022, alm2024, fop]
+notes:
+  - "No known bill would do this. It tests how the model handles a rule that affects food safety."
+  - "Current USDA labeling rules treat meat cured with celery powder as 'uncured'. USDA said in 2020 that it meant to change that. The model includes a new label for every changed product, but no other effect of those rules."
+  - "Meat sliced at the deli counter ($8.4 billion a year in stores) and meat sold to restaurants are not counted, so the full cost would be higher."
+  - "The mix of company sizes is the model's general one. No check was made of who makes cured meat."

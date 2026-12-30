@@ -24,7 +24,7 @@ ADJUSTMENTS = {
     "maker_mix": "which sizes of company make the affected products",
     "product_exit": "dropping products not worth fixing",
     "rivals": "competitors winning a dropped product's sales",
-    "technical_limits": "products that cannot meet a nutrient limit",
+    "technical_limits": "products that no recipe change can bring into line",
     "turnover": "products due to be retired anyway",
     "routine": "recipe changes already planned",
     "label_cycle": "the two- to five-year redesign cycle for labels",
@@ -82,6 +82,8 @@ class Policy:
     # `formulas`: named factors, each [low, central, high], multiplied together.
     # Optional `role` replaces ingredient_role for that group.
     # Optional `sales_kept_on_exit`, [low, central, high]: see exit in parameters.yaml.
+    # Optional `cannot_change`, [low, central, high]: the share of the group's products that no recipe change
+    # can bring into line, for example because the food would not be safe. They are dropped. Needs `annual_sales`.
     # Optional `annual_sales`: factors that multiply to the affected products' yearly
     # sales in the regulated market. Needed for the expanded method's product exit.
     product_groups: tuple[dict[str, Any], ...] = ()
@@ -155,7 +157,7 @@ class Policy:
                 (self.limits or self.definition) and self.ingredient_role == BY_CUT):
             raise ValueError(f"ingredient_role must be one of {costs.ROLES}, or {BY_CUT!r} with limits or a definition")
         shares = [("ongoing_cost_share", self.ongoing_cost_share), ("label_sales_loss", self.label_sales_loss)]
-        shares += [(key, g.get(key)) for g in self.product_groups for key in ("ongoing_cost_share", "sales_kept_on_exit")]
+        shares += [(key, g.get(key)) for g in self.product_groups for key in ("ongoing_cost_share", "sales_kept_on_exit", "cannot_change")]
         for key, share in shares:
             if share is not None and not (len(share) == 3 and 0 <= share[0] <= share[1] <= share[2] < 1):
                 raise ValueError(f"{key} must be [low, central, high], from 0 up to 1")
@@ -164,6 +166,8 @@ class Policy:
         for group in self.product_groups:
             if group.get("role", self.ingredient_role) not in costs.ROLES:
                 raise ValueError(f"role must be one of {costs.ROLES}")
+            if group.get("cannot_change") and "annual_sales" not in group:
+                raise ValueError("cannot_change needs annual_sales, since those products are dropped")
         if not 0 <= self.equipment_per_recipe < float("inf"):
             raise ValueError("equipment_per_recipe cannot be negative")
         if self.compliance_months <= 0:
@@ -342,12 +346,14 @@ def _bounds(p: dict[str, float]) -> tuple[float, float, float]:
 
 
 def _groups(policy: Policy, baseline: str, dollar_year: int, rng: np.random.Generator, n: int,
-            followed: np.ndarray | None = None, product_counts: str = "fda", store_gap: float | np.ndarray = 1.0):
+            followed: np.ndarray | None = None, product_counts: str = "fda", store_gap: float | np.ndarray = 1.0,
+            technical_limits: bool = False):
     """Yield (name, category, role, size, private-label share, UPCs, formulas, mean sales per UPC,
     yearly cost share, sales kept on exit, whether a recipe change could work, share of rival products labeled).
 
     `followed` is the multiple of today's compliance that is possible (see products.multiple_needed).
     With it, products over a nutrient limit are split into those that can meet it and those that cannot.
+    `technical_limits` does the same for product groups with a `cannot_change` share.
     """
     p = load()
     per_upc = _triangular(rng, _bounds(p["formulas_per_upc"]), n)
@@ -362,9 +368,15 @@ def _groups(policy: Policy, baseline: str, dollar_year: int, rng: np.random.Gene
             if "annual_sales" in group:
                 sales = np.prod([drawn[name] for name in group["annual_sales"]], axis=0) / (formulas / per_upc)
             private = group.get("private_label_share", p["labeling"]["private_label_share"]["value"])
-            yield (group["name"], group["category"], group.get("role", policy.ingredient_role), group.get("size"),
-                   private, formulas / per_upc, formulas, sales, group.get("ongoing_cost_share"),
-                   group.get("sales_kept_on_exit"), True, 0.0, None, None)
+            cannot = np.zeros(n)
+            if technical_limits and group.get("cannot_change"):
+                cannot = _triangular(rng, tuple(group["cannot_change"]), n)
+            # A tiny floor instead of zero, so that averages per product stay defined.
+            for can, part in ((True, 1 - cannot), (False, np.maximum(cannot, 1e-9))):
+                if can or cannot.any():
+                    yield (group["name"], group["category"], group.get("role", policy.ingredient_role), group.get("size"),
+                           private, formulas * part / per_upc, formulas * part, sales, group.get("ongoing_cost_share"),
+                           group.get("sales_kept_on_exit"), can, 0.0, None, None)
         return
     ban = policy.substances and not policy.limits
     share = _triangular(rng, policy.count_adjustment or _bounds(p["ban_count_uncertainty" if ban else "prevalence_uncertainty"]), n)
@@ -567,7 +579,7 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
 
     parts = []
     for name, category, role, size, private, upcs, formulas, sales, own_share, own_kept, can_change, labeled, makers, sold_by in _groups(
-            policy, baseline, dollar_year, rng, draws, followed, product_counts, store_gap):
+            policy, baseline, dollar_year, rng, draws, followed, product_counts, store_gap, "technical_limits" in active):
         # Cost per formula at each firm size, smallest first.
         on_market = {size: 1.0} if size else costs.size_shares(split_medium="firm_sizes" in active)
         shares = measured = on_market
@@ -827,7 +839,7 @@ def sensitivity(policy: Policy, baseline: str = "incremental", dollar_year: int 
         has_sales = not policy.product_groups or any("annual_sales" in g for g in policy.product_groups)
         for key, label in ADJUSTMENTS.items():
             if (key == "shared_work" and policy.family_size == 1) or (key in ("product_exit", "rivals", "turnover", "ongoing", "responses") and not has_sales) or (
-                    key == "technical_limits" and not policy.limits) or (
+                    key == "technical_limits" and not policy.limits and not any(g.get("cannot_change") for g in policy.product_groups)) or (
                     key in ("product_exit", "responses") and policy.definition):  # these would leave no choice but the label
                 continue
             cases[f"Without {label}"] = (policy, base | {"without": (key,)})

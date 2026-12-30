@@ -878,13 +878,93 @@ Products that sell less are less often worth fixing, so more are dropped. Yearly
 
 **What it costs each year.** Rosemary extract is a common replacement. At 1,000 mg per kilogram of fat and about $40 a kilogram, it adds about 0.1% of sales in dry foods. Meat needs more. A study described by the [Institute of Food Technologists](https://www.ift.org/food-technology-magazine/reducing-oxidation-of-meat) found that rosemary at 1,500 to 2,500 parts per million did better than BHA and BHT in fresh and raw frozen sausage, and about the same in precooked sausage. The model uses 0.02% to 1.5%, most likely 0.2%. The price comes from [seller listings](https://plantin.alibaba.com/buyingguides/antioxidant-rosemary-Extract), which is weak evidence.
 
-**What this does not test.** These preservatives are not what stops harmful germs, so food safety is still untested. A ban on nitrites would test that. The case also leaves out:
+**What this does not test.** These preservatives are not what stops harmful germs, so this case does not test food safety. [Nitrites](#testing-the-model-on-nitrites) do. The case also leaves out:
 
 - *Changes already under way.* FDA says ["packaged food label data indicate BHA use has declined in recent years."](https://www.fda.gov/news-events/press-announcements/fda-launches-assessment-bha-common-food-chemical-preservative) One large cereal maker said it would [remove BHT](https://www.packagingdive.com/news/wk-kellogg-ahead-schedule-cutting-bht-chemical-preservative-cereal-packaging/827256/) by the end of 2026. There is no list of pledges to subtract, so the estimate may be too high.
 - *Packaging.* BHT can move into food from a package liner. The bill covers any amount, but labels often do not show this. That makes the estimate too low.
 - *Food thrown out* if shelf life gets shorter. Only the top of the yearly range allows for it.
 
 No published cost for this change was found to compare with.
+
+## Testing the model on nitrites
+
+**This case is theoretical.** No bill in Congress or a state was found that would ban nitrites in cured meat, as of December 2026. It is here because nitrite keeps food safe, which no other case tests.
+
+**What nitrite does.** It gives cured meat its color and taste. It also holds back *Listeria* and the germ that causes botulism. According to PubMed, a [2020 study](https://doi.org/10.1016/j.ijfoodmicro.2020.108853) of cooked ham found that 30 mg per kilogram or more stopped the botulism germ, while "total removal of nitrite allowed outgrowth and toxin production during storage." A [2023 study](https://doi.org/10.1038/s41538-023-00228-9) found that *Listeria* grew faster without nitrite for about three weeks. Other studies found some [replacements](https://doi.org/10.3390/microorganisms12050914) that worked in ham.
+
+**The rule on celery powder decides the cost.** Celery powder supplies the same nitrite from a vegetable. Meat cured with it is sold as "uncured". So there are two versions:
+
+| | Products | One-time | Each year after |
+|---|---|---|---|
+| Ban on added nitrite and nitrate. Celery powder allowed | 12,000 | $0.4B ($0.2B to $0.8B) | $0.4B ($0.2B to $0.7B) |
+| Ban on every source | 15,000 | $1.1B ($0.6B to $2.0B) | $0.9B ($0.4B to $1.5B) |
+
+In the second, competitors would also win about $1.1B in profit from dropped products. That is not in the total. FDA's method gives $2.6B and $11.4B.
+
+**Almost all US cured meat uses one or the other.** In USDA's file, by product name:
+
+| | Added nitrite | Celery or another vegetable | Neither listed |
+|---|---|---|---|
+| Bacon | 87% | 10% | 3% |
+| Hot dogs | 78% | 16% | 6% |
+| Ham | 67% | 20% | 13% |
+| Pepperoni, salami and other dried or fermented meat | 62% | 17% | 21% |
+| Jerky and meat sticks | 56% | 22% | 22% |
+
+Some in the last column are misspelled labels, fresh cuts or other foods. Prosciutto is an exception, since much of it is only pork and salt. Nitrite-free ham and bacon are sold in [France](https://www.saveur.com/food/france-reducing-nitrites-in-meat/) and the [UK](https://foodservicefootprint.com/is-the-future-of-ham-and-bacon-nitrite-free/), so it can be done for some products. Estimates of their share there disagree widely.
+
+### How many products, and their sales
+
+FDA's count could not be used, because it [leaves out meat](#fdas-count-leaves-out-meat). So the model starts from products in USDA's file and scales up.
+
+- *Cured meat.* Stores have 2.2 to 2.8 products with paprika for each one in USDA's file, among bacon, sausage and hot dogs. The model uses 2.5, from 1.8 to 4. All bacon, sausage and hot dogs in stores, whatever they contain, give 7 to 9. Most of those sell very little. Using 7.4 for every group would put the one-time costs at $1.0B and $2.2B, and yearly costs 8% to 15% higher.
+- *Foods with cured meat in them,* such as pizza. The model uses 1.7, between the ratios for prepared foods and for all food.
+- *Sales* of bacon, lunch meat, sausage, hot dogs and ham come from [store data](https://micausa.org/sites/default/files/content-files/Meat%20Market%20Insights/October_2025_210Analytics_Circana_HP_Meat_update.pdf), times the share of products that list nitrite. If big brands use it more than small ones, that is too low.
+
+### What replacing it costs each year
+
+These are shares of maker sales for bacon, ham and similar meat. Other foods get less. All are rough.
+
+- *Celery powder:* 1% to 6%, most likely 2.5%. A meat scientist said the gap with sodium nitrite is ["pennies versus dollars per pound."](https://www.provisioneronline.com/articles/107595-cleaning-up-the-ingredients-label-of-meat-products) Small-lot prices of [about $35 a pound](https://waltons.com/celery-powder-25-lb/) give 5% to 7%. Large buyers should pay much less, but no bulk price was found.
+- *No nitrite at all:* 2% to 15%, most likely 6%. That adds up a replacement ingredient (2.5%), more food thrown out, and high-pressure treatment for a third of products. UK nitrite-free ham and bacon keeps [around 25 days, compared with 30 to 35](https://foodservicefootprint.com/is-the-future-of-ham-and-bacon-nitrite-free/). High-pressure treatment ["adds 15-20 cents per pound"](https://www.foodengineeringmag.com/articles/96804-hpp-gets-an-official-voice), according to an equipment maker in 2017.
+
+### Products that could not be made safe
+
+A policy can now give the share of a group's products that no recipe would bring into line. They are dropped. For a ban on every source, the model uses 10% of chilled cured meat (0% to 30%), 5% of jerky and 40% of canned meat. Canned meat is highest because salt, nitrite and heating [work together](https://agris.fao.org/search/ar/records/65dfdfd50f3e94b9e5dd1df9) to keep it safe.
+
+**These shares are judgments.** No study was found that measures them. They matter:
+
+| Share with no safe recipe, in every group | One-time | Each year after |
+|---|---|---|
+| None | $0.9B | $1.0B |
+| 10% | $1.0B | $0.9B |
+| 30% | $1.4B | $0.7B |
+| 50% | $1.7B | $0.5B |
+
+Yearly costs fall because dropped products no longer need a replacement. The model also assumes competitors win most of a dropped product's sales. If a whole kind of food went, they would win less, and the cost would be higher. At the top of the model's range for that, the one-time cost is $1.5B.
+
+### What it leaves out
+
+- Meat sliced at the deli counter, about [$8.4 billion a year](https://www.provisioneronline.com/articles/119223-consumers-favoring-pre-sliced-deli-meat), and meat sold to restaurants. Both would raise the cost.
+- Lost sales if shoppers dislike gray ham, and losses to hog farmers. In 1979 a meat company executive said a ban on nitrite in bacon would cost hog producers "at least 500 million dollars" a year. The speech is in the [Congressional Record](https://www.govinfo.gov/content/pkg/GPO-CRECB-1979-pt19/pdf/GPO-CRECB-1979-pt19-2-3.pdf). It gave no method.
+- New equipment, beyond what the price per pound covers.
+- Changes to USDA's own rules. It already lets products such as hot dogs be made without nitrite if they are [called "Uncured"](https://www.ecfr.gov/current/title-9/section-319.2). Its [bacon rules](https://www.ecfr.gov/current/title-9/section-424.22) set an amount of nitrite.
+- Health effects in either direction: less nitrite, and possibly more illness from germs.
+- Who makes these products. The mix of company sizes is the model's general one.
+
+**No benchmark was found.** The EU cut its limits in 2025 but did not publish a cost that could be found. No federal cost estimate from the 1970s debate was found either.
+
+## FDA's count leaves out meat
+
+FDA's count of 322,000 products covers only food that FDA regulates. For processed fish, meat and eggs, [its analysis says](https://www.fda.gov/media/185202/download) that means "vegetable-based meat alternatives, fish except for catfish, and some egg products." USDA regulates most other meat. USDA's food safety agency counted about [98,000 labels](https://www.govinfo.gov/content/pkg/FR-2024-03-18/pdf/2024-05479.pdf) for meat, poultry and egg products in 2022, which includes fresh meat.
+
+This was found while building the nitrite case. It affects other cases too:
+
+- **Too low:** the sodium targets and the ultra-processed label, which would cover meat. In USDA's file, 58% of processed fish, meat and egg products and 37% of meals list meat. If FDA's count leaves out every product that lists meat, about 40,000 are missing, or 13% more than are counted. That is a rough upper figure, since FDA regulates some foods with a little meat in them.
+- **Maybe too low:** H.R. 10913. In USDA's file, 28% of the products it affects list meat. The same rough method suggests up to 3,700 more, on top of 12,000. Whether the bill would reach food that USDA regulates is a legal question.
+- **Not affected:** the dye bans, which are matched to store data that include meat, the school rule, and FDA's Nutrition Info box, which covers only FDA's foods.
+
+It is not fixed yet, because it changes the count behind several results.
 
 ## Overlapping laws
 
