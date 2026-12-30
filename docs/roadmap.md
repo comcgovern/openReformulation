@@ -75,7 +75,7 @@ The model already knows what a change costs at each size of company. It does not
 | Product counts | FDA's count includes discontinued products. Only dyes have been checked against sales | Test the same correction on other ingredients |
 | How companies respond to state laws | Depends on the cost of a separate version, which is a judgment | Accounts from companies that sell state versions |
 | Sales kept after dropping a product | From peanut butter. Moves the dye estimate by 6% to 8% either way | The same study for other foods |
-| Sales lost to an ultra-processed label | No study of real sales. Moves the one-time cost from $1.9B to $5.1B | A study of real purchases |
+| Sales lost to an ultra-processed label | No study of real sales. Moves the one-time cost from $1.7B to $4.9B | A study of real purchases |
 | Which foods could avoid that label | A rule of thumb: at least 1 in 20 products does today | Food science evidence by food |
 | School product counts | Mostly judgments | Published district bids and state contracts |
 | Chance of failure | A judgment: 25% extra work. In a [UK industry survey](https://www.fdf.org.uk/fdf/resources/publications/reports/operational-realities-of-healthier-product-innovation/), 69% of companies had a reformulated product fail to launch or be pulled | A failure rate per project |

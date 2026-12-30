@@ -143,10 +143,11 @@ with st.sidebar:
     policy = policy.with_(compliance_months=months)
     if policy.definition and months > 12:
         default = load()["labeling"]["late_share"]
-        late = st.slider("Labels left to the last year (%)", 0, 100, (round(100 * default["low"]), round(100 * default["high"])),
+        late = st.slider("Labels done in a hurry in the last year (%)", 0, 100, (round(100 * default["low"]), round(100 * default["high"])),
                          key=f"late-{preset}",
-                         help="Labels done early can wait for a redesign already planned, which costs far less. The range comes from "
-                              "how fast FDA's 2016 Nutrition Facts label spread. Canada's government assumed 100%.")
+                         help="Labels done early can wait for a redesign already planned, which costs far less. The top "
+                              "of the range comes from how fast FDA's 2016 Nutrition Facts label spread. The rest is judgment, since "
+                              "some late labels were part of a planned redesign. Canada's government assumed 100%.")
         low, high = late[0] / 100, late[1] / 100
         policy = policy.with_(late_label_share=(low, min(max(low, default["value"]), high), high))
     if not policy.definition and months > 12:

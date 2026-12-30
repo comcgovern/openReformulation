@@ -52,7 +52,7 @@ The last column shows what the dye ban's one-time cost ($1.9B) would be without 
 | A required change can rarely be combined with one already planned. | About 4% of recipes change each year anyway. | *Planned changes.* Part of the cost is saved for those recipes. See [below](#recipe-changes-already-planned). | $1.9B |
 | Companies face no lasting costs. | New ingredients can cost more every year. | *Yearly costs in the choice to keep a product.* A yearly cost the company cannot recover makes a product worth less. | $1.9B |
 | A company can only reformulate, or drop the product if the user says so. | Companies also make separate versions, add warnings, or keep sales on their other products. | *Other responses.* See [below](#what-companies-can-do). | $2.0B |
-| Companies use the whole period, so with two years' notice national brands fold every new label into a planned redesign. | About half of labels are changed later than an even pace would put them. | *Late labels.* 10% to 60% of labels, most likely 50%, are left to the last year. See [below](#when-companies-change-their-labels). | $1.9B |
+| Companies use the whole period, so with two years' notice national brands fold every new label into a planned redesign. | Many labels are changed later than an even pace would put them. | *Late labels.* 0% to 60% of labels, most likely 30%, are done in a hurry in the last year. See [below](#when-companies-change-their-labels). | $1.9B |
 
 The firm-size and turnover changes barely move the total, because they mostly affect products that would be dropped anyway. Some of the others matter more for other laws. Without the other responses, West Virginia's ban would cost $98M instead of $64M.
 
@@ -323,7 +323,7 @@ For sugar, the UK gives a test. Its government asked companies to cut sugar by 2
 
 FDA sets separate limits for 163 kinds of food, and USDA's file has one group for all cheese. So the model sorts products by name into 103 finer types that follow FDA's list, such as parmesan, bagels or hot sauce. In a random sample of 150, about 92% were sorted correctly, and the most common errors were then fixed. Where a name does not settle it, which happens for about a quarter of products in the mixed groups, the limit for the whole group applies. An earlier version used only USDA's groups. The total hardly moved, but which products count changed: parmesan is no longer judged as ordinary cheese.
 
-**Average targets.** FDA also sets a lower target for the average of each food. Meeting it raises the count from about 41,000 products to 68,000 and doubles the cost, to $4.1B. The model assumes the saltiest products are cut until the average is met, which touches the fewest products. FDA weights its averages by sales. The label data have no sales, so the model's are simple averages.
+**Average targets.** FDA also sets a lower target for the average of each food. Meeting it raises the count from about 41,000 products to 68,000 and doubles the cost, to $4.0B. The model assumes the saltiest products are cut until the average is met, which touches the fewest products. FDA weights its averages by sales. The label data have no sales, so the model's are simple averages.
 
 **Cost rises fast as limits tighten:**
 
@@ -355,13 +355,15 @@ A new label costs about $14,000 on its own, but only $2,300 if it is folded into
 - *Products* come from USDA's file, using `scripts/label_timing.py`. The three figures use records updated in the past 6, 12 and 3 months. In that file too, companies had switched at least one product well before most of their products.
 - Label Insight, a data company, put it at [nearly 1 in 10 products](https://ers.usda.gov/sites/default/files/_laserfiche/publications/112646/ERR-345.pdf) by early 2018. USDA's file gives 8% to 17%.
 
-**How the model uses it.** At an even pace over the 43 months, 28% of labels would change in the last year. The count was 34% for brands and 45% to 72% for products. Taking out the even pace leaves about 10% to 60% that waited, most likely 50%. The model charges those as if they had 12 months. The rest have the whole period. This applies to every policy with more than a year to comply, and can be changed in the app for label rules.
+**How the model uses it.** At an even pace over the 43 months, 28% of labels would change in the last year. The count was 34% for brands and 45% to 72% for products. Taking out the even pace leaves about 10% to 60% that waited, most likely 50%.
+
+But some of those were probably part of a redesign planned for that year, and cost no more. So the model charges 0% to 60%, most likely 30%, as if they had 12 months. Moving the middle from 50% to 30% is a judgment. The rest have the whole period. This applies to every policy with more than a year to comply, and can be changed in the app for label rules.
 
 **Three cautions:**
 
 - FDA moved the deadline. It was July 2018 until an extension was proposed in 2017. Some companies probably paused, so a fixed date might show less waiting.
 - Small companies had an extra year, so some that look late were not.
-- A label changed in the last year may still have been part of a planned redesign, and then it cost no more. No data show which were. The model charges all of the excess as late, so its label costs may be too high.
+- A label changed in the last year may still have been part of a planned redesign, and then it cost no more. No data show which were.
 
 **What research on deadlines says.** It supports some delay, but not that everyone waits:
 
@@ -404,7 +406,7 @@ RTI's rush cost matters more here. It charges 1.75 to 3 times as much for recipe
 
 A policy can require a label on the front of the package, for every product or for those that meet a definition. Three are built in. The third, Canada's, is a [test of the model](#testing-the-model-on-canada).
 
-**FDA's proposed Nutrition Info box (2025).** Every product gets a new label. FDA put this at [$1.3 billion](https://www.fda.gov/media/185202/download), or $0.9 to $1.8 billion, in 2023 dollars. The model's FDA method gives $1.0 billion in the same dollars. The expanded method gives $1.6 billion in 2025 dollars, because it assumes some companies start late. The gap in the FDA method is mostly store brands, whose labels are harder to change on schedule. The model counts 23% of products as store brands, from USDA's file. FDA used shares from its labeling model that it did not publish. The model leaves out recipe changes made to escape a "high" rating.
+**FDA's proposed Nutrition Info box (2025).** Every product gets a new label. FDA put this at [$1.3 billion](https://www.fda.gov/media/185202/download), or $0.9 to $1.8 billion, in 2023 dollars. The model's FDA method gives $1.0 billion in the same dollars. The expanded method gives $1.4 billion in 2025 dollars, because it assumes some labels are done in a hurry. The gap in the FDA method is mostly store brands, whose labels are harder to change on schedule. The model counts 23% of products as store brands, from USDA's file. FDA used shares from its labeling model that it did not publish. The model leaves out recipe changes made to escape a "high" rating.
 
 **A label on ultra-processed foods.** This one is theoretical. No one has proposed it.
 
@@ -423,9 +425,9 @@ The agencies say the definition is for research. According to [Covington](https:
 
 | Reading | What counts | Products covered | One-time cost | Each year after |
 |---|---|---|---|---|
-| As drafted (base case) | Certified colors, low-calorie sweeteners, preservatives, flavors, emulsifiers, thickeners and other texture additives, sugars and syrups, spices, plain starch | 81% | $2.6B | $1.6B |
-| Spices exempt | The same, without spices, herbs and natural flavors | 78% | $2.6B | $1.8B |
-| Additives only | The same, without sugars, spices and plain starch | 72% | $2.7B | $2.0B |
+| As drafted (base case) | Certified colors, low-calorie sweeteners, preservatives, flavors, emulsifiers, thickeners and other texture additives, sugars and syrups, spices, plain starch | 81% | $2.4B | $1.6B |
+| Spices exempt | The same, without spices, herbs and natural flavors | 78% | $2.5B | $1.8B |
+| Additives only | The same, without sugars, spices and plain starch | 72% | $2.6B | $2.0B |
 
 Covering fewer foods does not lower the cost, because more companies then find it possible to escape the label.
 
@@ -453,10 +455,10 @@ A company can carry the label, change the recipe to avoid it, or drop the produc
 
 | Labeled products sell | One-time cost | Each year after | Sales reformulated |
 |---|---|---|---|
-| The same | $1.9B | none | 0% |
-| 5% less | $2.0B | $0.02B | 6% |
-| 10% less | $2.4B | $1.2B | 17% |
-| 26% less | $5.1B | $3.7B | 35% |
+| The same | $1.7B | none | 0% |
+| 5% less | $1.8B | $0.02B | 6% |
+| 10% less | $2.2B | $1.2B | 17% |
+| 26% less | $4.9B | $3.7B | 35% |
 
 **Lost sales are not in the total.** When a label moves shoppers from one cereal to another, one company's loss is another's gain. In the base case labeled products lose about $3.5B in profit over their lives. The model shows this separately. It assumes people still buy as much cereal, which is what Barahona et al. found in Chile. Once most rivals carry the label too, a labeled product loses less compared with today, but escaping the label is still worth as much.
 
@@ -464,7 +466,7 @@ A company can carry the label, change the recipe to avoid it, or drop the produc
 
 ### Comparison with the Chicago estimate
 
-[Philipson, Fisher and Zhang](https://bpb-us-w2.wpmucdn.com/voices.uchicago.edu/dist/d/3128/files/2026/10/Economic-Costs-of-UPF-Labels-Oct-18th.pdf) (October 2026) estimated a similar label before the federal draft came out. They got $14.2 billion a year, or $6.7 to $7.7 billion at first-year rates of change. This model gives $1.4 billion a year on the same terms (10 years at 3%), with a range of $0.2 to $4.1 billion. Two things explain most of the gap:
+[Philipson, Fisher and Zhang](https://bpb-us-w2.wpmucdn.com/voices.uchicago.edu/dist/d/3128/files/2026/10/Economic-Costs-of-UPF-Labels-Oct-18th.pdf) (October 2026) estimated a similar label before the federal draft came out. They got $14.2 billion a year, or $6.7 to $7.7 billion at first-year rates of change. This model gives $1.3 billion a year on the same terms (10 years at 3%), with a range of $0.2 to $4.1 billion. Two things explain most of the gap:
 
 - **Cost per recipe.** They use FDA's $1.2 million. This model's average is about $275,000. [Why](#why-rtis-costs-are-high)
 - **How many recipes change.** They apply Chile's rate, 26% of labeled products, to all of about 260,000 recipes. That rate comes from [a study](https://doi.org/10.1186/s12916-025-03878-6) (via PubMed) of "the best-selling packaged foods and beverages". This model has about 1% of products changing, but they hold 19% of sales. The two may be closer than they look, since both say it is best sellers that change.
@@ -526,12 +528,12 @@ In millions of 2025 US dollars:
 | | Labels | Recipes | One-time total |
 |---|---|---|---|
 | Health Canada | $990 | $920 | $1,910 |
-| Model | $201 | $9 | $232 ($130 to $384) |
+| Model | $172 | $9 | $199 ($104 to $347) |
 | Model, if every company leaves labels to the last year | $351 | $10 | $415 ($261 to $620) |
 | Model, if none do | $85 | $9 | $103 ($52 to $192) |
-| Model, if labeled products sell up to 26% less, as in Chile | $195 | $104 | $332 ($164 to $738) |
+| Model, if labeled products sell up to 26% less, as in Chile | $167 | $103 | $300 ($136 to $703) |
 
-The model is about an eighth of Health Canada's figure. Cost per recipe is not the reason: Health Canada used about $100,000, close to the model's.
+The model is about a ninth of Health Canada's figure. Cost per recipe is not the reason: Health Canada used about $100,000, close to the model's.
 
 **Recipes.** Health Canada multiplied its cost by 9,205 products. The model finds that most products sell too little to repay a new recipe. It puts the typical one at about $28,000 a year in Canada. That is a rough figure, scaled from US sales by population.
 
@@ -541,10 +543,10 @@ The model is about an eighth of Health Canada's figure. Cost per recipe is not t
 |---|---|
 | Health Canada: 46,023 products at $21,600 | 994 |
 | The model's cost for a label changed on its own, about $14,000 | 653 |
-| Over half of labels changed during a redesign that was coming anyway | 314 |
-| Products due to be retired, or not worth relabeling, left out | 208 |
+| Most labels changed during a redesign that was coming anyway | 267 |
+| Products due to be retired, or not worth relabeling, left out | 179 |
 
-**Timing is the biggest step.** Health Canada assumed companies would "opt to wait until the final year" to use up old labels. The model has about 40% of labels waiting on average, based on [what US companies did](#when-companies-change-their-labels). No data on when Canadian labels changed was found.
+**Timing is the biggest step.** Health Canada assumed companies would "opt to wait until the final year" to use up old labels. The model has 30% of labels done in a hurry on average, based on [what US companies did](#when-companies-change-their-labels). No data on when Canadian labels changed was found.
 
 Health Canada's unit cost is also the top of its range, which starts at C$13,473. An [earlier draft](https://gazette.gc.ca/rp-pr/p1/2018/2018-02-10/html/reg2-eng.html) explains that it averaged what industry submitted, then gave extra weight to the higher answers.
 
@@ -552,8 +554,8 @@ Health Canada's unit cost is also the top of its range, which starts at C$13,473
 
 - **Turnover holds up.** The observatory found 45% of products gone after about 4.8 years, or 12% a year. The model uses 9%. Those that left held 6% of sales, which supports treating them as low sellers. Using 12% moves the estimates by less than 10%, so 9% stays.
 - **Routine recipe changes may be too low.** In the Toronto study, sodium changed in 17.8% of products over three years, or about 6% a year. The model uses 4%, from 2% to 8%. Some of those changes could be new lab results or rounding, so 4% stays. At 6%, no estimate tested moves by more than 3%.
-- **The ultra-processed label may be too high.** It assumes labeled products sell up to 26% less, from Chile. Canada's 0 to 8% would cut it from $2.6B to $2.0B, with yearly costs most likely near zero. The base case still uses Chile, because Canada's data cover less than four months after the deadline.
-- **Late label work now counts.** This case raised the question. Counting it lifted the ultra-processed label from $1.8B to $2.6B. If every company waited, it would be $3.8B.
+- **The ultra-processed label may be too high.** It assumes labeled products sell up to 26% less, from Chile. Canada's 0 to 8% would cut it from $2.4B to $1.8B, with yearly costs most likely near zero. The base case still uses Chile, because Canada's data cover less than four months after the deadline.
+- **Late label work now counts.** This case raised the question. Counting it lifted the ultra-processed label from $1.8B to $2.4B. If every company waited, it would be $3.8B.
 
 This should be rerun when the observatory's next survey comes out.
 
@@ -561,7 +563,7 @@ This should be rerun when the observatory's next survey comes out.
 
 A product that breaks two rules can be changed once for both. The model can combine two national laws and count each product once, using the harder of the two changes. Both are treated as due at the sooner deadline.
 
-The dye ban and the sodium targets overlap little. Together they cost about $5.1B, against $5.3B for separate estimates on the same assumptions, a saving of 4%. Those figures use general assumptions on product counts and sales, so they are higher than the dye ban's own estimate. Laws aimed at the same foods would overlap more.
+The dye ban and the sodium targets overlap little. Together they cost about $5.04B, against $5.27B for separate estimates on the same assumptions, a saving of 4%. Those figures use general assumptions on product counts and sales, so they are higher than the dye ban's own estimate. Laws aimed at the same foods would overlap more.
 
 ## Two baselines
 
@@ -626,5 +628,5 @@ The front-of-package *labeling* total was not reproduced exactly: $1.0B against 
 14. **The three levels of difficulty are RTI's.** They were written for swapping an ingredient. Using them for nutrient cuts is a stretch.
 15. **Some foods cannot meet a limit at any price.** The model treats every cut as possible. For cookies and candy, that is doubtful. The app and command line warn when a limit looks out of reach.
 16. **Matching by name makes mistakes.** About 1 in 12 products in a hand check was put in the wrong food type.
-17. **How many companies leave labels to the last year is uncertain.** The figure comes from one US rule whose deadline moved. For the ultra-processed label, the one-time cost would be $1.8B if none waited and $3.8B if all did.
+17. **How many labels are done in a hurry is uncertain.** The top of the range comes from one US rule whose deadline moved. The rest is judgment. For the ultra-processed label, the one-time cost would be $1.8B if none waited and $3.8B if all did.
 18. **Rushed recipe work is left out of the base estimate.** Companies finish recipe changes late, but no data show whether that costs more. If 60% of the work were rushed, the sodium scenario would cost $3.4B, not $2.0B.
