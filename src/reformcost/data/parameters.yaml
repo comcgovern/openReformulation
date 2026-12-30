@@ -332,8 +332,16 @@ front_label:
 
 prevalence_uncertainty: {low: 0.7, value: 1.0, high: 1.3, source: model, grade: D, note: "Multiplier on the share of products affected. FoodData Central is voluntary, not sales weighted, and lags the market. For dyes, where scanner data exist, the unadjusted count is about 40% too high, so counts for other rules may be overstated too. The low end reflects that. The high end is judgment."}
 
-# Used only as a sensitivity test.
-scanner_products: {value: 1050000, source: nca2026, grade: C, note: "Food and drink products with store sales in 2025. Worked out from the report's 27,253 products with Red 40, which it calls 2.6% of the total. FDA's count is 322,326. Many of the others probably sell very little. If all were affected at the same rate, a rule on most foods would cost much more."}
+# A second count of products, from 2025 store data, shown next to FDA's count.
+store_counts:
+  source: nca2026
+  grade: C
+  note: "Packaged foods with store sales in 2025, worked out from the report's counts and percentages by kind of food (Tables B3 and B4). Its total, about 1.03 million, also covers alcohol, fresh meat, produce, sports nutrition and combination packs. Those are left out. FDA's count is kept for beverages, packaged produce, and processed fish, meat and eggs, where the report mixes them with alcohol or fresh food. The two sources group foods differently, so some of FDA's categories are combined."
+  groups:
+    - {products: 280900, categories: [Bakery, Breakfast Cereal, Confectionary/Dessert/Sweeteners and Sugars]}
+    - {products: 183000, categories: [Snacks and Soup, Main Dishes and Meals]}
+    - {products: 61400, categories: [Dairy]}
+    - {products: 59300, categories: [Dressings/Sauce/Seasoning/Savory and Sweet Spreads]}
 
 # A company will not spend more to keep a product than the product is worth to it.
 # This block puts a value on keeping a product; see docs/methodology.md, "Product exit".

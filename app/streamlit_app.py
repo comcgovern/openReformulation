@@ -52,8 +52,8 @@ def money(value: float) -> str:
 
 
 @st.cache_data(show_spinner="Running the model")
-def run(policy: Policy, baseline: str, method: str, year: int, changes: dict):
-    return estimate(policy, baseline, year, method=method, step_changes=changes)
+def run(policy: Policy, baseline: str, method: str, year: int, changes: dict, counts: str = "fda"):
+    return estimate(policy, baseline, year, method=method, step_changes=changes, product_counts=counts)
 
 
 @st.cache_data(show_spinner="Testing assumptions")
@@ -251,6 +251,21 @@ ongoing = result.summary().loc["ongoing"]
 cols[2].metric("Added cost each year after", money(ongoing["median"]) if ongoing["median"] else "None" if policy.definition else "Not counted")
 upcs = result.counts["upcs"]
 cols[3].metric("Products affected", f"{round(upcs, -3 if upcs >= 10_000 else -1):,.0f}")
+
+if not policy.has_own_counts:
+    st.write("**How many products are on the market?** The figures above use FDA's count. Store sales data point to about twice as many "
+             "packaged foods.")
+    rows = []
+    for label, counts in (("FDA's count (used above)", "fda"), ("Store data, 2025", "store")):
+        found = run(policy, baseline, method, year, changes, counts)
+        cost, yearly = found.summary().loc["total"], found.summary().loc["ongoing", "median"]
+        number = found.counts["upcs"]
+        rows.append({"Count": label, "Products affected": f"{round(number, -3 if number >= 10_000 else -1):,.0f}",
+                     "One-time cost": money(cost["median"]), "5th to 95th percentile": f"{money(cost['p5'])} to {money(cost['p95'])}",
+                     "Each year after": money(yearly) if yearly else "None" if policy.definition else "Not counted"})
+    st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch")
+    st.caption("The second row assumes the extra products are affected as often as the rest and share the same total sales. That "
+               "may be too many: for synthetic dyes, stores sold fewer affected products than even FDA's count implies.")
 
 other = "fda" if method == "expanded" else "expanded"
 alternative = run(policy, baseline, other, year, changes).summary().loc["total", "median"]

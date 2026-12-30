@@ -36,8 +36,8 @@ FIXABLE = {
     "loss_multiple": ("exit", "loss_multiple"), "sales_spread": ("exit", "sales_spread"),
     "lost_to_industry": ("exit", "lost_to_industry"), "pass_through": ("ongoing", "pass_through"),
     "peer_multiple": ("technical_limit", "peer_multiple"),
-    "product_count": None,  # products on the market, as a multiple of FDA's count, with total sales unchanged
 }
+PRODUCT_COUNTS = ("fda", "store")
 LAST_YEAR = 12  # months before the deadline that count as late for label work
 # What a company can do with a product. Keys of Result.by_response.
 RESPONSES = {
@@ -174,6 +174,11 @@ class Policy:
         return self.products_on_market / sum(v["upcs"] for v in load()["categories"]["values"].values())
 
     @property
+    def has_own_counts(self) -> bool:
+        """Whether the policy sets its own count of products or their sales, so that no other count applies."""
+        return bool(self.product_groups or self.count_adjustment or self.products_on_market or self.retail_sales_per_upc)
+
+    @property
     def active_limits(self) -> tuple[dict[str, Any], ...]:
         if self.meet_averages:
             return self.limits
@@ -267,7 +272,7 @@ def _bounds(p: dict[str, float]) -> tuple[float, float, float]:
 
 
 def _groups(policy: Policy, baseline: str, dollar_year: int, rng: np.random.Generator, n: int,
-            followed: np.ndarray | None = None, product_count: float = 1.0):
+            followed: np.ndarray | None = None, product_counts: str = "fda"):
     """Yield (name, category, role, size, private-label share, UPCs, formulas, mean sales per UPC,
     yearly cost share, sales kept on exit, whether a recipe change could work, share of rival products labeled).
 
@@ -315,7 +320,7 @@ def _groups(policy: Policy, baseline: str, dollar_year: int, rng: np.random.Gene
         retail = None
         if policy.retail_sales_per_upc:
             retail = policy.retail_sales_per_upc.get(category, policy.retail_sales_per_upc["default"])
-        sales = np.full(n, costs.sales_per_upc(category, dollar_year, retail) * policy.market_size / policy.count_scale / product_count)
+        sales = np.full(n, costs.sales_per_upc(category, dollar_year, retail) * policy.market_size / policy.count_scale)
         # No more products can be affected than there are.
         upcs = upcs * (np.minimum(share, 1 / in_category[category]) if policy.definition else share)
         labeled = np.average(rows["labeled"], weights=rows["upcs"])
@@ -326,15 +331,16 @@ def _groups(policy: Policy, baseline: str, dollar_year: int, rng: np.random.Gene
             # A tiny floor instead of zero, so that averages per product stay defined.
             parts = [(can, np.maximum(upcs * share_of, 1e-9)) for can, share_of in ((True, able), (False, 1 - able)) if share_of.any()]
         for can, count in parts:
-            count = count * product_count
-            yield category, category, role, None, private, count, count * per_upc, sales, None, None, can, labeled
+            # A higher count of products spreads the same total sales over more of them.
+            more = costs.store_count_ratio(category) if product_counts == "store" else 1.0
+            yield category, category, role, None, private, count * more, count * more * per_upc, sales / more, None, None, can, labeled
 
 
 def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2025,
              draws: int = 10_000, seed: int = 0, method: str = "expanded",
              without: tuple[str, ...] = (),
              step_changes: dict[str, dict[str, dict[str, float]]] | None = None,
-             fixed: dict[str, float] | None = None) -> Result:
+             fixed: dict[str, float] | None = None, product_counts: str = "fda") -> Result:
     """Estimate compliance cost: one-time, and per year once the rule is in force.
 
     method="fda": every affected product is reformulated and every formula costs
@@ -364,6 +370,10 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
     fixed holds an uncertain input at one value, to test how much it matters: {"loss_multiple": 0.25}.
     See FIXABLE for the names.
 
+    product_counts="fda" uses FDA's count of products on the market. "store" uses a count from 2025
+    store data, about twice as high, with the same total sales and the same share of products
+    affected. Policies with their own counts accept only "fda" (see has_own_counts).
+
     Unit-cost uncertainty is drawn once per simulation and applied to every
     product. The question is whether the unit cost is right on average, so errors
     are shared; drawing them independently would make the range far too narrow.
@@ -379,7 +389,9 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
         raise ValueError(f"Cannot fix {sorted(unknown)}; expected {sorted(FIXABLE)}")
     if any(not value > 0 for value in fixed_at.values()):
         raise ValueError("Values in fixed must be positive")
-    if "product_count" in fixed_at and (policy.product_groups or policy.count_adjustment or policy.products_on_market):
+    if product_counts not in PRODUCT_COUNTS:
+        raise ValueError(f"product_counts must be one of {PRODUCT_COUNTS}")
+    if product_counts == "store" and policy.has_own_counts:
         raise ValueError("This policy already has its own count of products")
     active = set(ADJUSTMENTS) - set(without) if method == "expanded" else set()
     rng = np.random.default_rng(seed)
@@ -470,7 +482,7 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
 
     parts = []
     for name, category, role, size, private, upcs, formulas, sales, own_share, own_kept, can_change, labeled in _groups(
-            policy, baseline, dollar_year, rng, draws, followed, fixed_at.get("product_count", 1.0)):
+            policy, baseline, dollar_year, rng, draws, followed, product_counts):
         # Cost per formula at each firm size, smallest first.
         shares = {size: 1.0} if size else costs.size_shares(split_medium="firm_sizes" in active)
         unit = {k: unit_cost(role, category, k) for k in shares}
@@ -569,7 +581,10 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
                             load()["front_label"]["checking"]["dollar_year"], dollar_year) for k in ("low", "value", "high")), draws)
         for part in parts:  # products that need no label are checked too, and counted with their category
             covered = sum(other["upcs"] for other in parts if other["group"] == part["group"])
-            part["checking"] = check * load()["categories"]["values"][part["group"]]["upcs"] * policy.count_scale * fixed_at.get("product_count", 1.0) * part["upcs"] / covered
+            on_market = load()["categories"]["values"][part["group"]]["upcs"] * policy.count_scale
+            if product_counts == "store":
+                on_market *= costs.store_count_ratio(part["group"])
+            part["checking"] = check * on_market * part["upcs"] / covered
             part["total"] = part["total"] + part["checking"]
     for part in parts:
         part["dropped_sales"] = part["sales"] * part["sold"].get("leave", 0)
@@ -689,15 +704,12 @@ def sensitivity(policy: Policy, baseline: str = "incremental", dollar_year: int 
                 p = load()[FIXABLE[name][0]][FIXABLE[name][1]]
                 for end, value in (("low", p["low"]), ("high", p["high"])):
                     cases[f"{label}: {end} end ({value:g})"] = (policy, base | {"fixed": {name: value}})
-        if not (policy.product_groups or policy.count_adjustment or policy.products_on_market):
-            counted = load()["scanner_products"]["value"]
-            many = counted / sum(v["upcs"] for v in load()["categories"]["values"].values())
-            cases[f"If {counted / 1e6:.2f} million products are on the market, not 0.32 million"] = (
-                policy, base | {"fixed": {"product_count": many}})
         if policy.market_share < 1:
             cases["If the law covered the whole country"] = (policy.with_(market_share=1.0), base)
         if not policy.equipment_per_recipe:
             cases["With $25,000 of equipment per recipe"] = (policy.with_(equipment_per_recipe=25_000.0), base)
+    if not policy.has_own_counts:
+        cases["Count of products from store data"] = (policy, base | {"product_counts": "store"})
     if policy.substances or policy.product_groups:  # there are no pledge data for nutrients
         other = "gross" if baseline == "incremental" else "incremental"
         cases[f"Baseline: {other}"] = (policy, base | {"baseline": other})

@@ -805,20 +805,35 @@ The front-of-package *labeling* total was not reproduced exactly: $1.0B against 
 
 ## How many products there are
 
-The model starts from FDA's count of 322,326 products. RTI's [2026 report](https://candyusa.com/wordpress/wp-content/uploads/2026/07/Natural-Colorant-Roadmap_Digital.pdf) for the candy industry used 2025 store data. It found 27,253 products with Red 40, which it calls 2.6% of the total. That implies about 1.05 million. FDA warns that its source is "not a complete census of UPCs in the food marketplace" ([page source](https://www.fda.gov/media/185202/download)). Whether that explains the whole gap is not known.
+The model starts from FDA's count of 322,326 packaged foods. FDA warns that its source is "not a complete census of UPCs in the food marketplace" ([page 14](https://www.fda.gov/media/185202/download)). RTI's [2026 report](https://candyusa.com/wordpress/wp-content/uploads/2026/07/Natural-Colorant-Roadmap_Digital.pdf) for the candy industry gives a second count, from 2025 store sales. The app, the command line and the README show results with both.
 
-The dye ban already uses the store data, so it is not affected. Other rules are. With 1.05 million products and the same total sales, each product sells less, and more of them are not worth fixing. Costs still rise:
+**Making the two comparable.** The report's total is about 1.03 million. That includes about 209,000 in a group for meat, fish and eggs that covers fresh meat, 97,000 fruits and vegetables, and 80,000 drinks, many of them beer, wine and spirits. FDA's count covers none of those. Dividing the report's counts by its percentages (Tables B3 and B4) gives a total for each kind of food:
 
-| | FDA's count | 1.05 million | 1.05 million, with sales more uneven |
-|---|---|---|---|
-| Ultra-processed label | $2.5B | $6.3B | $5.0B |
-| FDA's Nutrition Info box | $1.6B | $4.6B | $3.2B |
-| Sodium targets | $1.7B | $3.4B | $2.1B |
-| Sodium limits 20% lower | $5.9B | $8.9B | $6.6B |
+| Kind of food | FDA | Store data |
+|---|---|---|
+| Bakery, cereal, candy, desserts, sweeteners | 116,000 | 281,000 |
+| Snacks, soup, meals | 84,000 | 183,000 |
+| Dairy | 34,000 | 61,000 |
+| Sauces, dressings, spreads | 32,000 | 59,000 |
+| Drinks, packaged produce, processed fish, meat and eggs | 57,000 | not comparable, so FDA's is used |
+| Total | 322,000 | 641,000 |
 
-The last column is probably fairer, since most of the extra products must sell very little. It uses the top of the model's range for how uneven sales are. All of this assumes the extra products break the limits as often as the others.
+So store data point to about twice as many products. The match is rough, because the two sources group foods differently.
 
-The base estimate keeps FDA's count, for two reasons. FDA uses it for its own rules, and its split by kind of food is published. But for a rule that covers most foods, treat the base estimate as low. The test table in the app shows the higher count.
+**What it changes.** Total sales stay the same, so each product sells less, and more are dropped:
+
+| One-time cost | FDA's count | Store data |
+|---|---|---|
+| Sodium targets | $1.7B ($0.8B to $3.5B) | $2.6B ($1.4B to $5.2B) |
+| Sodium limits 20% lower | $5.9B ($2.9B to $12.6B) | $7.6B ($3.9B to $15.2B) |
+| Ultra-processed label | $2.5B ($1.4B to $5.2B) | $4.3B ($2.7B to $7.5B) |
+| FDA's Nutrition Info box | $1.6B ($0.9B to $2.5B) | $3.0B ($1.7B to $4.6B) |
+
+**The store count may be too high for this purpose.** It assumes the extra products break a rule as often as the others. For synthetic dyes, the one case that can be checked, they do not. USDA's label file and FDA's count predict about 38,000 products with Red 40. Stores sold 27,253, which is fewer, not twice as many. There are two possible reasons. The extra products may be mostly plain foods, store-made items and slow sellers. Or the report may lack ingredient lists for some of them. If the second is true, the dye ban's own count is too low. The report does not say.
+
+The base estimate keeps FDA's count. FDA uses it for its own rules, and for dyes it came closer. The dye bans are already matched to store sales. The school and Canada cases have their own counts.
+
+An earlier version of this page put the store count at 1.05 million and did not take out alcohol and fresh food. That was wrong, and made the difference look much larger.
 
 ## What a product is worth, checked again
 
@@ -835,7 +850,7 @@ The center of 0.5 sits inside this spread, toward the low end. It was not change
 ## Known weaknesses
 
 1. **The role of dyes is a judgment.** It moves the dye ban's cost more than any other input tested, from $0.4B to $1.7B. How uneven sales are comes close. FDA's figures do not cover dyes directly.
-2. **Product counts could be off in either direction.** FDA says of its count that "we are potentially overestimating the number of products on the market," because discontinued products stay in the data, but also that "we may also be underestimating" ([source](https://www.fda.gov/media/185202/download)). Store data corrected the count for dyes, and lowered it. Store data also suggest three times as many products in all. [See below](#how-many-products-there-are).
+2. **Product counts could be off in either direction.** FDA says of its count that "we are potentially overestimating the number of products on the market," because discontinued products stay in the data, but also that "we may also be underestimating" ([source](https://www.fda.gov/media/185202/download)). Store data corrected the count for dyes, and lowered it. Store data also suggest twice as many packaged foods in all. [See above](#how-many-products-there-are).
 3. **Counts may be out of date.** FoodData Central is voluntary and lags the market. Dye use has been falling as companies act on pledges and state laws.
 4. **State laws are not in the baseline.** The model can estimate a state law, but does not subtract existing ones from a federal law's cost. Several states restrict certain dyes. Counting those laws would lower the cost added by a federal ban, but some are in court. A federal judge has [halted enforcement](https://nationalaglawcenter.org/preliminary-injunction-halts-enforcement-of-west-virginias-food-dye-ban/) of West Virginia's statewide ban.
 5. **The share of products dropped is uncertain.** It depends on what a product is worth to its owner, which is mostly judgment, and on how uneven sales are. The share of *sales* dropped is steadier.

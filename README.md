@@ -20,15 +20,15 @@ It can model:
 
 Cost to industry, 2025 dollars. Brackets show the 5th to 95th percentile. These are the costs a policy adds beyond changes companies have already pledged. When a company drops a product, only the profit that no competitor picks up is counted. The rest is [shown separately](docs/methodology.md#profit-that-competitors-win).
 
-| Policy | One-time | Each year after | FDA method, one-time |
-|---|---|---|---|
-| H.R. 5027, proposed ban on nine dyes and titanium dioxide | $1.1B ($0.6B to $2.1B) | $1.1B ($0.6B to $1.6B) | $10.5B ($6.5B to $15.6B) |
-| FDA's draft sodium targets, if every packaged product over the upper limit complied | $1.7B ($0.8B to $3.5B) | $0.3B ($0.1B to $0.7B) | $11.6B ($6.8B to $17.9B) |
-| The same, if each food also met FDA's lower target for its average | $3.1B ($1.6B to $6.1B) | $0.6B ($0.2B to $1.4B) | $25.0B ($14.8B to $38.7B) |
-| 2024 school meals rule, added sugars limits on yogurt and flavored milk | $16M ($8M to $30M) | $9M ($3M to $18M) | $234M ($137M to $374M) |
-| West Virginia's dye ban, if it takes effect | $20M ($9M to $41M) | $3M ($0M to $8M) | $9.1B ($5.6B to $13.5B) |
-| *Theoretical:* a front-of-package label on [ultra-processed foods](docs/methodology.md#front-of-package-labels) | $2.5B ($1.4B to $5.2B) | $1.7B ($0B to $6.0B) | $1.4B ($0.9B to $2.0B) |
-| FDA's proposed front-of-package Nutrition Info box, labels only | $1.6B ($0.9B to $2.5B) | none | $1.0B ($0.5B to $1.6B) |
+| Policy | One-time, FDA's count | One-time, store count | Each year after | FDA method, one-time |
+|---|---|---|---|---|
+| H.R. 5027, proposed ban on nine dyes and titanium dioxide | $1.1B ($0.6B to $2.1B) | already used | $1.1B ($0.6B to $1.6B) | $10.5B ($6.5B to $15.6B) |
+| FDA's draft sodium targets, if every packaged product over the upper limit complied | $1.7B ($0.8B to $3.5B) | $2.6B ($1.4B to $5.2B) | $0.3B ($0.1B to $0.7B) | $11.6B ($6.8B to $17.9B) |
+| The same, if each food also met FDA's lower target for its average | $3.1B ($1.6B to $6.1B) | $5.0B ($2.6B to $9.6B) | $0.6B ($0.2B to $1.4B) | $25.0B ($14.8B to $38.7B) |
+| 2024 school meals rule, added sugars limits on yogurt and flavored milk | $16M ($8M to $30M) | own count | $9M ($3M to $18M) | $234M ($137M to $374M) |
+| West Virginia's dye ban, if it takes effect | $20M ($9M to $41M) | already used | $3M ($0M to $8M) | $9.1B ($5.6B to $13.5B) |
+| *Theoretical:* a front-of-package label on [ultra-processed foods](docs/methodology.md#front-of-package-labels) | $2.5B ($1.4B to $5.2B) | $4.3B ($2.7B to $7.5B) | $1.7B ($0B to $6.0B) | $1.4B ($0.9B to $2.0B) |
+| FDA's proposed front-of-package Nutrition Info box, labels only | $1.6B ($0.9B to $2.5B) | $3.0B ($1.7B to $4.6B) | none | $1.0B ($0.5B to $1.6B) |
 
 Counting pledged changes too, the dye ban costs $1.4B once and $1.3B a year, and the school meals rule $22M once and $13M a year.
 
@@ -36,7 +36,7 @@ Counting pledged changes too, the dye ban costs $1.4B once and $1.3B a year, and
 
 **The yearly costs rest on thin evidence.** For dyes, two estimates agree, but both use one color supplier's price ratio. They still matter: over 10 years they add up to more than the dye ban's one-time cost. The model expects them to fall about 20% over ten years.
 
-**The number of products on the market is uncertain, and matters most for rules that cover most foods.** The model uses FDA's count of about 322,000. Store data from 2025 point to about 1.05 million. With that count and the same total sales, the ultra-processed label would cost $6.3B instead of $2.5B, FDA's box $4.6B instead of $1.6B, and the sodium targets $3.4B instead of $1.7B. The dye ban already uses the store data. [Details](docs/methodology.md#how-many-products-there-are)
+**The number of products on the market is uncertain,** so the table shows two counts. FDA counts about 322,000 packaged foods. Store data from 2025 point to about 641,000. The second may be too high here: for synthetic dyes, stores sold fewer affected products than even FDA's count implies. The dye bans are already matched to store sales, and the school rule has its own count. [Details](docs/methodology.md#how-many-products-there-are)
 
 **New equipment is not counted,** because no public figure was found. You can add your own in the app.
 

@@ -118,6 +118,15 @@ def sales_per_upc(category: str, dollar_year: int, retail: float | None = None) 
     return inflate(retail * p["manufacturer_share"]["value"], p["retail_sales"]["dollar_year"], dollar_year)
 
 
+def store_count_ratio(category: str) -> float:
+    """Products with store sales in 2025, as a multiple of FDA's count."""
+    values = load()["categories"]["values"]
+    for group in load()["store_counts"]["groups"]:
+        if category in group["categories"]:
+            return group["products"] / sum(values[c]["upcs"] for c in group["categories"])
+    return 1.0
+
+
 _GRID = np.linspace(-9, 9, 6001)
 _CDF = np.array([0.5 * math.erfc(-x / math.sqrt(2)) for x in _GRID])
 

@@ -614,13 +614,43 @@ def test_fixed_inputs(dyes):
     assert low < base < high
     assert estimate(dyes, fixed={"lost_to_industry": 0.5}).draws["reformulation"].equals(estimate(dyes).draws["reformulation"])
     sodium = load_policy("sodium_targets_2024")
-    base, more = estimate(sodium), estimate(sodium, fixed={"product_count": 2.0})
-    assert more.counts["upcs"] == pytest.approx(2 * base.counts["upcs"])
-    assert more.by_group["sales_per_product"].sum() == pytest.approx(base.by_group["sales_per_product"].sum() / 2)
-    assert more.draws["total"].median() > base.draws["total"].median()
-    for bad in ({"nope": 1.0}, {"loss_multiple": 0.0}, {"product_count": 2.0}):  # the dye ban has its own count
+    assert estimate(sodium, fixed={"peer_multiple": 0.9}).counts["cannot"] > estimate(sodium).counts["cannot"]
+    for bad in ({"nope": 1.0}, {"loss_multiple": 0.0}):
         with pytest.raises(ValueError):
             estimate(dyes, fixed=bad)
+
+
+@pytest.mark.parametrize("name", ["sodium_targets_2024", "fda_nutrition_box_2025"])
+def test_store_count_spreads_the_same_sales_over_more_products(name):
+    policy = load_policy(name)
+    base, more = (estimate(policy, product_counts=c, draws=2000) for c in ("fda", "store"))
+    a, b = (r.by_group.set_index("group") for r in (base, more))
+    ratio = b["upcs"] / a["upcs"]
+    assert ratio["Dairy"] == pytest.approx(61_400 / 33_974)
+    assert ratio.min() >= 1 and ratio.max() < 2.5
+    assert (a["upcs"] * a["sales_per_product"]).sum() == pytest.approx((b["upcs"] * b["sales_per_product"]).sum())
+    assert more.draws["total"].median() > base.draws["total"].median()
+    if policy.check_every_product:
+        assert more.draws["checking"].median() / base.draws["checking"].median() == pytest.approx(ratio.mean(), rel=0.3)
+
+
+def test_store_count_only_where_a_policy_has_no_count_of_its_own(dyes):
+    for policy in (dyes, load_policy("school_added_sugars_2024"), load_policy("canada_front_label")):
+        assert policy.has_own_counts
+        with pytest.raises(ValueError):
+            estimate(policy, product_counts="store")
+    with pytest.raises(ValueError):
+        estimate(load_policy("upf_label"), product_counts="guess")
+
+
+def test_store_count_total():
+    """Tables B3 and B4 of the report give counts and rounded shares by kind of food. Their ratio is the total for each."""
+    tables = {"sweet": [6_551 / .174, 7_611 / .126, 11_261 / .231, 22_658 / .169], "meals": [16_244 / .128, 9_319 / .166],
+              "dairy": [5_959 / .097], "sauces": [6_935 / .117]}
+    for group, parts in zip(load()["store_counts"]["groups"], tables.values()):
+        assert group["products"] == pytest.approx(sum(parts), rel=0.002)
+    values = load()["categories"]["values"]
+    assert sum(v["upcs"] * costs.store_count_ratio(c) for c, v in values.items()) == pytest.approx(641_000, rel=0.002)
 
 
 def test_technical_limits_leave_other_rules_alone(dyes):

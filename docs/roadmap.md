@@ -25,7 +25,7 @@ Last reviewed December 2026. Items marked **tested** were checked with data or a
 
 | | Work | Why it comes first | What it needs |
 |---|---|---|---|
-| 1 | [Get the hours checked](#1-the-core-cost-is-still-a-judgment) | Doubling them raises the dye estimate by 27% | **People** who have run reformulation projects |
+| 1 | [Get the hours checked](#1-the-core-cost-is-still-a-judgment) | Doubling them raises the dye estimate by 25% | **People** who have run reformulation projects |
 | 2 | [Refine which products cannot comply](#2-some-products-cannot-meet-a-limit) | At tight limits, it sets most of the total | Evidence on fat, food safety and what shoppers buy instead |
 | 3 | [Firm up yearly costs](#3-yearly-costs-rest-on-thin-evidence) | For dyes, they add up to more than the one-time cost | Public prices |
 | 4 | [Put state laws in the baseline](#4-state-laws-are-not-in-the-baseline) | Counting them would lower the cost of a federal ban | **A choice** about laws that are in court |
@@ -76,7 +76,7 @@ The model already knows what a change costs at each size of company. It does not
 | How uneven sales are | From household goods in 2006 to 2015. Moves the ban and limit results by 32% to 56% either way | Food-only sales data |
 | Work shared across similar products | A judgment. Moves the dye estimate by about a fifth either way | Company or consultant accounts of real projects |
 | Kind of ingredient change | Three levels, chosen by the user. Moves the dye estimate from $0.4B to $1.7B | A checklist: does it affect texture, safety, shelf life, taste or color? |
-| Product counts | Store data suggest 1.05 million products, not 322,000. That would raise the ultra-processed label from $2.5B to $6.3B. Only dyes have been checked against sales | A count of products and sales by food from store data |
+| Product counts | Store data suggest 641,000 packaged foods, not 322,000. That would raise the ultra-processed label from $2.5B to $4.3B. For dyes, though, FDA's count came closer | Shares of store products affected by each kind of rule |
 | How companies respond to state laws | Depends on the cost of a separate version, which is a judgment | Accounts from companies that sell state versions |
 | Sales kept after dropping a product | From peanut butter. Moves the dye estimate by 14% to 18% either way | The same study for other foods |
 | Profit that competitors win | From studies of empty shelves. Moves the dye estimate by about 10% either way, and tight limits far more | Sales after a product was banned or recalled |
