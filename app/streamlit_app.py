@@ -313,14 +313,15 @@ st.caption("The range covers uncertainty in unit costs and counts. It does not c
            "which often matter more.")
 
 
-def bars(frame: pd.DataFrame, category: str) -> alt.LayerChart:
+def bars(frame: pd.DataFrame, category: str, title: str = f"Millions of {year} dollars", tip: str = "Median cost, $M",
+         decimals: int = 0) -> alt.LayerChart:
     base = alt.Chart(frame).encode(
         y=alt.Y(f"{category}:N", sort=None, title=None,
                 axis=alt.Axis(labelLimit=340, ticks=False, domain=False, labelColor=INK)),
-        x=alt.X("cost:Q", title=f"Millions of {year} dollars", axis=alt.Axis(tickCount=5, format=",.0f")),
+        x=alt.X("cost:Q", title=title, axis=alt.Axis(tickCount=5, format=f",.{decimals}f")),
         tooltip=[alt.Tooltip(f"{category}:N", title=category.capitalize()),
-                 alt.Tooltip("cost:Q", title="Median cost, $M", format=",.1f")])
-    text = base.mark_text(align="left", dx=5, color=INK).encode(text=alt.Text("cost:Q", format=",.0f"))
+                 alt.Tooltip("cost:Q", title=tip, format=f",.{decimals + 1}f")])
+    text = base.mark_text(align="left", dx=5, color=INK).encode(text=alt.Text("cost:Q", format=f",.{decimals}f"))
     return (base.mark_bar(size=16, color=BLUE, cornerRadiusEnd=4) + text).properties(height=alt.Step(30))
 
 
@@ -337,8 +338,8 @@ def ranges(frame: pd.DataFrame) -> alt.LayerChart:
     return (line + dot).properties(height=alt.Step(30))
 
 
-breakdown, what_if, versions, assumptions = st.tabs(
-    ["Where the cost falls", "What changes the answer", "Compare versions", "Assumptions and sources"])
+breakdown, company_size, what_if, versions, assumptions = st.tabs(
+    ["Where the cost falls", "By company size", "What changes the answer", "Compare versions", "Assumptions and sources"])
 
 with breakdown:
     by_group = result.by_group.assign(cost=result.by_group["total"] / 1e6)
@@ -385,6 +386,37 @@ with breakdown:
                        "sugar or saturated fat, counts as a major change. These cut-offs are judgments.")
     st.caption("Each figure is a median, so parts may not add exactly to totals.")
     st.download_button("Download table (CSV)", table.to_csv(index=False), "reformulation_costs.csv", "text/csv")
+
+with company_size:
+    if policy.product_groups:
+        st.write("Not available for this policy. It uses its own count of products, and no data show which sizes of company make them.")
+    else:
+        sizes = result.by_size()
+        little = sizes["size"].isin(["Under $1M", "$1M to $10M"])
+        st.write(f"Companies with under $10 million in yearly sales make about **{sizes.loc[little, 'share_of_products'].sum():.0%}** of the "
+                 f"affected products, with **{sizes.loc[little, 'share_of_sales'].sum():.0%}** of their sales. They would pay about "
+                 f"**{sizes.loc[little, 'total'].sum() / sizes['total'].sum():.0%}** of the one-time cost.")
+        st.altair_chart(bars(sizes.assign(cost=sizes["annual_share_of_sales"] * 100), "size",
+                             "Yearly cost as % of sales, if every product a company makes is affected", "Median, % of sales", 1), width="stretch")
+        sizes["average"] = sizes["annual_share_of_sales"] * sizes["share_affected"]
+        sizes[[c for c in sizes if "share" in c] + ["average"]] *= 100
+        sizes[["total", "ongoing"]] /= 1e6
+        sizes[["cost_per_product", "sales_per_product"]] /= 1e3
+        columns = {"size": "Company's yearly sales", "upcs": "Products affected", "share_affected": "Share of its products affected (%)",
+                   "total": "One-time cost ($M)", "ongoing": "Each year after ($M)", "cost_per_product": "One-time cost per product ($K)",
+                   "sales_per_product": "Yearly sales per product ($K)", "share_dropped": "Dropped (% of products)",
+                   "annual_share_of_sales": "Yearly cost, all products affected (% of sales)",
+                   "annual_share_of_sales_p95": "Same, high end (% of sales)", "average": "Yearly cost, average company (% of sales)"}
+        sizes = sizes[list(columns)].rename(columns=columns)
+        st.dataframe(sizes.style.format({c: "{:,.0f}" if c == "Products affected" else "{:,.1f}" for c in sizes.columns[1:]}),
+                     hide_index=True, width="stretch")
+        st.caption("Yearly cost spreads the one-time cost over 10 years at 3% and adds the cost each year after. It is before any price "
+                   "increase. It and the cost per product include profit lost to competitors, which the one-time total leaves out. FDA's parent "
+                   "department treats a cost above 3% of yearly revenue as significant for a small business.")
+        st.caption("**For the smallest companies, one-time costs could weigh about twice as much.** Census data suggest they sell less than the model assumes. "
+                   "The model also gives every company the same label cost and the same ingredient prices. Small ones may pay more. "
+                   "Under a state law, sales are national sales.")
+        st.download_button("Download table (CSV)", sizes.to_csv(index=False), "cost_by_company_size.csv", "text/csv")
 
 with what_if:
     st.write("Each row changes one assumption. The dot is the median one-time cost and the line runs from the 5th to the "

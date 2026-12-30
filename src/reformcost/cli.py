@@ -42,6 +42,14 @@ def main() -> None:
     print(table.round(2).to_string(index=False), "\n")
     if len(result.by_response):
         print(result.by_response.round(3).to_string(index=False), "\n")
+    if not policy.product_groups:
+        table = result.by_size()
+        table[["total", "lost_to_rivals", "ongoing"]] /= 1e6
+        table[["sales_per_product", "cost_per_product"]] /= 1e3
+        table[[c for c in table if "share" in c]] *= 100
+        print("By company size. Shares are percentages. Totals are in millions, amounts per product in thousands.")
+        print("Shares of sales are for a company whose products are all affected, before any price increase.")
+        print(table.round(1).to_string(index=False), "\n")
     for rate in (0.03, 0.07):
         print(f"One-time and ongoing, per year over 10 years at {rate:.0%}: {result.annualized(rate)['median'] / 1e6:,.1f}")
     if policy.limits:

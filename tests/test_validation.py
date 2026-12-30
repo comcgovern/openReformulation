@@ -7,7 +7,7 @@ tests use published figures that were not used to set anything.
 import numpy as np
 import pytest
 
-from reformcost import costs, load_policy, products, steps
+from reformcost import costs, estimate, load_policy, products, steps
 from reformcost.params import load
 
 # FDA front-of-package analysis: UPCs reformulated (Table 8, primary) and
@@ -201,3 +201,33 @@ def test_meat_fat_cost_against_a_trial():
     inulin, lean_meat = 0.026 / ((190 - 101) * 0.37), 0.048 / ((190 - 92) * 0.37)
     assert low < central < inulin and lean_meat < high
 
+
+def small_company_sales(link):
+    relative, shares = costs.relative_sales(costs.size_shares(split_medium=True), link), costs.size_shares(split_medium=True)
+    return shares["small"] * relative["small"] + shares["lower_medium"] * relative["lower_medium"]
+
+
+def test_independent_sales_of_small_companies():
+    """Share of food sales by companies under $10M. FDA found "just 5 percent" in store data (fda2018labels).
+
+    Census receipts give 2.7%: $17.6B of $657B for makers of packaged food in 2022, leaving out animal food, retail
+    bakeries, slaughterhouses, mills, oil and raw sugar (susb2022). The high end of size_link was set to match it.
+    """
+    link = load()["exit"]["size_link"]
+    assert small_company_sales(link["value"]) == pytest.approx(0.05, rel=0.15)
+    assert small_company_sales(link["high"]) == pytest.approx(0.027, rel=0.1)
+
+
+def test_independent_total_sales_against_census():
+    """Makers' sales of packaged food in the model against the same Census total, moved to 2025 dollars."""
+    modeled = sum(v["upcs"] * costs.sales_per_upc(c, 2022) for c, v in load()["categories"]["values"].items())
+    assert modeled == pytest.approx(657e9, rel=0.2)
+
+
+def test_independent_label_cost_for_a_small_company():
+    """FDA put labels alone for its Nutrition Info box at $326 a product a year, for companies under 20 employees selling $1.5M a year.
+
+    With FDA's example of 10 products, that is 0.2% of sales.
+    """
+    box = estimate(load_policy("fda_nutrition_box_2025"), method="fda").by_size().set_index("size")
+    assert box.loc["Under $1M", "annual_share_of_sales"] == pytest.approx(10 * 326 / 1.5e6, rel=0.5)

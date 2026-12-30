@@ -94,6 +94,8 @@ sources:
   dailyvalues: {title: "FDA, Daily Value on the Nutrition and Supplement Facts Labels (21 CFR 101.9)", url: "https://www.ecfr.gov/current/title-21/section-101.9"}
   censusmargins: {title: "Census Bureau, Annual Retail Trade Survey and Annual Wholesale Trade Survey, gross margins as a percentage of sales, 2022", url: "https://www2.census.gov/programs-surveys/arts/tables/2022/gmper.xlsx"}
   damodaran2026: {title: "Damodaran, Margins by Sector (US), January 2026, food processing", url: "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/margin.html"}
+  susb2022: {title: "Census Bureau, Statistics of U.S. Businesses 2022, industry by enterprise receipts size (April 2025)", url: "https://www2.census.gov/programs-surveys/susb/tables/2022/us_6digitnaics_rcptsize_2022.xlsx"}
+  fda2018labels: {title: "FDA, Regulatory Impact Analysis for the extension of compliance dates for the Nutrition Facts label rules (April 2018), footnote 2", url: "https://www.fda.gov/media/115514/download"}
   model: {title: "This project", url: ""}
 
 deflator:
@@ -411,7 +413,7 @@ exit:
   # Spread of sales across products (standard deviation of log sales).
   sales_spread: {low: 1.7, value: 2.2, high: 2.9, source: alm2024, grade: C, note: "Worked out from published percentiles of sales per barcode, assuming a lognormal shape. hrw2016: 1.7 from the mean and standard deviation, 2.2 from the 90th and 10th percentiles. alm2024: 2.9 from the 90th percentile and median. All cover household goods in general, not only food."}
   # Bigger firms' products tend to sell more, but far from perfectly.
-  size_link: {value: 1.17, source: hrw2016, grade: C, note: "How far the log of a product's sales rises with the size of its firm, with firm size on a normal scale. Fitted to hrw2016's tables of products and sales by firm size. It is between 1.0 and 1.3 at all eleven points checked. With it, the firms that own the smallest half of products hold 12% of sales, as in the data. Covers household goods in general, within a product group. An earlier version gave the lowest sellers to the smallest firms in perfect order, which put that figure at 1%."}
+  size_link: {low: 1.0, value: 1.17, high: 1.5, source: hrw2016, grade: C, note: "How far the log of a product's sales rises with the size of its firm, with firm size on a normal scale. Fitted to hrw2016's tables of products and sales by firm size. It is between 1.0 and 1.3 at all eleven points checked. The base case always uses the center. The high end is for tests: it gives food companies under $10M the 2.7% of sales they have in Census data (susb2022), against 5.4% at the center and the 5% FDA found in store data (fda2018labels). With it, the firms that own the smallest half of products hold 12% of sales, as in the data. Covers household goods in general, within a product group. An earlier version gave the lowest sellers to the smallest firms in perfect order, which put that figure at 1%."}
   # Share of a dropped product's sales that the company's other products win back.
   sales_kept_on_exit: {low: 0.0, value: 0.25, high: 0.5, source: removals, grade: C, note: "Across 87,844 removals of peanut butter from US stores, the brand kept about half of the sales of products with at least 5% of the category, and about 8% at the median of all removals. The center sits between the two. One food, and removals were chosen by the store or brand rather than forced by a law."}
   # Of the sales a company cannot keep, the share that no competitor wins.

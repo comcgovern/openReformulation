@@ -19,6 +19,8 @@ def test_each_scenario_renders(scenario):
     else:
         app.sidebar.radio[0].set_value("gross").run()
         assert not app.exception
+    by_size = any("under $10 million in yearly sales" in m.value for m in app.markdown)
+    assert by_size or any("Not available for this policy" in m.value for m in app.markdown)
     tables = len(app.dataframe)
     next(t for t in app.toggle if t.label.startswith("Run the tests")).set_value(True).run(timeout=240)
     assert not app.exception and len(app.dataframe) == tables + 1

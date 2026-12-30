@@ -6,7 +6,7 @@ This is a plain account of what was used, not legal advice.
 
 | Source | Used for | Terms |
 |---|---|---|
-| [FDA front-of-package analysis](https://www.fda.gov/media/185202/download) | Product counts, cost by category, label timing | Federal work, public domain in the US |
+| [FDA front-of-package analysis](https://www.fda.gov/media/185202/download) | Product counts, cost by category, label timing, small companies' share of products and FDA's test for a significant impact | Federal work, public domain in the US |
 | [FDA GRAS analysis](https://www.fda.gov/media/194138/download) | Average cost per reformulation | Same |
 | [FDA infant formula analysis](https://www.fda.gov/media/196128/download) | Label cost, check on cost by firm size | Same |
 | [FDA brominated vegetable oil analysis](https://www.fda.gov/media/179832/download) | Label cost, check on cost per formula | Same |
@@ -43,6 +43,7 @@ This is a plain account of what was used, not legal advice.
 | [US Geological Survey, salt, 2026](https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-salt.pdf), [FDA salt substitutes analysis](https://www.fda.gov/media/195699/download) and [BLS food price index, via FRED](https://fred.stlouisfed.org/series/CUUR0000SAF11) | Yearly cost of cutting sodium | Federal work, public domain in the US |
 | [USDA sugar prices](https://www.ers.usda.gov/data-products/sugar-and-sweeteners-yearbook-tables), [oil prices](https://www.usda.gov/oce/commodity/wasde/wasde1226.pdf), [meat prices](https://mpr.datamart.ams.usda.gov/) and [milk component prices](https://www.ams.usda.gov/mnreports/dymclassprices.pdf) | Yearly cost of cutting sugar and fat | Federal work, public domain in the US |
 | [UN Comtrade](https://comtradeplus.un.org/), [US Soybean Export Council guide](https://ussec.org/wp-content/uploads/2025/08/HOSO-Sourcing-Guide-2025.pdf) and [Dickson and others, 2021](https://docs.iza.org/dp14528.pdf) | Same | Not public domain. A few averages and facts cited |
+| [Census Statistics of US Businesses, 2022](https://www2.census.gov/programs-surveys/susb/tables/2022/us_6digitnaics_rcptsize_2022.xlsx) and [FDA label deadline analysis, 2018](https://www.fda.gov/media/115514/download) | Small companies' share of food sales, as a check | Federal works, public domain in the US |
 | [2022 Economic Census, manufacturing](https://www2.census.gov/programs-surveys/economic-census/data/2022/sector31/) | Check on the cost of cutting sugar | Federal work, public domain in the US |
 | [Hadorn et al., 2008](https://digicomst.ie/wp-content/uploads/2020/05/2008_03_27.pdf) and [Pang et al., 2022](https://doi.org/10.3390/gels9010013), the second via PubMed | Cost of cutting fat in sausage, and wax in place of firm fat | Copyrighted, and Creative Commons for the second. Findings cited |
 | [USDA food-at-home prices, 2012 to 2018](https://www.ers.usda.gov/data-products/food-at-home-monthly-area-prices) | Food price per kilogram, by category | Federal work based on Circana store data. Ten averages worked out for this project |

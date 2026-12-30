@@ -15,6 +15,7 @@ import json
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import polars as pl
 
@@ -61,6 +62,30 @@ PRIVATE_LABEL = (
     r"|roundy|ingles|raley|stater|unified grocers|winn.?dixie|bi-lo|lidl|sprouts|fresh & easy|price chopper|marsh super"
 )
 
+# Share of branded products made by companies with yearly sales under $1M, $1M to $10M, $10M to $500M
+# and more, from the product counts in RTI's reformulation cost model (Tables 3-1 and C-1).
+MAKER_SIZES = {"small": 0.268, "lower_medium": 0.220, "medium": 0.314, "large": 0.198}
+
+
+def add_maker_size(products: pl.DataFrame) -> pl.DataFrame:
+    """Sort brand owners into company sizes by how many products they have.
+
+    The file has no sales figures. Owners are ranked by their number of products, and cut so that each
+    size holds the share of branded products that RTI found in store data. Store brands count as
+    medium, as in RTI's model. Small differences in how a company's name is written are ignored.
+    """
+    name = pl.col("owner").str.replace_all(r"[^a-z0-9 ]", "").str.replace_all(r"\b(inc|incorporated|llc|ltd|corp|corporation|co|company|usa|the)\b", "")
+    products = products.with_columns(name.str.replace_all(r"\s+", " ").str.strip_chars().alias("maker_name"))
+    brands = products.filter(~pl.col("private_label") & (pl.col("maker_name") != ""))
+    ranked = (brands.group_by("vintage", "maker_name").len("n").sort("vintage", "n", "maker_name")
+              .with_columns((pl.col("n").cum_sum() / pl.col("n").sum()).over("vintage").alias("rank")))
+    ends = np.cumsum(list(MAKER_SIZES.values()))[:-1].tolist()
+    size = pl.lit("large")
+    for smaller, end in list(zip(MAKER_SIZES, ends))[::-1]:
+        size = pl.when(pl.col("rank") <= end).then(pl.lit(smaller)).otherwise(size)
+    products = products.join(ranked.select("vintage", "maker_name", size.alias("maker")), on=["vintage", "maker_name"], how="left")
+    return products.with_columns(pl.when(pl.col("private_label")).then(pl.lit("medium")).otherwise(pl.col("maker")).fill_null("medium").alias("maker"))
+
 
 def map_category(name: str | None) -> str:
     import re
@@ -89,7 +114,7 @@ def _definition(row: tuple) -> tuple[str, bool]:
 
 def nutrient_extract(release_dir: Path, products: pl.DataFrame) -> dict:
     """Write one row per product posted since 2023: food, finer type, private label,
-    dye pledge, tracked substances, serving size, calories, four nutrients and what upf.py needs.
+    dye pledge, size of company, tracked substances, serving size, calories, four nutrients and what upf.py needs.
 
     A third of labels have no added sugars entry. These are filled in: zero if no sweetener
     is listed or total sugars are zero, otherwise total sugars times the usual added share
@@ -131,7 +156,7 @@ def nutrient_extract(release_dir: Path, products: pl.DataFrame) -> dict:
         definition = list(pool.map(_definition, rows, chunksize=2000))
     out = t.select(
         pl.col("branded_food_category").alias("food"), pl.Series("type", types, dtype=pl.String), pl.col("private_label").cast(pl.Int8),
-        pl.col("dye_pledge").cast(pl.Int8), pl.col("substances"),
+        pl.col("dye_pledge").cast(pl.Int8), pl.col("maker"), pl.col("substances"),
         pl.col("serving").round(1), pl.col("kcal").round(0).cast(pl.Int32, strict=False),
         pl.col("sodium_mg").fill_null(0).round(0).cast(pl.Int64), pl.col("added_sugars_g").round(1),
         pl.max_horizontal(pl.col("total").fill_null(0), "added_sugars_g").round(1).alias("total_sugars_g"),
@@ -182,11 +207,12 @@ def main() -> None:
         owner.str.contains(pledge_pattern).alias("dye_pledge"),
         pl.when(pl.col("year") >= 2023).then(pl.lit("2023+")).otherwise(pl.lit("2019-2022")).alias("vintage"),
     ).filter((pl.col("category") != "EXCLUDED") & (pl.col("formula") != ""))
+    products = add_maker_size(products)
 
     table = (
-        products.group_by("vintage", "category", "private_label", "dye_pledge", "substances")
+        products.group_by("vintage", "category", "private_label", "dye_pledge", "maker", "substances")
         .agg(pl.len().alias("upcs"), pl.struct("owner", "formula").n_unique().alias("formulas"))
-        .sort("vintage", "category", "private_label", "dye_pledge", "substances")
+        .sort("vintage", "category", "private_label", "dye_pledge", "maker", "substances")
     )
     table.write_csv(DATA / "fdc_prevalence.csv")
 

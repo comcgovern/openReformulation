@@ -158,8 +158,21 @@ def _firms_in_tier(start: float, stop: float, link: float, points: int = 6) -> t
     return at, products / products.sum() * (stop - start), sales / sales.sum() * in_tier[1]
 
 
-def choose(tiers: list[tuple[float, list[tuple[np.ndarray, np.ndarray]]]], mean_value: np.ndarray,
-           spread: np.ndarray, retired: float = 0.0, link: float = 0.0) -> list[tuple[np.ndarray, np.ndarray, np.ndarray]]:
+def tier_spans(shares: dict[str, float]) -> dict[str, tuple[float, float]]:
+    """Where each firm size starts and stops when all products are ranked by the size of their maker."""
+    stops = np.minimum(np.cumsum(list(shares.values())), 1.0)
+    return dict(zip(shares, zip([0.0, *stops[:-1]], stops)))
+
+
+def relative_sales(shares: dict[str, float], link: float) -> dict[str, float]:
+    """Sales of the average product at each firm size, relative to the average of all products."""
+    sales = {k: _firms_in_tier(*span, link)[2].sum() for k, span in tier_spans(shares).items()}
+    return {k: v / shares[k] / sum(sales.values()) for k, v in sales.items()}
+
+
+def choose_by_size(tiers: list[tuple[float, list[tuple[np.ndarray, np.ndarray]]]], mean_value: np.ndarray,
+                   spread: np.ndarray, retired: float = 0.0, link: float = 0.0,
+                   spans: list[tuple[float, float]] | None = None) -> list[list[tuple[np.ndarray, np.ndarray, np.ndarray]]]:
     """Which response each product's owner picks, if every owner picks the cheapest.
 
     A response costs a fixed amount plus a share of what the product is worth. Worth is
@@ -167,21 +180,24 @@ def choose(tiers: list[tuple[float, list[tuple[np.ndarray, np.ndarray]]]], mean_
     products, [(fixed cost, share of worth), ...]) with the same responses in the same order,
     smallest firms first. Bigger firms' products tend to sell more: `link` is how far log sales rise
     with firm size, both on a normal scale. 0 means no link, and `spread` a perfect one.
+    `spans` says where each tier sits among all products on the market, when the products in question
+    come from some sizes of firm more than others. Without it, they mirror the market.
     `retired` is the share due to leave the market anyway, taken to be the lowest sellers.
     They cost nothing and are not counted under any response.
-    Returns, for each response and averaged over all products: the share of products that take
-    it, the fixed costs they pay, and what those products are worth.
+    Returns, for each tier and response, and averaged over all products in question: the share of
+    products that take it, the fixed costs they pay, and what those products are worth.
     """
     mu = np.log(mean_value) - spread**2 / 2
-    options = len(tiers[0][1])
-    out = [tuple(np.zeros_like(mean_value) for _ in range(3)) for _ in range(options)]
+    if spans is None:
+        spans = list(tier_spans({i: share for i, (share, _) in enumerate(tiers)}).values())
     floor = np.interp(retired, _CDF, _GRID)
-    start = 0.0
-    for share, lines in tiers:
-        stop = min(start + share, 1.0)
+    out = []
+    for (share, lines), (start, stop) in zip(tiers, spans):
         firms, products, sales = _firms_in_tier(start, stop, link)
+        weight = share / (stop - start) if stop > start else 0.0
         pull = np.minimum(link / spread, 0.999) if firms.size > 1 else np.zeros_like(spread)
         rest = np.sqrt(1 - pull**2)  # spread of sales among firms of one size, relative to the whole
+        responses = []
         for i, (fixed, slope) in enumerate(lines):
             # The worths at which this response beats every other one form a single interval.
             low, high = np.zeros_like(mean_value), np.full_like(mean_value, np.inf)
@@ -198,17 +214,21 @@ def choose(tiers: list[tuple[float, list[tuple[np.ndarray, np.ndarray]]]], mean_
                 a = np.clip((np.log(np.maximum(low, 0)) - mu) / spread, floor, _GRID[-1])
                 b = np.maximum(np.clip((np.log(np.maximum(high, 0)) - mu) / spread, floor, _GRID[-1]), a)
             some = b > a
-            if not some.any():
-                continue
             taken, worth = np.zeros_like(mean_value), np.zeros_like(mean_value)
-            for firm, of_products, of_sales in zip(firms, products, sales):
-                top, bottom = ((end[some] - pull[some] * firm) / rest[some] for end in (b, a))
-                shift = spread[some] * rest[some]
-                taken[some] += of_products * (normal_cdf(top) - normal_cdf(bottom))
-                worth[some] += of_sales * (normal_cdf(top - shift) - normal_cdf(bottom - shift))
-            out[i] = (out[i][0] + taken, out[i][1] + fixed * taken, out[i][2] + mean_value * worth)
-        start = stop
+            if some.any() and weight > 0:
+                for firm, of_products, of_sales in zip(firms, products * weight, sales * weight):
+                    top, bottom = ((end[some] - pull[some] * firm) / rest[some] for end in (b, a))
+                    shift = spread[some] * rest[some]
+                    taken[some] += of_products * (normal_cdf(top) - normal_cdf(bottom))
+                    worth[some] += of_sales * (normal_cdf(top - shift) - normal_cdf(bottom - shift))
+            responses.append((taken, fixed * taken, mean_value * worth))
+        out.append(responses)
     return out
+
+
+def choose(*args, **kwargs) -> list[tuple[np.ndarray, np.ndarray, np.ndarray]]:
+    """choose_by_size, added up over firm sizes."""
+    return [tuple(sum(parts) for parts in zip(*tiers)) for tiers in zip(*choose_by_size(*args, **kwargs))]
 
 
 def triangular_ppf(u: np.ndarray, bounds: tuple[float, float, float]) -> np.ndarray:

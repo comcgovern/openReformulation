@@ -20,6 +20,7 @@ Last reviewed December 2026. Items marked **tested** were checked with data or a
 - **Front-of-package labels:** FDA's proposed box, and a theoretical label on ultra-processed foods. [How](methodology.md#front-of-package-labels)
 - **Label timing** measured from FDA's 2016 Nutrition Facts label. [How](methodology.md#when-companies-change-their-labels)
 - **Products that cannot meet a nutrient limit** counted, using what happened in four other countries. [How](methodology.md#products-that-cannot-meet-a-limit)
+- **Cost by company size,** as a share of sales. [How](methodology.md#cost-by-company-size)
 - **A test against Canada's label rule.** [Results](methodology.md#testing-the-model-on-canada)
 
 ## Do first
@@ -30,7 +31,7 @@ Last reviewed December 2026. Items marked **tested** were checked with data or a
 | 2 | [Refine which products cannot comply](#2-some-products-cannot-meet-a-limit) | At tight limits, it sets most of the total | Evidence on fat, food safety and what shoppers buy instead |
 | 3 | [Firm up yearly costs](#3-yearly-costs-rest-on-thin-evidence) | For dyes, they add up to more than the one-time cost | Public prices |
 | 4 | [Put state laws in the baseline](#4-state-laws-are-not-in-the-baseline) | Counting them would lower the cost of a federal ban | **A choice** about laws that are in court |
-| 5 | [Show who pays](#5-cost-by-company-size-is-missing) | Agencies need it for small business analysis | Nothing new. The pieces are in the model |
+| 5 | [Firm up costs for small companies](#5-costs-for-small-companies-are-uncertain) | Agencies need them for small business analysis | Public data on what small food companies make and sell |
 
 ### 1. The core cost is still a judgment
 
@@ -48,7 +49,7 @@ Prices and pay come from public sources. Most of the hours do not, because no pu
 
 The model now [estimates how many](methodology.md#products-that-cannot-meet-a-limit), from how many similar products meet the limit today and what happened in Chile, Mexico, South Africa and the UK. FDA's draft sodium limits stay mostly within reach. Profit that competitors win is now left out of the total and shown separately. Tighter ones cost much more. What is left:
 
-- **Find what shoppers do when a law removes products.** The split between competitors and the industry comes from studies of empty shelves. A Dutch study of a store that cut its range suggests less is lost when most rivals stay. The share should also rise when most of a food goes. For sodium limits 20% below FDA's draft, it moves the estimate from $3.4B to $8.8B
+- **Find what shoppers do when a law removes products.** The split between competitors and the industry comes from studies of empty shelves. A Dutch study of a store that cut its range suggests less is lost when most rivals stay. The share should also rise when most of a food goes. For sodium limits 20% below FDA's draft, it moves the estimate from $3.7B to $9.1B
 - **Test the multiple on more strict laws.** Only South Africa's ban on sale and the UK's tax gave a strong reason to change. The rule misses by 29 points on a typical food, barely better than a flat share. A study that follows the same products over time would help
 - Find how far saturated fat can fall. Chile gives little to go on
 - Find safe minimums for salt by food, and what bans on preservatives such as nitrites would do
@@ -67,25 +68,31 @@ The model now [estimates how many](methodology.md#products-that-cannot-meet-a-li
 
 The model can estimate a state law on its own. It does not subtract state laws from the cost of a federal one. Doing that means deciding which laws to count. West Virginia's is on hold, and others are being challenged or delayed.
 
-### 5. Cost by company size is missing
+### 5. Costs for small companies are uncertain
 
-The model knows what a change costs at each size of company. It also now ties a product's sales to the size of its maker. What is left is to report cost as a share of sales for each size, and to check it against published figures on small food companies.
+The model now [reports costs for four sizes of company](methodology.md#cost-by-company-size). It matches FDA's figure for small companies' share of sales, but Census data suggest the smallest sell far less than the model assumes. Their one-time costs could weigh about twice as much. What is left:
+
+- **Find sales per product for small food companies.** This would settle the gap between FDA and Census
+- **Count companies, not only products.** FDA's test asks how many small companies pay more than 3% of revenue. That needs to know how affected products cluster within a company, which USDA's file could show
+- **Find what small companies pay** for labels and ingredients compared with large ones. The model uses one price for all
+- **Show what a longer deadline or an exemption would save** small companies
 
 ## What is flimsy
 
 | Input | Problem | What would help |
 |---|---|---|
-| What a product is worth to its owner | A judgment. Moves the dye estimate from -37% to +32%, and schools by about 45% either way | Profit by product type, resale prices of brands |
-| How uneven sales are | From household goods in 2006 to 2015. Moves the ban and limit results by 32% to 56% either way | Food-only sales data |
+| What a product is worth to its owner | A judgment. Moves the dye estimate from -37% to +33%, and schools by about 45% either way | Profit by product type, resale prices of brands |
+| How uneven sales are | From household goods in 2006 to 2015. Moves the ban and limit results by about 30% to 60% either way | Food-only sales data |
 | Work shared across similar products | A judgment. Moves the dye estimate by about a fifth either way | Company or consultant accounts of real projects |
-| Kind of ingredient change | Three levels, chosen by the user. Moves the dye estimate from $0.4B to $1.7B | A checklist: does it affect texture, safety, shelf life, taste or color? |
+| Kind of ingredient change | Three levels, chosen by the user. Moves the dye estimate from $0.5B to $1.8B | A checklist: does it affect texture, safety, shelf life, taste or color? |
 | Product counts | Store data suggest 641,000 packaged foods, not 322,000. That would raise the ultra-processed label from $2.5B to $4.3B. For dyes, though, FDA's count came closer | Shares of store products affected by each kind of rule |
 | How companies respond to state laws | Depends on the cost of a separate version, which is a judgment | Accounts from companies that sell state versions |
 | Sales kept after dropping a product | From peanut butter. Moves the dye estimate by 14% to 18% either way | The same study for other foods |
 | Profit that competitors win | From studies of empty shelves. Moves the dye estimate by about 10% either way, and tight limits far more | Sales after a product was banned or recalled |
-| Sales lost to an ultra-processed label | No study of real sales. Moves the one-time cost from $1.9B to $4.5B | A study of real purchases |
+| Sales lost to an ultra-processed label | No study of real sales. Moves the one-time cost from $1.9B to $4.3B | A study of real purchases |
 | Which foods could avoid that label | A rule of thumb: at least 1 in 20 products does today | Food science evidence by food |
 | School product counts | Mostly judgments | Published district bids and state contracts |
+| How much small companies sell | Matched to FDA's 5% of sales. Census says 2.7%. Moves the dye estimate by 8%, but could nearly double one-time costs as a share of sales for small ones | Store sales by size of company |
 | Chance of failure | A judgment: 25% extra work. In a [UK industry survey](https://www.fdf.org.uk/fdf/resources/publications/reports/operational-realities-of-healthier-product-innovation/), 69% of companies had a reformulated product fail to launch or be pulled | A failure rate per project |
 | Hours for each step | Mostly judgments. Half to twice the hours moves the dye estimate from -16% to +25% | Review by people who have run projects |
 
@@ -112,7 +119,6 @@ The reported ranges cover some of these, but not the kind of change, the count o
 
 - **Overlapping laws, further.** The model combines two national laws with one deadline. Next: more than two, different dates, and states.
 - **Best time to act.** FDA sets shared deadlines for label rules. The next is [January 1, 2030](https://public-inspection.federalregister.gov/2026-24517.pdf). The app could show what lining up with it would save.
-- **Small business exemptions.** Show what exempting small companies would save.
 - **Other responses.** Smaller servings, paying a tax or fee, or [adding an allergen](https://www.cspi.org/article/sesame-allergy-food-manufacturing-shortcut-creates-new-risks) so it can be declared.
 - **Unintended swaps.** Flag likely replacements, such as sweeteners for sugar or saturated fat for trans fat.
 - **Break-even output.** Show how large the cost or benefit would have to be to change the conclusion.

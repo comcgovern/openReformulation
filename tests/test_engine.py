@@ -105,7 +105,7 @@ def test_factor_named_twice_uses_one_draw():
              "annual_sales": {"dollars": [1e7, 1e7, 1e7], "share": [0.1, 0.5, 0.9]}}
     from reformcost.engine import _groups
     policy = Policy(name="t", compliance_months=36, ingredient_role="major", product_groups=(group,))
-    *_, upcs, formulas, sales, _, _, _, _ = next(_groups(policy, "gross", 2025, np.random.default_rng(0), 1000))
+    *_, upcs, formulas, sales, _, _, _, _, _ = next(_groups(policy, "gross", 2025, np.random.default_rng(0), 1000))
     assert np.allclose(sales, 1e7 / 10 * formulas / upcs)
 
 
@@ -708,3 +708,68 @@ def test_foods_that_can_change_match_chile():
         able[nutrient, most, food] = (products.multiple_needed(limits)[over] <= 1.5).mean()
     ranks = pd.DataFrame({"able": able, "observed": observed}).rank()
     assert ranks["able"].corr(ranks["observed"]) > 0.6
+
+
+@pytest.mark.parametrize("method", ["fda", "expanded"])
+@pytest.mark.parametrize("name", ["hr5027_food_dyes", "sodium_targets_2024", "wv_hb2354", "upf_label", "fda_nutrition_box_2025",
+                                  "school_added_sugars_2024"])
+def test_costs_by_company_size_add_up(name, method):
+    result = estimate(load_policy(name), method=method, draws=500)
+    assert list(result.size_draws) == list(costs.size_shares(split_medium=method == "expanded"))
+    for column in result.draws:
+        added = sum(d[column] for d in result.size_draws.values())
+        assert np.allclose(added, result.draws[column], rtol=1e-9, atol=1), column
+    table = result.by_size()
+    assert table["share_of_products"].sum() == pytest.approx(1, abs=0.01) and table["share_of_sales"].sum() == pytest.approx(1, abs=0.01)
+
+
+def test_cost_by_company_size_by_hand():
+    """One label change, no choice to make: each size pays by its share of products and earns by its share of sales."""
+    box = load_policy("fda_nutrition_box_2025")
+    table = estimate(box, method="fda", draws=2000).by_size(rate=0.0, years=10).set_index("size")
+    small = table.loc["Under $1M"]
+    assert small["upcs"] / table["upcs"].sum() == pytest.approx(0.19)
+    # The smallest 19% of makers' products sit below -0.878 on a normal scale. Their sales share is the normal share below -0.878 - 1.17.
+    assert small["share_of_sales"] == pytest.approx(float(costs.normal_cdf(-0.878 - 1.17)), rel=0.02)
+    assert small["one_time_share_of_sales"] == pytest.approx(small["cost_per_product"] / small["sales_per_product"], rel=0.01)
+    assert small["annual_share_of_sales"] == pytest.approx(small["one_time_share_of_sales"] / 10, rel=0.01)  # no discounting
+
+
+def test_choice_when_affected_products_lean_toward_some_sizes():
+    """A rule that hits big companies' products most, against picking the cheapest response one by one."""
+    rng = np.random.default_rng(3)
+    value, spread, link, market, affected = 1e6, 2.2, 1.17, (0.3, 0.6, 0.1), (0.1, 0.6, 0.3)
+    firm = np.sort(rng.standard_normal(1_500_000))
+    worth = np.exp(np.log(value) - spread**2 / 2 + link * firm + np.sqrt(spread**2 - link**2) * rng.standard_normal(firm.size))
+    size = np.searchsorted(np.cumsum(market)[:2], np.arange(firm.size) / firm.size, side="right")
+    weight = (np.array(affected) / np.array(market))[size]
+    fixed = np.array([2e4, 6e4, 2e5])
+    fix = fixed[size] < worth
+    tiers = [(share, [(np.array([cost]), np.zeros(1)), (np.zeros(1), np.ones(1))]) for share, cost in zip(affected, fixed)]
+    spans = list(costs.tier_spans(dict(enumerate(market))).values())
+    out = costs.choose_by_size(tiers, np.array([value]), np.array([spread]), 0.0, link, spans)
+    for k, (kept, dropped) in enumerate(out):
+        here = weight * (size == k) / firm.size
+        assert kept[0][0] == pytest.approx((here * fix).sum(), abs=0.003)
+        assert dropped[2][0] == pytest.approx((here * ~fix * worth).sum(), rel=0.03)
+    relative = costs.relative_sales(dict(enumerate(market)), link)
+    assert sum(a * relative[k] for k, a in enumerate(affected)) == pytest.approx(np.average(worth, weights=weight) / value, rel=0.05)
+
+
+def test_company_sizes_of_affected_products(dyes):
+    """Small companies use dyes less often, and pledges take out large companies' products."""
+    counted = {b: estimate(dyes, baseline=b, draws=500).by_size().set_index("size")["share_affected"] for b in ("gross", "incremental")}
+    assert counted["gross"]["Under $1M"] < counted["gross"]["$10M to $500M"] < counted["gross"]["Over $500M"]
+    assert counted["incremental"]["Over $500M"] < 0.75 * counted["gross"]["Over $500M"]
+    assert counted["incremental"]["Under $1M"] > 0.95 * counted["gross"]["Under $1M"]
+    even = estimate(dyes, without=("maker_mix",), draws=500).by_size()
+    assert even["share_affected"].max() == pytest.approx(even["share_affected"].min())
+
+
+def test_every_product_mirrors_the_market():
+    market = products.market_by_maker()
+    for category, makers in market.items():
+        assert sum(makers.values()) == pytest.approx(load()["categories"]["values"][category]["upcs"])
+    total = sum(sum(makers.values()) for makers in market.values())
+    for size, share in costs.size_shares(split_medium=True).items():
+        assert sum(makers[size] for makers in market.values()) / total == pytest.approx(share, abs=0.015)

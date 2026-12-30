@@ -18,7 +18,7 @@ import numpy as np
 import pandas as pd
 
 from . import canada
-from .costs import ROLES
+from .costs import EXPANDED_SIZES, ROLES, size_shares
 from .ingredients import CERTIFIED_COLORS, SUBSTANCES
 from .params import load
 from .upf import READINGS, change_needed, is_upf
@@ -33,6 +33,40 @@ def prevalence_table() -> pd.DataFrame:
         table = pd.read_csv(handle, keep_default_na=False)
     table["substances"] = [frozenset(filter(None, s.split(";"))) for s in table["substances"]]
     return table
+
+
+@lru_cache(maxsize=1)
+def _file_by_maker() -> dict[str, float]:
+    """Share of products posted since 2023 from each size of company."""
+    table = prevalence_table()
+    counts = table[table["vintage"] == "2023+"].groupby("maker")["upcs"].sum()
+    return {k: counts[k] / counts.sum() for k in EXPANDED_SIZES}
+
+
+def maker_mix(rows: pd.DataFrame, market: dict[str, float]) -> dict[str, float]:
+    """Share of the products in `rows` made by each size of company.
+
+    `market` is the split among all products on the market. USDA's file is weighted to match it, so a size
+    of company gets more than its usual share only if the rule affects more of its products than of others'.
+    """
+    in_file = _file_by_maker()
+    weighted = {k: rows[k].sum() * market[k] / in_file[k] for k in EXPANDED_SIZES}
+    return {k: v / sum(weighted.values()) for k, v in weighted.items()}
+
+
+@lru_cache(maxsize=1)
+def market_by_maker() -> dict[str, dict[str, float]]:
+    """FDA's count of products on the market in each category, by size of company."""
+    table = prevalence_table()
+    counts = _count_makers(table[table["vintage"] == "2023+"], ["category"], "upcs").set_index("category")
+    return {c: {k: v["upcs"] * share for k, share in maker_mix(counts.loc[[c]], size_shares(split_medium=True)).items()}
+            for c, v in load()["categories"]["values"].items()}
+
+
+def _count_makers(products: pd.DataFrame, keys: list[str], upcs: str | None = None) -> pd.DataFrame:
+    """Products from each size of company, one column per size, by the given keys."""
+    counts = [(products[upcs] if upcs else 1) * (products["maker"] == size) for size in EXPANDED_SIZES]
+    return products[keys].assign(**dict(zip(EXPANDED_SIZES, counts))).groupby(keys, as_index=False).sum()
 
 
 def _targets(substances: Iterable[str], already_banned: Iterable[str]) -> frozenset[str]:
@@ -63,7 +97,8 @@ def from_ingredients(substances: Iterable[str], already_banned: Iterable[str] = 
     # A pledge to drop certified colors is baseline only if nothing else restricted remains.
     only_certified = hits["substances"].map(lambda s: (s & targets) <= PLEDGED_SUBSTANCES).astype(bool)
     hits["pledged"] = hits["dye_pledge"] & only_certified
-    out = hits.groupby(["category", "private_label", "pledged"], as_index=False)["upcs"].sum()
+    keys = ["category", "private_label", "pledged"]
+    out = hits.groupby(keys, as_index=False)["upcs"].sum().merge(_count_makers(hits, keys, "upcs"), on=keys)
     # astype(float): with no matches, some pandas versions return the lookup as text.
     out["share_of_category"] = out["upcs"] / out["category"].map(totals).astype(float)
     listed = out["upcs"]
@@ -149,10 +184,10 @@ def from_definition(definition: str, smallest: int = 20) -> pd.DataFrame:
     else:
         kinds = {t: change_needed(t, definition) for t in set(table["triggers"])}
         role = table["triggers"].map(kinds)
-    over = table.loc[hit, ["category", "private_label"]].assign(
+    over = table.loc[hit, ["category", "private_label", "maker"]].assign(
         role=role[hit], can_change=judged[hit] <= 1 - least, labeled=share[hit], pledged=False)
     keys = ["category", "private_label", "role", "can_change", "pledged"]
-    out = over.groupby(keys, as_index=False).agg(upcs=("labeled", "size"), labeled=("labeled", "mean"))
+    out = over.groupby(keys, as_index=False).agg(upcs=("labeled", "size"), labeled=("labeled", "mean")).merge(_count_makers(over, keys), on=keys)
     out["share_of_category"] = out["upcs"] / out["category"].map(table["category"].value_counts()).astype(float)
     universe = {c: v["upcs"] for c, v in load()["categories"]["values"].items()}
     out["upcs"] = out["share_of_category"] * out["category"].map(universe).astype(float)
@@ -383,10 +418,11 @@ def _from_limits(limits_json: str, substances: tuple[str, ...], already_banned: 
         pledged = banned & only_certified & table["dye_pledge"].to_numpy() & ~over_limit
     else:
         pledged = np.zeros(len(table), dtype=bool)
-    over = table.loc[level > 0, ["category", "private_label"]]
+    over = table.loc[level > 0, ["category", "private_label", "maker"]]
     over = over.assign(role=np.array(ROLES)[level[level > 0] - 1], pledged=pledged[level > 0], needed=multiple_needed(limits)[level > 0])
-    out = over.groupby(["category", "private_label", "role", "pledged"], as_index=False).agg(
-        upcs=("needed", "size"), needed=("needed", lambda x: tuple(np.sort(x))))
+    keys = ["category", "private_label", "role", "pledged"]
+    out = over.groupby(keys, as_index=False).agg(
+        upcs=("needed", "size"), needed=("needed", lambda x: tuple(np.sort(x)))).merge(_count_makers(over, keys), on=keys)
     out["share_of_category"] = out["upcs"] / out["category"].map(table["category"].value_counts()).astype(float)
     universe = {c: v["upcs"] for c, v in load()["categories"]["values"].items()}
     out["upcs"] = out["share_of_category"] * out["category"].map(universe).astype(float)
