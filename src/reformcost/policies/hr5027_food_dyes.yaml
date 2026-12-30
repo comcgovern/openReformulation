@@ -20,14 +20,15 @@ formulas_per_family: 4.75
 ongoing_cost_share: [0.015, 0.035, 0.07]
 # 2025 scanner data (nca2026) count 27,253 products with Red 40, 25,201 with Yellow 5,
 # 21,753 with Blue 1 and 18,050 with Yellow 6. The unadjusted model gives 32% to 46%
-# more. The reciprocals run from 0.68 to 0.76.
+# more. The reciprocals run from 0.68 to 0.76. Products with any dye point higher; see Known weaknesses.
 count_adjustment: [0.65, 0.72, 0.80]
 # In the same data, candy is 33.4% of dyed products. In USDA's file, candy, gum and chocolate are 31%.
 # Scaling by FDA's counts would put 58% in candy and desserts, so the file's own mix is used.
 file_mix: true
 # Derived from the same report. Dyed products: $57.8 billion in sales, about 4% of
 # roughly 1.05 million products. Candy: 22.4% of those sales, 28.7% of about 48,700
-# products. The 4% is rounded, so the default could be off by a fifth either way.
+# products. The 4% is rounded, but candy is also 33.4% of dyed products, which gives 41,800 in all
+# and the same average. These averages cover all makers, so the mix of makers does not change them.
 retail_sales_per_upc:
   Confectionary/Dessert/Sweeteners and Sugars: 930000
   default: 1600000

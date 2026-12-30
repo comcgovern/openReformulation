@@ -24,6 +24,7 @@ from .params import load
 from .upf import READINGS, change_needed, is_upf
 
 PLEDGED_SUBSTANCES = frozenset(CERTIFIED_COLORS.values())  # pledges cover certified colors only
+DYES = PLEDGED_SUBSTANCES | {"titanium_dioxide"}  # what dye_use_by_size.csv counts
 
 
 @lru_cache(maxsize=1)
@@ -52,6 +53,31 @@ def maker_mix(rows: pd.DataFrame, market: dict[str, float]) -> dict[str, float]:
     in_file = _file_by_maker()
     weighted = {k: rows[k].sum() * market[k] / in_file[k] for k in EXPANDED_SIZES}
     return {k: v / sum(weighted.values()) for k, v in weighted.items()}
+
+
+@lru_cache(maxsize=1)
+def dye_use_by_size() -> pd.DataFrame:
+    """Share of branded products with a dye, for companies sized by number of products and by loan records."""
+    with resources.files("reformcost").joinpath("data/dye_use_by_size.csv").open(encoding="utf-8") as handle:
+        return pd.read_csv(handle).set_index("maker")
+
+
+def _dye_weights(products: pd.DataFrame, dyed: np.ndarray, count: np.ndarray, keys: list[str]) -> np.ndarray:
+    """How much each row counts toward its size of company, once dye use is measured by real size.
+
+    Number of products is a loose guide to a company's size. Loan records show that small companies use dyes
+    less than that guide suggests, so dyed brands move toward larger companies. Totals within `keys` stay the
+    same. Loans cannot size the largest companies, so their rate is kept.
+    """
+    use = dye_use_by_size()
+    factor = (use["by_loan"] / use["by_count"]).to_dict() | {"large": 1.0}
+    moves = np.asarray(dyed, dtype=bool) & ~products["private_label"].to_numpy(dtype=bool)
+    share = np.where(moves, products["maker"].map(factor).astype(float), 1.0)
+    market, in_file = size_shares(split_medium=True), _file_by_maker()
+    real = count * products["maker"].map({k: market[k] / in_file[k] for k in EXPANDED_SIZES}).astype(float).to_numpy()
+    groups = products[keys].assign(moves=moves, before=real, after=real * share).groupby([*keys, "moves"])[["before", "after"]]
+    total = groups.transform("sum")
+    return count * share * np.where(moves, total["before"] / total["after"], 1.0)
 
 
 @lru_cache(maxsize=1)
@@ -98,7 +124,9 @@ def from_ingredients(substances: Iterable[str], already_banned: Iterable[str] = 
     only_certified = hits["substances"].map(lambda s: (s & targets) <= PLEDGED_SUBSTANCES).astype(bool)
     hits["pledged"] = hits["dye_pledge"] & only_certified
     keys = ["category", "private_label", "pledged"]
-    out = hits.groupby(keys, as_index=False)["upcs"].sum().merge(_count_makers(hits, keys, "upcs"), on=keys)
+    dyed = np.array([bool(s & targets & DYES) for s in hits["substances"]], dtype=bool)
+    hits["by_size"] = _dye_weights(hits, dyed, hits["upcs"].to_numpy(dtype=float), keys)
+    out = hits.groupby(keys, as_index=False)["upcs"].sum().merge(_count_makers(hits, keys, "by_size"), on=keys)
     # astype(float): with no matches, some pandas versions return the lookup as text.
     out["share_of_category"] = out["upcs"] / out["category"].map(totals).astype(float)
     listed = out["upcs"]
@@ -420,18 +448,21 @@ def _over_limits(limits: list[dict], substances: Iterable[str], already_banned: 
         only_certified = np.array([(s & targets) <= PLEDGED_SUBSTANCES for s in table["substances"]])
         level = np.maximum(level, banned * (ROLES.index(ban_role) + 1))
         pledged = banned & only_certified & table["dye_pledge"].to_numpy() & ~over_limit
+        dyed = ~over_limit & np.array([bool(s & targets & DYES) for s in table["substances"]])
     else:
-        pledged = np.zeros(len(table), dtype=bool)
+        pledged = dyed = np.zeros(len(table), dtype=bool)
     over = table.loc[level > 0, ["category", "private_label", "maker", "company"]]
-    return over.assign(role=np.array(ROLES)[level[level > 0] - 1], pledged=pledged[level > 0], needed=multiple_needed(limits)[level > 0])
+    return over.assign(role=np.array(ROLES)[level[level > 0] - 1], pledged=pledged[level > 0], dyed=dyed[level > 0],
+                       needed=multiple_needed(limits)[level > 0])
 
 
 @lru_cache(maxsize=16)
 def _from_limits(limits_json: str, substances: tuple[str, ...], already_banned: tuple[str, ...], ban_role: str) -> pd.DataFrame:
     table, over = nutrient_table(), _over_limits(json.loads(limits_json), substances, already_banned, ban_role)
     keys = ["category", "private_label", "role", "pledged"]
+    over = over.assign(by_size=_dye_weights(over, over["dyed"].to_numpy(), np.ones(len(over)), keys))
     out = over.groupby(keys, as_index=False).agg(
-        upcs=("needed", "size"), needed=("needed", lambda x: tuple(np.sort(x)))).merge(_count_makers(over, keys), on=keys)
+        upcs=("needed", "size"), needed=("needed", lambda x: tuple(np.sort(x)))).merge(_count_makers(over, keys, "by_size"), on=keys)
     out["share_of_category"] = out["upcs"] / out["category"].map(table["category"].value_counts()).astype(float)
     universe = {c: v["upcs"] for c, v in load()["categories"]["values"].items()}
     out["upcs"] = out["share_of_category"] * out["category"].map(universe).astype(float)

@@ -105,7 +105,7 @@ def test_factor_named_twice_uses_one_draw():
              "annual_sales": {"dollars": [1e7, 1e7, 1e7], "share": [0.1, 0.5, 0.9]}}
     from reformcost.engine import _groups
     policy = Policy(name="t", compliance_months=36, ingredient_role="major", product_groups=(group,))
-    *_, upcs, formulas, sales, _, _, _, _, _ = next(_groups(policy, "gross", 2025, np.random.default_rng(0), 1000))
+    *_, upcs, formulas, sales, _, _, _, _, _, _ = next(_groups(policy, "gross", 2025, np.random.default_rng(0), 1000))
     assert np.allclose(sales, 1e7 / 10 * formulas / upcs)
 
 
@@ -773,3 +773,61 @@ def test_every_product_mirrors_the_market():
     total = sum(sum(makers.values()) for makers in market.values())
     for size, share in costs.size_shares(split_medium=True).items():
         assert sum(makers[size] for makers in market.values()) / total == pytest.approx(share, abs=0.015)
+
+
+def test_dyed_products_move_to_larger_companies_but_totals_stay():
+    """Loan records change which companies make dyed products, not how many there are."""
+    policy = load_policy("hr5027_food_dyes")
+    table = products.from_ingredients(policy.substances, policy.already_banned)
+    market = costs.size_shares(split_medium=True)
+    use, sizes = products.dye_use_by_size(), costs.EXPANDED_SIZES
+    brands = products.nutrient_table()
+    brands = brands[~brands["private_label"]]
+    assert set(use.index) == set(sizes) and (use["low"] < use["by_loan"]).all() and (use["by_loan"] < use["high"]).all()
+    now = products.maker_mix(table, market)
+    even = use.assign(by_loan=use["by_count"])
+    real, products.dye_use_by_size = products.dye_use_by_size, lambda: even
+    try:
+        before = products.from_ingredients(policy.substances, policy.already_banned)
+    finally:
+        products.dye_use_by_size = real
+    was = products.maker_mix(before, market)
+    pd.testing.assert_series_equal(table["upcs"], before["upcs"])
+    assert now["small"] < 0.6 * was["small"] and now["large"] > was["large"]
+    store = table["private_label"]
+    pd.testing.assert_frame_equal(table.loc[store, list(sizes)], before.loc[store, list(sizes)], check_dtype=False)
+
+
+def test_dye_use_by_number_of_products_matches_the_product_file():
+    brands = products.nutrient_table()
+    brands = brands[~brands["private_label"]].assign(dyed=lambda t: [bool(s & products.DYES) for s in t["substances"]])
+    foods = brands["category"].value_counts(normalize=True)
+    rates = brands.pivot_table(index="category", columns="maker", values="dyed", aggfunc="mean")
+    for size, stated in products.dye_use_by_size()["by_count"].items():
+        assert (rates[size] * foods).sum() == pytest.approx(stated, abs=0.004)
+
+
+def test_a_ban_with_no_dyes_keeps_its_makers():
+    use = products.dye_use_by_size()
+    table = products.from_ingredients(["bha"])
+    hits = products.prevalence_table()
+    hits = hits[(hits["vintage"] == "2023+") & np.array(["bha" in s for s in hits["substances"]])]
+    # BHA is also in products with dyes, but only dyes on the banned list count.
+    assert table[list(costs.EXPANDED_SIZES)].sum().sum() == pytest.approx(hits["upcs"].sum())
+    for size in costs.EXPANDED_SIZES:
+        assert table[size].sum() == pytest.approx(hits.loc[hits["maker"] == size, "upcs"].sum())
+    assert use.loc["small", "by_loan"] < use.loc["small", "by_count"]
+
+
+@pytest.mark.parametrize("name", ["hr5027_food_dyes", "wv_hb2354"])
+def test_measured_sales_do_not_depend_on_who_makes_the_products(name):
+    """Store sales per dyed product already reflect the makers, so the mix must not raise them again."""
+    policy = load_policy(name)
+    options = {"baseline": "gross", "draws": 500}
+    sales = [sum(part["sales"] for part in estimate(policy, **options, without=w).size_draws.values()) for w in ((), ("maker_mix",), ("firm_sizes",))]
+    np.testing.assert_allclose(sales[0], sales[1])
+    np.testing.assert_allclose(sales[0], sales[2])
+    # Without pledged products, which come mostly from large companies, the rest sell less on average.
+    left = estimate(policy, draws=500)
+    average = sum(p["sales"] for p in left.size_draws.values()).median() / left.counts["upcs"]
+    assert average < 0.95 * np.median(sales[0]) / estimate(policy, **options).counts["upcs"]

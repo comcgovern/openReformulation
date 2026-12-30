@@ -337,7 +337,7 @@ def _groups(policy: Policy, baseline: str, dollar_year: int, rng: np.random.Gene
             private = group.get("private_label_share", p["labeling"]["private_label_share"]["value"])
             yield (group["name"], group["category"], group.get("role", policy.ingredient_role), group.get("size"),
                    private, formulas / per_upc, formulas, sales, group.get("ongoing_cost_share"),
-                   group.get("sales_kept_on_exit"), True, 0.0, None)
+                   group.get("sales_kept_on_exit"), True, 0.0, None, None)
         return
     share = _triangular(rng, policy.count_adjustment or _bounds(p["prevalence_uncertainty"]), n)
     if policy.definition:
@@ -352,6 +352,7 @@ def _groups(policy: Policy, baseline: str, dollar_year: int, rng: np.random.Gene
     else:
         table = products.from_ingredients(policy.substances, policy.already_banned, file_mix=policy.file_mix)
         table = table.assign(role=policy.ingredient_role)
+    everyone = table
     if baseline == "incremental":  # there are no pledge data for nutrients
         table = table[~table["pledged"]]
     in_category = table.groupby("category")["share_of_category"].sum()
@@ -368,6 +369,8 @@ def _groups(policy: Policy, baseline: str, dollar_year: int, rng: np.random.Gene
         upcs = upcs * (np.minimum(share, 1 / in_category[category]) if policy.definition else share)
         labeled = np.average(rows["labeled"], weights=rows["upcs"])
         makers = products.maker_mix(rows, costs.size_shares(split_medium=True))
+        # Store sales per affected product already reflect who makes them, pledged products included.
+        sold_by = products.maker_mix(everyone[everyone["category"] == category], costs.size_shares(split_medium=True)) if retail else None
         parts = [(can_change, upcs)]
         if followed is not None:
             needed = np.sort(np.concatenate(rows["needed"].to_list()))
@@ -377,7 +380,7 @@ def _groups(policy: Policy, baseline: str, dollar_year: int, rng: np.random.Gene
         for can, count in parts:
             # A higher count of products spreads the same total sales over more of them.
             more = costs.store_count_ratio(category) if product_counts == "store" else 1.0
-            yield category, category, role, None, private, count * more, count * more * per_upc, sales / more, None, None, can, labeled, makers
+            yield category, category, role, None, private, count * more, count * more * per_upc, sales / more, None, None, can, labeled, makers, sold_by
 
 
 def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2025,
@@ -526,16 +529,19 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
         leaves_industry = uncertain("lost_to_industry", np.random.default_rng([seed, 4]))
 
     parts = []
-    for name, category, role, size, private, upcs, formulas, sales, own_share, own_kept, can_change, labeled, makers in _groups(
+    for name, category, role, size, private, upcs, formulas, sales, own_share, own_kept, can_change, labeled, makers, sold_by in _groups(
             policy, baseline, dollar_year, rng, draws, followed, product_counts):
         # Cost per formula at each firm size, smallest first.
         on_market = {size: 1.0} if size else costs.size_shares(split_medium="firm_sizes" in active)
-        shares = on_market
+        shares = measured = on_market
         if makers and "maker_mix" in active:
-            shares = {k: makers[k] + (makers["lower_medium"] if k == "medium" and "lower_medium" not in on_market else 0) for k in on_market}
-        # Bigger companies' products sell more, so the mix of makers also moves average sales.
+            shares, measured = ({k: mix[k] + (mix["lower_medium"] if k == "medium" and "lower_medium" not in on_market else 0) for k in on_market}
+                                if mix else on_market for mix in (makers, sold_by))
+        # Bigger companies' products sell more, so the mix of makers also moves average sales. The average given
+        # is for the `measured` mix: all products on the market, or the affected ones where stores measured those.
         relative = costs.relative_sales(on_market, link)
         sales_mix = sum(shares[k] * relative[k] for k in shares)
+        measured_mix = sum(measured[k] * relative[k] for k in shares)
         unit = {k: unit_cost(role, category, k) for k in shares}
         average_unit = sum(shares[k] * unit[k] for k in shares)
         per_upc = formulas / upcs
@@ -559,7 +565,7 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
         lost_share, label_loss, handled = 0.0, 0.0, np.zeros(draws, dtype=bool)
         yearly = np.zeros(draws)
         if sales is not None:
-            sales = sales * sales_mix
+            sales = sales * sales_mix / measured_mix
             yearly = ongoing_share(category, role, own_share)
             ingredient_hit = yearly_hit(yearly * over_time)
             if "product_exit" in active:

@@ -1,4 +1,4 @@
-"""Reduce USDA Branded Foods to the two small tables the model uses.
+"""Reduce USDA Branded Foods to the small tables the model uses.
 
     pip install -e .[data]
     # download and unzip a "Branded" CSV release from
@@ -6,7 +6,7 @@
     python scripts/build_fdc_extract.py raw/FoodData_Central_branded_food_csv_2026-10-29 raw/company_sizes.csv
 
 The second file comes from build_company_sizes.py. Only a number for each company and a range of sales
-are kept from it.
+are kept from it. It also gives dye_use_by_size.csv, the share of products with dyes by size of company.
 
 USDA FoodData Central is public domain (CC0 1.0): https://fdc.nal.usda.gov/
 """
@@ -108,6 +108,41 @@ def add_company(products: pl.DataFrame, sizes: Path) -> pl.DataFrame:
     found.select("company", "sector", "sales_from").write_csv(DATA / "companies.csv")
     return products.join(found.select("maker_name", "company"), on="maker_name", how="left").with_columns(
         pl.when(~pl.col("private_label")).then(pl.col("company")).alias("company"))
+
+
+DYES = "red_|yellow_|blue_|green_3|orange_b|titanium_dioxide"
+SIZE_STARTS = {"small": 0, "lower_medium": 1e6, "medium": 1e7, "large": 5e8}  # yearly sales
+
+
+def dye_use(products: pl.DataFrame, sizes: Path, draws: int = 200) -> pd.DataFrame:
+    """Share of branded products with a synthetic dye or titanium dioxide, by size of company, in the same mix of foods.
+
+    `by_count` sorts companies by how many products they list, as add_maker_size does. `by_loan` sorts those
+    with loan records by their estimated sales. `low` and `high` are its 5th and 95th percentiles when the
+    companies are drawn again at random. Few companies over $500M took loans, so that row is thin.
+    """
+    brands = (products.filter((pl.col("vintage") == "2023+") & ~pl.col("private_label") & (pl.col("maker_name") != ""))
+              .select("maker_name", "maker", "category", pl.col("substances").str.contains(DYES).alias("dye")).to_pandas())
+    foods = brands["category"].value_counts(normalize=True)
+
+    def same_foods(rows: pd.DataFrame, by: str) -> pd.Series:
+        rates = rows.pivot_table(index="category", columns=by, values="dye", aggfunc="mean").reindex(columns=list(SIZE_STARTS))
+        weight = rates.notna().mul(foods, axis=0)
+        return (rates.fillna(0) * weight).sum() / weight.sum()
+
+    sales = pd.read_csv(sizes).set_index("name")["sales"]
+    listed = brands["maker_name"].value_counts()
+    sales = sales[sales.index.isin(listed.index)]
+    sales = sales[sales / listed.reindex(sales.index) >= LEAST_SALES_PER_PRODUCT]
+    band = np.array(list(SIZE_STARTS))[np.digitize(sales, list(SIZE_STARTS.values())) - 1]
+    sized = brands.merge(pd.DataFrame({"loan_size": band}, index=sales.index), left_on="maker_name", right_index=True).reset_index(drop=True)
+    of_each = list(sized.groupby("maker_name").indices.values())
+    rng = np.random.default_rng(0)
+    again = pd.DataFrame([same_foods(sized.iloc[np.concatenate([of_each[i] for i in rng.integers(len(of_each), size=len(of_each))])], "loan_size")
+                          for _ in range(draws)])
+    return pd.DataFrame({"by_count": same_foods(brands, "maker"), "by_loan": same_foods(sized, "loan_size"),
+                         "low": again.quantile(0.05), "high": again.quantile(0.95),
+                         "companies": pd.Series(band).value_counts()}).loc[list(SIZE_STARTS)].rename_axis("maker").round(4)
 
 
 def map_category(name: str | None) -> str:
@@ -239,6 +274,7 @@ def main() -> None:
         .sort("vintage", "category", "private_label", "dye_pledge", "maker", "substances")
     )
     table.write_csv(DATA / "fdc_prevalence.csv")
+    dye_use(products, args.company_sizes).to_csv(DATA / "dye_use_by_size.csv", lineterminator="\n")
 
     dyed = products.filter((pl.col("vintage") == "2023+") & pl.col("substances").str.contains("red_40|yellow_|blue_"))
     meta = {

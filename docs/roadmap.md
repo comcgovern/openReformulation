@@ -27,7 +27,7 @@ Last reviewed December 2026. Items marked **tested** were checked with data or a
 
 | | Work | Why it comes first | What it needs |
 |---|---|---|---|
-| 1 | [Get the hours checked](#1-the-core-cost-is-still-a-judgment) | Doubling them raises the dye estimate by 25% | **People** who have run reformulation projects |
+| 1 | [Get the hours checked](#1-the-core-cost-is-still-a-judgment) | Doubling them raises the dye estimate by 23% | **People** who have run reformulation projects |
 | 2 | [Refine which products cannot comply](#2-some-products-cannot-meet-a-limit) | At tight limits, it sets most of the total | Evidence on fat, food safety and what shoppers buy instead |
 | 3 | [Firm up yearly costs](#3-yearly-costs-rest-on-thin-evidence) | For dyes, they add up to more than the one-time cost | Public prices |
 | 4 | [Put state laws in the baseline](#4-state-laws-are-not-in-the-baseline) | Counting them would lower the cost of a federal ban | **A choice** about laws that are in court |
@@ -73,7 +73,7 @@ The model can estimate a state law on its own. It does not subtract state laws f
 The model now [reports costs for four sizes of company](methodology.md#cost-by-company-size). It matches FDA's figure for small companies' share of sales, but Census data suggest the smallest sell far less than the model assumes. Their one-time costs could weigh about twice as much. What is left:
 
 - **Find sales per product for small food companies.** This would settle the gap between FDA and Census
-- **Decide whether to size companies by loan records.** The model now [counts small companies over 3% of sales](methodology.md#how-many-small-companies-would-pay-more-than-3-of-sales) this way. Using the same records for the totals would raise the dye ban by about 11%
+- **Size more brand owners by loan records or store data.** Dyes [now use loan records](methodology.md#cost-by-company-size), and so does the count of small companies over 3% of sales. The other laws still rank companies by number of products
 - **Find what small companies pay** for labels and ingredients compared with large ones. The model uses one price for all
 - **Show what a longer deadline would save** small companies. An exemption by product sales can now be tested
 
@@ -81,21 +81,22 @@ The model now [reports costs for four sizes of company](methodology.md#cost-by-c
 
 | Input | Problem | What would help |
 |---|---|---|
-| What a product is worth to its owner | A judgment. Moves the dye estimate from -37% to +33%, and schools by about 45% either way | Profit by product type, resale prices of brands |
+| What a product is worth to its owner | A judgment. Moves the dye estimate from -39% to +36%, and schools by about 45% either way | Profit by product type, resale prices of brands |
 | How uneven sales are | From household goods in 2006 to 2015. Moves the ban and limit results by about 30% to 60% either way | Food-only sales data |
 | Work shared across similar products | A judgment. Moves the dye estimate by about a fifth either way | Company or consultant accounts of real projects |
-| Kind of ingredient change | Three levels, chosen by the user. Moves the dye estimate from $0.5B to $1.8B | A checklist: does it affect texture, safety, shelf life, taste or color? |
+| Kind of ingredient change | Three levels, chosen by the user. Moves the dye estimate from $0.5B to $1.7B | A checklist: does it affect texture, safety, shelf life, taste or color? |
 | Product counts | Store data suggest 641,000 packaged foods, not 322,000. That would raise the ultra-processed label from $2.5B to $4.3B. For dyes, though, FDA's count came closer | Shares of store products affected by each kind of rule |
 | How companies respond to state laws | Depends on the cost of a separate version, which is a judgment | Accounts from companies that sell state versions |
-| Sales kept after dropping a product | From peanut butter. Moves the dye estimate by 14% to 18% either way | The same study for other foods |
+| Sales kept after dropping a product | From peanut butter. Moves the dye estimate by 16% to 19% either way | The same study for other foods |
 | Profit that competitors win | From studies of empty shelves. Moves the dye estimate by about 10% either way, and tight limits far more | Sales after a product was banned or recalled |
 | Sales lost to an ultra-processed label | No study of real sales. Moves the one-time cost from $1.9B to $4.3B | A study of real purchases |
 | Which foods could avoid that label | A rule of thumb: at least 1 in 20 products does today | Food science evidence by food |
 | School product counts | Mostly judgments | Published district bids and state contracts |
-| Size of each brand owner | Ranked by number of products, which is only loosely tied to sales. Loan records suggest small companies use fewer dyes. Moves the dye estimate by about 11% | Loan or store records for more brand owners |
-| How much small companies sell | Matched to FDA's 5% of sales. Census says 2.7%. Moves the dye estimate by 8%, but could nearly double one-time costs as a share of sales for small ones | Store sales by size of company |
+| Size of each brand owner | Ranked by number of products, which is only loosely tied to sales. Dyes are corrected with loan records, which moved the estimate by 7%. Other laws are not | Loan or store records for more brand owners |
+| How many products have dyes | Set to match store counts for single dyes. The same report implies about 13% more products with any dye | The report's own total, which it does not print |
+| How much small companies sell | Matched to FDA's 5% of sales. Census says 2.7%. Moves the dye estimate by 7%, but could nearly double one-time costs as a share of sales for small ones | Store sales by size of company |
 | Chance of failure | A judgment: 25% extra work. In a [UK industry survey](https://www.fdf.org.uk/fdf/resources/publications/reports/operational-realities-of-healthier-product-innovation/), 69% of companies had a reformulated product fail to launch or be pulled | A failure rate per project |
-| Hours for each step | Mostly judgments. Half to twice the hours moves the dye estimate from -16% to +25% | Review by people who have run projects |
+| Hours for each step | Mostly judgments. Half to twice the hours moves the dye estimate from -15% to +23% | Review by people who have run projects |
 
 The reported ranges cover some of these, but not the kind of change, the count of all products, or the staff hours as a whole. The app's test table now varies each of the largest ones on its own.
 
