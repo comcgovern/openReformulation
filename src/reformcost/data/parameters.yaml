@@ -56,8 +56,20 @@ sources:
   usgssalt: {title: "US Geological Survey, Mineral Commodity Summaries 2026, Salt", url: "https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-salt.pdf"}
   saltsub: {title: "FDA, Use of Salt Substitutes in Standardized Foods, Final Regulatory Impact Analysis", url: "https://www.fda.gov/media/195699/download"}
   fmap: {title: "USDA Economic Research Service, Food-at-Home Monthly Area Prices, 2012 to 2018, using data from Circana; consumer price index for food at home via FRED", url: "https://www.ers.usda.gov/data-products/food-at-home-monthly-area-prices"}
+  comtrade2025: {title: "UN Comtrade, monthly US imports, October 2025 to September 2026, dollars per kilogram (value ÷ net weight), HS 1511.90, 1521.10, 2905.44 and 2940.00; Chile's imports of refined sugar (HS 1701.99), 2016 to 2018", url: "https://comtradeplus.un.org/"}
+  erssugar: {title: "USDA Economic Research Service, Sugar and Sweeteners Yearbook, Tables 5 and 5a", url: "https://www.ers.usda.gov/data-products/sugar-and-sweeteners-yearbook-tables"}
+  wasde2026: {title: "USDA, World Agricultural Supply and Demand Estimates, December 2026, soybean oil price for the year to September 2026", url: "https://www.usda.gov/oce/commodity/wasde/wasde1226.pdf"}
+  amstrim: {title: "USDA Agricultural Marketing Service, daily pork (LM_PK602) and boneless beef (LM_XB401) reports, averages weighted by pounds sold, December 2025 to November 2026", url: "https://mpr.datamart.ams.usda.gov/"}
+  fmmo: {title: "USDA Agricultural Marketing Service, Federal Milk Order Class and Component Prices, December 2, 2026", url: "https://www.ams.usda.gov/mnreports/dymclassprices.pdf"}
+  lyoner2008: {title: "Hadorn et al. (Agroscope, Switzerland), Inulin-induced fat reduction in lyoner sausages, 2008", url: "https://digicomst.ie/wp-content/uploads/2020/05/2008_03_27.pdf"}
+  oleogel2022: {title: "Pang et al., wax-based rice bran oil oleogels as a fat replacer in cookies, Gels, 2022", url: "https://doi.org/10.3390/gels9010013"}
+  census2022materials: {title: "US Census Bureau, 2022 Economic Census, Manufacturing: Materials Consumed by Kind (EC2231MATFUEL) and Summary Statistics (EC2231BASIC), NAICS 311230", url: "https://www2.census.gov/programs-surveys/economic-census/data/2022/sector31/"}
+  overseal2010: {title: "Food Manufacture, Showdown of the six (February 2010), with Overseal and Sensient on the cost of natural colors", url: "https://www.foodmanufacture.co.uk/Article/2010/02/05/Showdown-of-the-six/"}
+  paraje2023: {title: "Paraje et al., food and beverage prices after Chile's front-of-package labels, BMJ Global Health, 2023", url: "https://doi.org/10.1136/bmjgh-2022-011312"}
+  hosoy: {title: "US Soybean Export Council, High Oleic Soybeans and Soybean Oil Sourcing Guide (August 2024), Table 1 and section XI", url: "https://ussec.org/wp-content/uploads/2025/08/HOSO-Sourcing-Guide-2025.pdf"}
+  iza2021: {title: "Dickson, Gehrsitz and Kemp, Does a Spoonful of Sugar Levy Help the Calories Go Down? IZA Discussion Paper 14528 (2021)", url: "https://docs.iza.org/dp14528.pdf"}
   sensient2025: {title: "Sensient Technologies, Q2 2025 earnings call transcript (July 25, 2025)", url: "https://s202.q4cdn.com/397383768/files/doc_events/2025/Jul/25/SXT-Q2-2025-Call-Transcript.pdf"}
-  barahona: {title: "Barahona, Otero and Otero, Equilibrium Effects of Food Labeling Policies (working paper), section 5", url: "https://mpra.ub.uni-muenchen.de/114597/"}
+  barahona: {title: "Barahona, Otero and Otero, Equilibrium Effects of Food Labeling Policies, Econometrica, 2023, section 5.4 and online appendix", url: "https://www.cristobalotero.com/files/ECTA_labels.pdf"}
   ziraldo2024: {title: "Ziraldo et al., nutrient reformulation and price of Canadian packaged foods, Public Health Nutrition, 2024", url: "https://www.cambridge.org/core/journals/public-health-nutrition/article/investigating-reformulation-in-the-canadian-food-supply-between-2017-and-2020-and-its-impact-on-food-prices/AC7F77359B3D66851625E62AB4922C04"}
   sangani: {title: "Sangani, Cheapflation Cycles, NBER Working Paper 35235 (figures from the NBER Digest, August 2026)", url: "https://www.nber.org/digest/202608/when-input-prices-rise-cheaper-varieties-see-higher-inflation"}
   jaenke2017: {title: "Jaenke et al., Consumer acceptance of reformulated food products: salt-reduced foods, Critical Reviews in Food Science and Nutrition 57(16), 2017 (via PubMed)", url: "https://doi.org/10.1080/10408398.2015.1118009"}
@@ -71,9 +83,17 @@ sources:
   pra2019: {title: "FDA, information collection notice on nutrition labels, 84 FR 16513 (April 19, 2019)", url: "https://www.govinfo.gov/content/pkg/FR-2019-04-19/html/2019-07929.htm"}
   fsis2025: {title: "USDA FSIS, information collection notice on marking, labeling and packaging, 90 FR 47720 (October 2, 2025)", url: "https://www.govinfo.gov/content/pkg/FR-2025-10-02/html/2025-19221.htm"}
   cie: {title: "Centre for International Economics for Food Standards Australia New Zealand, Nutrition, Health and Related Claims (P293 cost study), chapter 2", url: "https://www.foodstandards.gov.au/sites/default/files/food-standards-code/proposals/Documents/P293%20Health%20Claims%20FAR%20Attach%2011%20FINAL.pdf"}
+  biscuits2025: {title: "Kawakami et al., Sensory dynamic profile and consumer acceptance of short-dough biscuits with reduced sucrose, Food Research International 200, 2025 (via PubMed)", url: "https://doi.org/10.1016/j.foodres.2024.115524"}
+  mexico2025: {title: "Salgado et al., Product reformulation in non-alcoholic beverages and foods after the implementation of front-of-pack warning labels in Mexico, PLoS Medicine 22(3), 2025 (via PubMed)", url: "https://doi.org/10.1371/journal.pmed.1004533"}
+  uklevy: {title: "Scarborough et al., Impact of the UK Soft Drinks Industry Levy on sugar content, price, product size and number of available soft drinks, PLoS Medicine 17(2), 2020 (via PubMed)", url: "https://doi.org/10.1371/journal.pmed.1003025"}
+  stockouts: {title: "Helm and Hegenbart, Customer reactions to real out-of-stocks, University of Regensburg working paper 458, 2011, Table 1 (summarizes earlier studies)", url: "https://epub.uni-regensburg.de/21309/1/Diskussionsbeitrag_Stock-out__management.pdf"}
+  southafrica2017: {title: "Peters et al., The Sodium Content of Processed Foods in South Africa during the Introduction of Mandatory Sodium Limits, Nutrients 9(4), 2017 (via PubMed)", url: "https://doi.org/10.3390/nu9040404"}
+  southafrica2023: {title: "van der Westhuizen et al., Determining food industry compliance to mandatory sodium limits, Public Health Nutrition 26, 2023 (via PubMed)", url: "https://doi.org/10.1017/S1368980023000757"}
   uksugar: {title: "UK Office for Health Improvement and Disparities, Sugar Reduction and Reformulation Progress Report 2015 to 2020 (2022)", url: "https://assets.publishing.service.gov.uk/media/6388cd71d3bf7f328c0ded27/Sugar-reduction-and-reformulation-progress-report-2015-to-2020.pdf"}
   lee2025: {title: "Lee, Tuchman and Wang, Product Reformulation: A Suitable Substitute? (slides, FTC conference, 2025)", url: "https://www.ftc.gov/system/files/ftc_gov/pdf/lee-product-reformulation-a-suitable-substitute.pdf"}
   dailyvalues: {title: "FDA, Daily Value on the Nutrition and Supplement Facts Labels (21 CFR 101.9)", url: "https://www.ecfr.gov/current/title-21/section-101.9"}
+  censusmargins: {title: "Census Bureau, Annual Retail Trade Survey and Annual Wholesale Trade Survey, gross margins as a percentage of sales, 2022", url: "https://www2.census.gov/programs-surveys/arts/tables/2022/gmper.xlsx"}
+  damodaran2026: {title: "Damodaran, Margins by Sector (US), January 2026, food processing", url: "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/margin.html"}
   model: {title: "This project", url: ""}
 
 deflator:
@@ -229,32 +249,67 @@ ongoing:
   cost_share:
     source: barahona
     grade: D
-    note: "Used when a policy gives no figure of its own. High end for major changes: replacing sugar in Chilean cereal added 5.4% of the average price. The center is lower because other evidence finds little change: recipe changes in 5,774 Canadian products had no significant link to price (ziraldo2024)."
+    note: "Used when a policy gives no figure of its own and is not a limit on nutrients. High end for major changes: avoiding Chile's labels added an estimated $0.28 a kilogram of cereal, 4.4% of the store price. That is 4.6% to 6.8% of what makers get, depending on how it is converted to US terms, and 5.5% is inside that range. The center is lower because other evidence finds little change: recipe changes in 5,774 Canadian products had no significant link to price (ziraldo2024)."
     low: {minor_nonfunctional: 0.0, minor_functional: 0.0, major: 0.0}
     value: {minor_nonfunctional: 0.002, minor_functional: 0.01, major: 0.02}
     high: {minor_nonfunctional: 0.01, minor_functional: 0.04, major: 0.055}
-  # Limits on sodium alone. The cost is worked out from the salt that has to come out of each product:
-  # salt removed x salt price x (substitute price multiple - 1) / food price, plus `other`.
-  sodium:
-    salt_price: {value: 0.26, source: usgssalt, grade: A, note: "Dollars per kilogram. Vacuum and open pan salt, 2025 estimate, $260 a metric ton."}
-    substitute_multiple: {low: 1.1, value: 7, high: 14.6, source: saltsub, grade: C, note: "Price of a salt substitute relative to salt. The low and high are from public comments FDA quotes. The center is about the middle of that range. Assumes an equal weight of substitute."}
-    # Dollars per kilogram that makers receive, 2025. US average retail price in 2018 (total spending / total weight),
-    # raised 30.7% for the rise in the consumer price index for food at home (239.66 to 313.27), times 65% for makers.
+  # Limits on nutrients. The cost is worked out from what has to come out of each product:
+  # weight removed x (price of the replacement - price of what is removed) / food price, added up over
+  # the nutrients, plus `other`. Prices are in dollars per kilogram.
+  nutrients:
+    sodium:
+      salt_price: {value: 0.26, source: usgssalt, grade: A, note: "Dollars per kilogram. Vacuum and open pan salt, 2025 estimate, $260 a metric ton."}
+      substitute_multiple: {low: 1.1, value: 7, high: 14.6, source: saltsub, grade: C, note: "Price of a salt substitute relative to salt. The low and high are from public comments FDA quotes. The center is about the middle of that range. Assumes an equal weight of substitute."}
+    # Dollars added for each kilogram of sugar removed. Prices are averages for December 2025 to November 2026.
+    sugar:
+      price: {value: 1.07, source: erssugar, grade: A, note: "Average of bulk refined beet sugar (45.3 cents a pound, November missing) and bulk refined cane sugar (51.4 cents). It was $1.02 in 2025."}
+      added_cost: {low: 0.04, value: 2.8, high: 4.1, source: barahona, grade: C, note: "Low: sorbitol, $1.11 in US import data (comtrade2025). Center: Chile's cereal makers, an estimated $0.28 a kilogram of cereal for 82 grams of sugar, so $3.41 a kilogram of sugar. They paid $0.45 for sugar, so the replacement cost about $3.86, less the US price of sugar. High: the same, with the $3.86 raised 34% for US food inflation since 2018. The 82 grams is for products that cut sugar, while the $0.28 also covers some that cut only calories. For ingredients alone, maltitol gives 1.4: $2.51 is the price of US imports from China under the heading customs has used for it."}
+      # Another way to reach Chile's figure, used as a check. Product managers there said replacing sugar raised ingredient cost by more than 20%.
+      cereal_ingredient_share: {value: 0.235, source: census2022materials, grade: B, note: "Named food ingredients bought by US breakfast cereal makers in 2022, $2.58 billion, over sales of $10.98 billion. Another $2.27 billion of materials is not named, so the true share is higher."}
+      sweetness_only: {categories: [Beverages], source: iza2021, grade: C, note: "Water fills the space in a drink, and sugar 'is typically a more expensive input cost than sweeteners'. The model counts no added cost, and no saving."}
+    # Dollars added for each kilogram of saturated fat removed. It depends on which fat comes out.
+    saturated_fat:
+      added_cost:
+        oil: {low: 0.5, value: 1.4, high: 1.7, source: wasde2026, grade: C, note: "Another oil in place of palm oil. Takes 2.7 kilograms per kilogram of saturated fat (3 for plain soybean oil), because palm oil is 49% saturated and high oleic soybean oil up to 12% (hosoy). Palm oil landed at 56 cents a pound (comtrade2025). Low: plain soybean oil, 64.1 cents. Center and high: high oleic, 15 or 20 cents more (hosoy)."}
+        firm_fat: {low: 0.5, value: 2.3, high: 3.2, source: oleogel2022, grade: D, note: "The oil above, set firm with wax at $7.66 a kilogram (imports, comtrade2025). Low: no wax. Center: 6% wax, which made cookies close to shortening when it replaced 70% of it. High: 10% wax. Lab work, not yet a common commercial product. No price was found for a commercial firm fat low in saturated fat."}
+        meat: {low: 3.8, value: 6.1, high: 14.7, source: amstrim, grade: C, note: "Leaner meat in place of fat. Center: pork trimmings, 72% lean at 95 cents a pound and 42% lean at 64. High: 26% beef by the first meat named on labels in FoodData Central. For beef it is about $39: 90% lean at $4.19 a pound and 50% lean at $1.43. Low: a trial that replaced fat with inulin and water for 1.4% more in production cost (lyoner2008). In that trial inulin gives 3.8 to 7 and leaner meat 12."}
+        milk_fat: {low: 0.0, value: 0.0, high: 2.9, source: fmmo, grade: C, note: "Butterfat was $1.62 a pound, and nonfat milk solids $1.43, so taking out fat usually saves money. The model does not count the saving. High: all of the fat is replaced with milk protein, $2.48 a pound. Leaves out lower cheese yields."}
+      # Which fat has to come out. Categories with several take the plain average, which is judgment.
+      fat_in:
+        Bakery: [firm_fat]
+        Beverages: [oil]
+        Breakfast Cereal: [oil]
+        Confectionary/Dessert/Sweeteners and Sugars: [firm_fat]
+        Dairy: [milk_fat]
+        Dressings/Sauce/Seasoning/Savory and Sweet Spreads: [oil]
+        Main Dishes and Meals: [meat, milk_fat, firm_fat]
+        Packaged fruit/vegetable: [oil]
+        Processed fish/meat/egg: [meat]
+        Snacks and Soup: [oil, firm_fat]
+    # Dollars per kilogram that makers receive, December 2025 to November 2026. US average retail price in 2018 (total spending / total weight),
+    # raised 33.7% for the rise in the consumer price index for food at home (239.66 to 320.47), times 65% for makers.
     food_price:
       source: fmap
       grade: B
       note: "Groups were matched to the model's categories by hand, using the foods most likely to be over a sodium limit: cheese for dairy, canned vegetables for packaged produce, and frozen and refrigerated meals for main dishes. Shelf-stable meal kits were left out because their price looked too low. The 65% share is an assumption."
       value:
-        Bakery: 5.6
+        Bakery: 5.7
         Beverages: 1.3
-        Breakfast Cereal: 6.0
-        Confectionary/Dessert/Sweeteners and Sugars: 6.4
-        Dairy: 9.2
-        Dressings/Sauce/Seasoning/Savory and Sweet Spreads: 3.9
-        Main Dishes and Meals: 6.4
-        Packaged fruit/vegetable: 2.5
-        Processed fish/meat/egg: 8.7
-        Snacks and Soup: 7.0
+        Breakfast Cereal: 6.1
+        Confectionary/Dessert/Sweeteners and Sugars: 6.5
+        Dairy: 9.4
+        Dressings/Sauce/Seasoning/Savory and Sweet Spreads: 4.0
+        Main Dishes and Meals: 6.5
+        Packaged fruit/vegetable: 2.6
+        Processed fish/meat/egg: 8.9
+        Snacks and Soup: 7.2
+    # Sweet and fatty foods are not the salty ones. Used in place of the prices above.
+    food_price_changes:
+      source: fmap
+      grade: C
+      note: "Same source and method. Baked goods, candy, savory snacks and canned fruit. The fattiest drinks are powders, priced as dry coffee and tea. Dairy is ice cream for sugar, and for fat a mix of ice cream, cheese and milk weighted by products over 4 grams a serving."
+      sugar: {Bakery: 8.0, Confectionary/Dessert/Sweeteners and Sugars: 10.8, Dairy: 3.7, Packaged fruit/vegetable: 3.4, Snacks and Soup: 9.3}
+      saturated_fat: {Bakery: 8.0, Beverages: 12.3, Confectionary/Dessert/Sweeteners and Sugars: 10.8, Dairy: 5.9, Packaged fruit/vegetable: 3.4, Snacks and Soup: 9.3}
     other:
       source: pho
       grade: D
@@ -284,6 +339,16 @@ nutrient_cut:
     grade: D
     note: "Under the UK's voluntary 20% target, sugar per 100 grams fell 14.9% in breakfast cereals and 13.5% in yogurts from 2015 to 2020, but 3.1% in cookies, 2.8% in candy, 0.9% in chocolate and 3.2% in cakes (from 2017). Those figures are averages weighted by sales, not cuts to single products. The 10% point is judgment."
 
+# Which products can meet a nutrient limit at all. Expanded method only.
+technical_limit:
+  # A cut up to this size can always be made.
+  small_cut: {sodium_mg: 0.25, added_sugars_g: 0.25, total_sugars_g: 0.25, saturated_fat_g: 0.10}
+  source: jaenke2017
+  grade: D
+  note: "Salt: the review of 50 studies found about 40% could come out of bread and 70% out of processed meat, with mixed results elsewhere, so 25% is a cautious reading. Sugar: tasters accepted 25% less in cookies but not 50% less (one trial, biscuits2025). Saturated fat: no such evidence was found, so 10% is judgment."
+  # For bigger cuts. If 20% of a food's products meet the limit today, a multiple of 1 lets 20% of the rest follow.
+  peer_multiple: {low: 0.9, value: 2.1, high: 4.5, source: chilebest, grade: D, note: "Fitted in scripts/peer_multiple.py to 37 results for sugar and salt under laws in Chile, Mexico, South Africa and the UK (sources chilebest, mexico2025, southafrica2017, southafrica2023 and uklevy). Low: runs through the middle of all 37. Center: the top quarter without Mexico, whose data end months after its labels began. High: close to the highest results in Chile (4.2 and 4.6). One result was higher, Mexican bread at 9.8. Using the top quarter is a judgment: most of these companies could pay a tax or carry a label instead, so results understate what was possible. With Mexico or without South Africa, the top quarter is 1.6."}
+
 formulas_per_upc: {low: 0.7, value: 0.8, high: 0.9, source: fop, grade: B, note: "FDA assumes 0.8. Distinct owner-and-ingredient-list combinations per UPC among dyed products in FoodData Central give 0.82. The range is judgment."}
 
 # Some recipes were going to change before the deadline anyway. The two changes can share work.
@@ -312,7 +377,18 @@ front_label:
   # A recipe change is taken to be possible only for foods where at least this share of products avoids the label today.
   unlabeled_share_needed: {value: 0.05, source: model, grade: D, note: "Judgment. If almost nobody sells the food without a trigger, removing them all probably makes a different food."}
 
-prevalence_uncertainty: {low: 0.8, value: 1.0, high: 1.3, source: model, grade: D, note: "Multiplier on the share of products affected. FoodData Central is voluntary, not sales weighted, and lags the market. For dyes, where scanner data exist, the unadjusted count is about 40% too high, so bans on other ingredients may be overstated too."}
+prevalence_uncertainty: {low: 0.7, value: 1.0, high: 1.3, source: model, grade: D, note: "Multiplier on the share of products affected. FoodData Central is voluntary, not sales weighted, and lags the market. For dyes, where scanner data exist, the unadjusted count is about 40% too high, so counts for other rules may be overstated too. The low end reflects that. The high end is judgment."}
+
+# A second count of products, from 2025 store data, shown next to FDA's count.
+store_counts:
+  source: nca2026
+  grade: C
+  note: "Packaged foods with store sales in 2025, worked out from the report's counts and percentages by kind of food (Tables B3 and B4). Its total, about 1.03 million, also covers alcohol, fresh meat, produce, sports nutrition and combination packs. Those are left out. FDA's count is kept for beverages, packaged produce, and processed fish, meat and eggs, where the report mixes them with alcohol or fresh food. The two sources group foods differently, so some of FDA's categories are combined."
+  groups:
+    - {products: 280900, categories: [Bakery, Breakfast Cereal, Confectionary/Dessert/Sweeteners and Sugars]}
+    - {products: 183000, categories: [Snacks and Soup, Main Dishes and Meals]}
+    - {products: 61400, categories: [Dairy]}
+    - {products: 59300, categories: [Dressings/Sauce/Seasoning/Savory and Sweet Spreads]}
 
 # A company will not spend more to keep a product than the product is worth to it.
 # This block puts a value on keeping a product; see docs/methodology.md, "Product exit".
@@ -329,13 +405,17 @@ exit:
       Dairy: 106220
       Packaged fruit/vegetable: 48635
     pooled: 435899
-  manufacturer_share: {value: 0.65, source: model, grade: D, note: "Manufacturer price as a share of retail price."}
+  manufacturer_share: {value: 0.65, source: censusmargins, grade: C, note: "Manufacturer price as a share of retail price. In 2022 grocery stores kept 28.0% of sales as gross margin, warehouse clubs and supercenters 23.0%, and grocery wholesalers 16.2%. That gives 0.60 if a grocery store buys through a wholesaler and 0.72 to 0.77 if a chain buys direct."}
   # Profit lost if a product is dropped, as a multiple of its annual manufacturer sales.
-  loss_multiple: {low: 0.25, value: 0.5, high: 1.4, source: qfr, grade: D, note: "Food makers' operating margin was 6.7% (Q3 2025 to Q3 2026). Low: that margin over 10 years at 7%, with sales falling 17% a year, the pace implied by alm2024's finding that a product's sales halve in four years. High: a 20% contribution margin over 10 years with level sales. Center: the 6.7% margin with level sales. ucupf's margin and discount rate imply 0.63."}
+  loss_multiple: {low: 0.25, value: 0.5, high: 1.4, source: qfr, grade: D, note: "Food makers' operating margin was 6.7% (Q3 2025 to Q3 2026). Low: that margin over 10 years at 7%, with sales falling 17% a year, the pace implied by alm2024's finding that a product's sales halve in four years. High: a 20% contribution margin over 10 years with level sales. Center: the 6.7% margin with level sales. ucupf's margin and discount rate imply 0.63. Listed US food companies (damodaran2026) had a pretax operating margin of 10.6% and a gross margin of 23.2%. The first gives 0.75 with level sales and 0.41 with falling ones. The second is a ceiling on the contribution margin, and gives 0.89 with falling sales."}
   # Spread of sales across products (standard deviation of log sales).
   sales_spread: {low: 1.7, value: 2.2, high: 2.9, source: alm2024, grade: C, note: "Worked out from published percentiles of sales per barcode, assuming a lognormal shape. hrw2016: 1.7 from the mean and standard deviation, 2.2 from the 90th and 10th percentiles. alm2024: 2.9 from the 90th percentile and median. All cover household goods in general, not only food."}
+  # Bigger firms' products tend to sell more, but far from perfectly.
+  size_link: {value: 1.17, source: hrw2016, grade: C, note: "How far the log of a product's sales rises with the size of its firm, with firm size on a normal scale. Fitted to hrw2016's tables of products and sales by firm size. It is between 1.0 and 1.3 at all eleven points checked. With it, the firms that own the smallest half of products hold 12% of sales, as in the data. Covers household goods in general, within a product group. An earlier version gave the lowest sellers to the smallest firms in perfect order, which put that figure at 1%."}
   # Share of a dropped product's sales that the company's other products win back.
   sales_kept_on_exit: {low: 0.0, value: 0.25, high: 0.5, source: removals, grade: C, note: "Across 87,844 removals of peanut butter from US stores, the brand kept about half of the sales of products with at least 5% of the category, and about 8% at the median of all removals. The center sits between the two. One food, and removals were chosen by the store or brand rather than forced by a law."}
+  # Of the sales a company cannot keep, the share that no competitor wins.
+  lost_to_industry: {low: 0.08, value: 0.26, high: 0.52, source: stockouts, grade: D, note: "From three studies of what shoppers do when a product is out of stock. Of those who neither stayed with the brand, waited nor went to another store, the share who bought nothing was 8% (2005, groceries), 26% (2002, a review across products) and 52% (1979, groceries). An empty shelf is temporary and affects one product. A law can remove many similar products at once, which would push the share up. People who buy a different food instead would push it down."}
   # Yearly cost of keeping a separate version for one market, as a share of sales in that market.
   separate_version: {low: 0.01, value: 0.05, high: 0.2, source: policynav, grade: D, note: "Extra stock, shorter runs and separate shipping. The high end is an industry-funded study, which applies the full 20% of sales that distribution usually costs. The rest is judgment."}
   # Share of products on sale today that leave the market each year regardless of the rule.

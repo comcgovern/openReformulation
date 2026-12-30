@@ -9,7 +9,7 @@ from reformcost import Policy, estimate, load_policy, overlap, scale_limits, sen
 from reformcost.engine import READING_NAMES
 from reformcost.ingredients import SUBSTANCES
 from reformcost.params import load
-from reformcost.products import DAILY_VALUES, HIGH_IN_CANADA, MOSTLY_THE_NUTRIENT, NUTRIENTS, from_definition, rarely_met
+from reformcost.products import DAILY_VALUES, HIGH_IN_CANADA, MOSTLY_THE_NUTRIENT, NUTRIENTS, from_definition, hardest_foods
 from reformcost.upf import READINGS
 
 st.set_page_config(page_title="Food reformulation cost model", layout="wide")
@@ -52,8 +52,8 @@ def money(value: float) -> str:
 
 
 @st.cache_data(show_spinner="Running the model")
-def run(policy: Policy, baseline: str, method: str, year: int, changes: dict):
-    return estimate(policy, baseline, year, method=method, step_changes=changes)
+def run(policy: Policy, baseline: str, method: str, year: int, changes: dict, counts: str = "fda"):
+    return estimate(policy, baseline, year, method=method, step_changes=changes, product_counts=counts)
 
 
 @st.cache_data(show_spinner="Testing assumptions")
@@ -85,7 +85,7 @@ with st.sidebar:
             rule["exempt"] = MOSTLY_THE_NUTRIENT[nutrient]
         policy = Policy(name=f"Limit on {NUTRIENTS[nutrient]}: {ceiling:g} {unit} {BASES[per].lower()}",
                         compliance_months=36, ingredient_role="by_cut", limits=(rule,), formulas_per_family=4,
-                        sources=(*(("usgssalt", "saltsub", "fmap", "pho") if nutrient == "sodium_mg" else ()), "fdc", "oews2025", "osufic", "fsanz2026", "canada2022", "jaenke2017", "fop", "gras",
+                        sources=(*{"salt": ("usgssalt", "saltsub"), "fat": ("wasde2026", "hosoy", "comtrade2025", "oleogel2022", "amstrim", "lyoner2008", "fmmo"), "sugar": ("erssugar", "barahona", "comtrade2025", "census2022materials", "iza2021")}[kind], "fmap", "pho", "fdc", "oews2025", "osufic", "fsanz2026", "canada2022", "jaenke2017", "fop", "gras",
                                  *(("uksugar",) if "sugars" in nutrient else ()), "dailyvalues"),
                         notes=("The model asks which products on sale since 2023 are over the limit. It does not predict who would "
                                "shrink a serving or accept a warning label instead.",
@@ -252,6 +252,21 @@ cols[2].metric("Added cost each year after", money(ongoing["median"]) if ongoing
 upcs = result.counts["upcs"]
 cols[3].metric("Products affected", f"{round(upcs, -3 if upcs >= 10_000 else -1):,.0f}")
 
+if not policy.has_own_counts:
+    st.write("**How many products are on the market?** The figures above use FDA's count. Store sales data point to about twice as many "
+             "packaged foods.")
+    rows = []
+    for label, counts in (("FDA's count (used above)", "fda"), ("Store data, 2025", "store")):
+        found = run(policy, baseline, method, year, changes, counts)
+        cost, yearly = found.summary().loc["total"], found.summary().loc["ongoing", "median"]
+        number = found.counts["upcs"]
+        rows.append({"Count": label, "Products affected": f"{round(number, -3 if number >= 10_000 else -1):,.0f}",
+                     "One-time cost": money(cost["median"]), "5th to 95th percentile": f"{money(cost['p5'])} to {money(cost['p95'])}",
+                     "Each year after": money(yearly) if yearly else "None" if policy.definition else "Not counted"})
+    st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch")
+    st.caption("The second row assumes the extra products are affected as often as the rest and share the same total sales. That "
+               "may be too many: for synthetic dyes, stores sold fewer affected products than even FDA's count implies.")
+
 other = "fda" if method == "expanded" else "expanded"
 alternative = run(policy, baseline, other, year, changes).summary().loc["total", "median"]
 if ongoing["median"]:
@@ -270,6 +285,10 @@ if policy.definition:
     if pieces["label_shift"]:
         st.write(f"Labeled products would also lose about {money(pieces['label_shift'])} in profit over their lives. Most of it would go "
                  "to unlabeled products, so it is left out of the cost to industry.")
+won = result.summary().loc["won_by_rivals", "median"]
+if won >= 0.05 * total["median"]:
+    st.write(f"Companies that drop products would also lose about **{money(won)}** in profit to competitors. That is a cost to them but not "
+             "to the industry as a whole, so it is left out of the total.")
 if policy.definition:
     st.write(f"The {'FDA' if other == 'fda' else 'expanded'} method gives **{money(alternative)}** in one-time cost. The FDA method "
              "relabels every product and changes no recipe. The expanded method lets companies change a recipe to avoid the "
@@ -280,11 +299,16 @@ else:
              "across similar products and drop products not worth fixing. It also builds the cost of one recipe from staff "
              "hours, wages and posted prices, which comes to less than half of RTI's figure for all but the smallest companies.")
 if policy.limits:
-    share, foods = rarely_met(policy.active_limits)
-    if share >= 0.01:
-        st.warning(f"**Some foods may not be able to comply.** {share:.0%} of the products over the limit are foods where fewer than "
-                   f"1 in 20 products meets it today, such as {', '.join(foods[:4]).lower()}. The model assumes every product can "
-                   "be fixed at a price, so it may understate how many would be dropped.")
+    cannot, foods = result.counts["cannot"], hardest_foods(policy.active_limits)
+    if cannot >= 0.01 * result.counts["upcs"]:
+        st.warning(f"**Some foods could not comply.** The model expects no recipe change to work for about {cannot:,.0f} products, "
+                   f"{cannot / result.counts['upcs']:.0%} of those over the limit"
+                   + (f", such as {', '.join(foods[:4]).lower()}" if foods else "") + ". They would "
+                   + ("leave the market. " if policy.label_sales_loss is None else "carry the warning or leave the market. ")
+                   + "How many could comply is uncertain, and for a tight limit it drives the estimate.")
+    elif method == "fda" and foods:
+        st.warning(f"**Some foods could not comply.** The FDA method assumes every product can be fixed. "
+                   f"That is unlikely for {', '.join(foods[:4]).lower()}.")
 st.caption("The range covers uncertainty in unit costs and counts. It does not cover the choices in the sidebar, "
            "which often matter more.")
 
@@ -319,7 +343,7 @@ breakdown, what_if, versions, assumptions = st.tabs(
 with breakdown:
     by_group = result.by_group.assign(cost=result.by_group["total"] / 1e6)
     st.altair_chart(bars(by_group, "group"), width="stretch")
-    table = by_group.assign(**{c: by_group[c] / 1e6 for c in ("reformulation", "labeling", "checking", "lost_products", "ongoing",
+    table = by_group.assign(**{c: by_group[c] / 1e6 for c in ("reformulation", "labeling", "checking", "lost_products", "won_by_rivals", "ongoing",
                                                                   "sales_per_product", "breakeven_sales")})
     table[["share_dropped", "share_of_sales_dropped"]] *= 100
     shown = {"group": "Product group", "upcs": "Products", "reformulation": "Reformulation ($M)",
@@ -329,13 +353,13 @@ with breakdown:
                  "share_dropped": "Dropped (% of products)", "share_of_sales_dropped": "Dropped (% of sales)",
                  "sales_per_product": "Sales per product ($M)", "breakeven_sales": "Break-even sales ($M)",
                  "reformulation": "Reformulation ($M)", "labeling": "Labels ($M)",
-                 "lost_products": "Lost profit ($M)"}
+                 "lost_products": "Lost profit ($M)", "won_by_rivals": "Profit lost to rivals, not in total ($M)"}
         if policy.check_every_product:
             shown["checking"] = "Checking ($M)"
         st.caption("Break-even sales are the average yearly sales a product needs before the change is worth making.")
         st.caption("The share of products dropped is the least certain output. Most dropped products are "
                    "very low sellers. Products due to be retired anyway are not counted. Lost profit is what "
-                   "companies give up on the products they drop. For school meals, sales are school sales only.")
+                   "the industry gives up on the products companies drop. For school meals, sales are school sales only.")
         if len(result.by_response):
             by_response = result.by_response.assign(share_of_products=result.by_response["share_of_products"] * 100,
                                                     share_of_sales=result.by_response["share_of_sales"] * 100)
@@ -365,15 +389,16 @@ with breakdown:
 with what_if:
     st.write("Each row changes one assumption. The dot is the median one-time cost and the line runs from the 5th to the "
              "95th percentile.")
-    cases = run_sensitivity(policy, baseline, method, year, changes)
-    cases[["p5", "median", "p95", "ongoing"]] /= 1e6
-    cases["case"] = cases["case"].replace({"Method: fda": "FDA method", "Method: expanded": "Expanded method",
-                                           "Baseline: gross": "Count voluntary changes too",
-                                           "Baseline: incremental": "Leave out voluntary changes"})
-    st.altair_chart(ranges(cases), width="stretch")
-    st.dataframe(cases.rename(columns={"case": "Change", "p5": "5th percentile ($M)", "median": "Median ($M)",
-                                       "p95": "95th percentile ($M)", "ongoing": "Each year after ($M)"}).style.format(precision=0, thousands=","),
-                 hide_index=True, width="stretch")
+    if st.toggle("Run the tests (up to a minute)", key=f"tests-{preset}"):
+        cases = run_sensitivity(policy, baseline, method, year, changes)
+        cases[["p5", "median", "p95", "ongoing"]] /= 1e6
+        cases["case"] = cases["case"].replace({"Method: fda": "FDA method", "Method: expanded": "Expanded method",
+                                               "Baseline: gross": "Count voluntary changes too",
+                                               "Baseline: incremental": "Leave out voluntary changes"})
+        st.altair_chart(ranges(cases), width="stretch")
+        st.dataframe(cases.rename(columns={"case": "Change", "p5": "5th percentile ($M)", "median": "Median ($M)",
+                                           "p95": "95th percentile ($M)", "ongoing": "Each year after ($M)"}).style.format(precision=0, thousands=","),
+                     hide_index=True, width="stretch")
 
 with versions:
     kinds = {"deadline": "Time to comply"} | ({"limit": "How strict the limit is"} if policy.limits else {})

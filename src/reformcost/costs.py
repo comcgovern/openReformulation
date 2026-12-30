@@ -118,6 +118,15 @@ def sales_per_upc(category: str, dollar_year: int, retail: float | None = None) 
     return inflate(retail * p["manufacturer_share"]["value"], p["retail_sales"]["dollar_year"], dollar_year)
 
 
+def store_count_ratio(category: str) -> float:
+    """Products with store sales in 2025, as a multiple of FDA's count."""
+    values = load()["categories"]["values"]
+    for group in load()["store_counts"]["groups"]:
+        if category in group["categories"]:
+            return group["products"] / sum(values[c]["upcs"] for c in group["categories"])
+    return 1.0
+
+
 _GRID = np.linspace(-9, 9, 6001)
 _CDF = np.array([0.5 * math.erfc(-x / math.sqrt(2)) for x in _GRID])
 
@@ -133,14 +142,31 @@ def normal_cdf(x: np.ndarray | float) -> np.ndarray:
     return _CDF[below] + _RISE[below] * (position - below)
 
 
+def _firms_in_tier(start: float, stop: float, link: float, points: int = 6) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Points along one tier of firms: where each sits, its share of products and its share of sales.
+
+    Firms are ranked by size on a normal scale. The points follow Gauss-Legendre quadrature.
+    """
+    if start <= 0 and stop >= 1:  # one tier: firm size says nothing
+        return np.zeros(1), np.ones(1), np.ones(1)
+    low, high = np.interp([start, stop], _CDF, _GRID)
+    low, high = max(low, -5.0), min(high, 5.0 + link)
+    x, weight = np.polynomial.legendre.leggauss(points)
+    at = (low + high) / 2 + x * (high - low) / 2
+    products, sales = (weight * np.exp(-(at - shift)**2 / 2) for shift in (0.0, link))
+    in_tier = [float(normal_cdf(high - shift) - normal_cdf(low - shift)) for shift in (0.0, link)]
+    return at, products / products.sum() * (stop - start), sales / sales.sum() * in_tier[1]
+
+
 def choose(tiers: list[tuple[float, list[tuple[np.ndarray, np.ndarray]]]], mean_value: np.ndarray,
-           spread: np.ndarray, retired: float = 0.0) -> list[tuple[np.ndarray, np.ndarray, np.ndarray]]:
+           spread: np.ndarray, retired: float = 0.0, link: float = 0.0) -> list[tuple[np.ndarray, np.ndarray, np.ndarray]]:
     """Which response each product's owner picks, if every owner picks the cheapest.
 
     A response costs a fixed amount plus a share of what the product is worth. Worth is
     lognormal with the given mean and log standard deviation. `tiers` lists (share of
     products, [(fixed cost, share of worth), ...]) with the same responses in the same order,
-    smallest sellers first: small firms have the low-selling products and the low costs.
+    smallest firms first. Bigger firms' products tend to sell more: `link` is how far log sales rise
+    with firm size, both on a normal scale. 0 means no link, and `spread` a perfect one.
     `retired` is the share due to leave the market anyway, taken to be the lowest sellers.
     They cost nothing and are not counted under any response.
     Returns, for each response and averaged over all products: the share of products that take
@@ -149,29 +175,38 @@ def choose(tiers: list[tuple[float, list[tuple[np.ndarray, np.ndarray]]]], mean_
     mu = np.log(mean_value) - spread**2 / 2
     options = len(tiers[0][1])
     out = [tuple(np.zeros_like(mean_value) for _ in range(3)) for _ in range(options)]
+    floor = np.interp(retired, _CDF, _GRID)
     start = 0.0
     for share, lines in tiers:
         stop = min(start + share, 1.0)
-        if stop > retired:
-            floor, roof = np.interp([max(start, retired), stop], _CDF, _GRID)
-            for i, (fixed, slope) in enumerate(lines):
-                # The worths at which this response beats every other one form a single interval.
-                low, high = np.zeros_like(mean_value), np.full_like(mean_value, np.inf)
-                for j, (other_fixed, other_slope) in enumerate(lines):
-                    if i == j:
-                        continue
-                    gap = np.asarray(slope - other_slope, dtype=float)
-                    with np.errstate(divide="ignore", invalid="ignore"):
-                        crossing = (other_fixed - fixed) / gap
-                    better = (fixed < other_fixed) | ((fixed == other_fixed) & (i < j))
-                    high = np.where(gap > 0, np.minimum(high, crossing), np.where((gap == 0) & ~better, 0.0, high))
-                    low = np.where(gap < 0, np.maximum(low, crossing), low)
-                with np.errstate(divide="ignore"):
-                    a = np.clip((np.log(np.maximum(low, 0)) - mu) / spread, floor, roof)
-                    b = np.maximum(np.clip((np.log(np.maximum(high, 0)) - mu) / spread, floor, roof), a)
-                taken = normal_cdf(b) - normal_cdf(a)
-                out[i] = (out[i][0] + taken, out[i][1] + fixed * taken,
-                          out[i][2] + mean_value * (normal_cdf(b - spread) - normal_cdf(a - spread)))
+        firms, products, sales = _firms_in_tier(start, stop, link)
+        pull = np.minimum(link / spread, 0.999) if firms.size > 1 else np.zeros_like(spread)
+        rest = np.sqrt(1 - pull**2)  # spread of sales among firms of one size, relative to the whole
+        for i, (fixed, slope) in enumerate(lines):
+            # The worths at which this response beats every other one form a single interval.
+            low, high = np.zeros_like(mean_value), np.full_like(mean_value, np.inf)
+            for j, (other_fixed, other_slope) in enumerate(lines):
+                if i == j:
+                    continue
+                gap = np.asarray(slope - other_slope, dtype=float)
+                with np.errstate(divide="ignore", invalid="ignore"):
+                    crossing = (other_fixed - fixed) / gap
+                better = (fixed < other_fixed) | ((fixed == other_fixed) & (i < j))
+                high = np.where(gap > 0, np.minimum(high, crossing), np.where((gap == 0) & ~better, 0.0, high))
+                low = np.where(gap < 0, np.maximum(low, crossing), low)
+            with np.errstate(divide="ignore"):
+                a = np.clip((np.log(np.maximum(low, 0)) - mu) / spread, floor, _GRID[-1])
+                b = np.maximum(np.clip((np.log(np.maximum(high, 0)) - mu) / spread, floor, _GRID[-1]), a)
+            some = b > a
+            if not some.any():
+                continue
+            taken, worth = np.zeros_like(mean_value), np.zeros_like(mean_value)
+            for firm, of_products, of_sales in zip(firms, products, sales):
+                top, bottom = ((end[some] - pull[some] * firm) / rest[some] for end in (b, a))
+                shift = spread[some] * rest[some]
+                taken[some] += of_products * (normal_cdf(top) - normal_cdf(bottom))
+                worth[some] += of_sales * (normal_cdf(top - shift) - normal_cdf(bottom - shift))
+            out[i] = (out[i][0] + taken, out[i][1] + fixed * taken, out[i][2] + mean_value * worth)
         start = stop
     return out
 

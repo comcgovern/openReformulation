@@ -110,7 +110,9 @@ def test_checking_covers_products_without_a_label(upf):
 
 def test_no_sales_effect_means_no_recipe_change(upf):
     result = estimate(upf.with_(label_sales_loss=(0.0, 0.0, 0.0)))
-    assert (result.draws["reformulation"] < 1).all() and (result.draws["label_shift"] == 0).all()
+    # In a few draws, a recipe change costs a very small firm less than a new front label.
+    assert result.draws["reformulation"].median() < 1 and (result.draws["reformulation"] < 0.01 * result.draws["total"]).all()
+    assert (result.draws["label_shift"] == 0).all()
 
 
 def test_recipes_change_only_where_they_can(upf):

@@ -1,0 +1,46 @@
+law,food,nutrient,met_before,followed
+Chile,Beverages,sugar,0.710,0.610
+Chile,Milk drinks,sugar,0.538,0.846
+Chile,Yogurts,sugar,0.673,1.000
+Chile,Breakfast cereal,sugar,0.164,0.483
+Chile,Breakfast cereal,sodium,0.877,0.341
+Chile,Sweet baked goods,sugar,0.017,0.072
+Chile,"Desserts, ice cream",sugar,0.153,0.367
+Chile,Candy,sugar,0.120,0.051
+Chile,Sweet spreads,sugar,0.420,0.764
+Chile,Savory baked goods,sodium,0.473,0.767
+Chile,Nuts and snacks,sodium,0.362,0.351
+Chile,Savory spreads,sugar,0.891,-0.183
+Chile,Savory spreads,sodium,0.131,0.193
+Chile,Cheeses,sodium,0.294,0.122
+Chile,Ready meals,sodium,0.529,0.176
+Chile,Sausages,sodium,0.016,0.073
+Chile,Other meats,sodium,0.472,0.737
+Chile,Soups,sodium,0.000,0.133
+Mexico,"Bread, cereal",sodium,0.070,0.683
+Mexico,Desserts/bakery,sodium,0.518,0.606
+Mexico,Salty snacks,sodium,0.126,0.151
+Mexico,Instant food,sodium,0.343,0.420
+Mexico,Desserts/bakery,sugar,0.079,0.037
+Mexico,"Bread, cereal",sugar,0.512,0.115
+Mexico,Sweet drinks,sugar,0.358,0.184
+Mexico,Liquid dairy,sugar,0.252,0.068
+Mexico,Solid dairy,sugar,0.303,0.001
+Mexico,Candy,sugar,0.114,0.000
+Mexico,Desserts/bakery,saturated fat,0.461,0.245
+Mexico,Salty snacks,saturated fat,0.385,0.441
+Mexico,Solid dairy,saturated fat,0.515,0.433
+Mexico,Instant food,saturated fat,0.747,0.308
+Mexico,Candy,saturated fat,0.455,0.000
+UK,Soft drinks,sugar,0.389,0.712
+South Africa,Bread,sodium,0.250,0.600
+South Africa,Potato chips,sodium,0.250,0.600
+South Africa,Salt and vinegar snacks,sodium,0.287,0.579
+South Africa,Other salty snacks,sodium,0.646,0.153
+South Africa,Fat spreads,sodium,0.556,0.325
+South Africa,Instant noodles,sodium,0.400,0.833
+South Africa,Soup powder,sodium,0.335,0.248
+South Africa,Gravy powder,sodium,0.398,0.000
+South Africa,Uncured meat,sodium,0.521,0.000
+South Africa,Stock,sodium,0.710,0.655
+Argentina,All covered,sodium,0.849,0.623

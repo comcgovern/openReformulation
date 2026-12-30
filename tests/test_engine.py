@@ -1,4 +1,8 @@
+import importlib.util
+from pathlib import Path
+
 import numpy as np
+import pandas as pd
 import pytest
 
 from reformcost.engine import RESPONSES
@@ -134,23 +138,37 @@ def test_exit_limits():
     assert drop[0][0] > 0.999 and drop[2][0] == pytest.approx(1e6, rel=1e-3)
 
 
-def test_choice_matches_simulation():
-    """Four responses, two firm sizes and some products retired anyway, against picking the cheapest one by one."""
+@pytest.mark.parametrize("link", [0.0, 0.7, 1.2])
+def test_choice_matches_simulation(link):
+    """Four responses, three firm sizes and some products retired anyway, against picking the cheapest one by one."""
     rng = np.random.default_rng(1)
-    value, spread, retired = 1e6, 1.6, 0.1
-    z = np.sort(rng.standard_normal(400_000))
+    value, spread, retired, shares = 1e6, 1.6, 0.1, (0.3, 0.6, 0.1)
+    firm = np.sort(rng.standard_normal(1_000_000))
+    z = link / spread * firm + np.sqrt(1 - (link / spread)**2) * rng.standard_normal(firm.size)
     worth = np.exp(np.log(value) - spread**2 / 2 + spread * z)
-    rank = np.arange(z.size) / z.size
-    fixed = np.where((rank < 0.4)[:, None], [2e4, 2e4, 3e3, 0], [2e5, 2e5, 5e3, 0])
+    worth *= value / worth.mean()
+    costs_by_size = np.array([[2e4, 2e4, 3e3, 0], [1e5, 1e5, 4e3, 0], [2e5, 2e5, 5e3, 0]])
+    fixed = costs_by_size[np.searchsorted(np.cumsum(shares)[:2], np.arange(z.size) / z.size, side="right")]
     slope = np.array([0.03, 0.015, 0.05, 0.1])
     pick = (fixed + slope * worth[:, None]).argmin(axis=1)
-    tier = lambda row: [(np.array([float(f)]), np.array([s])) for f, s in zip(row, slope)]
-    out = costs.choose([(0.4, tier(fixed[0])), (0.6, tier(fixed[-1]))], np.array([value]), np.array([spread]), retired)
+    stays = z.argsort().argsort() / z.size >= retired
+    tiers = [(s, [(np.array([float(f)]), np.array([sl])) for f, sl in zip(row, slope)]) for s, row in zip(shares, costs_by_size)]
+    out = costs.choose(tiers, np.array([value]), np.array([spread]), retired, link)
     for i, (share, spent, valued) in enumerate(out):
-        chosen = (pick == i) & (rank >= retired)
-        assert share[0] == pytest.approx(chosen.mean(), abs=0.005)
+        chosen = (pick == i) & stays
+        assert share[0] == pytest.approx(chosen.mean(), abs=0.003)
         assert spent[0] == pytest.approx((fixed[:, i] * chosen).mean(), rel=0.02, abs=20)
         assert valued[0] == pytest.approx((worth * chosen).mean(), rel=0.03, abs=2000)
+
+
+def test_firm_size_and_sales_match_the_published_table():
+    """Hottman, Redding and Weinstein (2016), Table 2: firms by size decile, their average number of products and share of sales."""
+    products = np.array([56.5, 56, 56.1, 56, 56, 56.2, 56.1, 56, 56.1, 55.6]) * [1.1, 1.5, 2, 2.7, 3.7, 5.4, 8.3, 13.5, 24.2, 64.8]
+    sales = np.array([0.01, 0.03, 0.08, 0.16, 0.32, 0.61, 1.21, 2.59, 6.83, 88.16]) / 100
+    link = load()["exit"]["size_link"]["value"]
+    for smallest in (7, 8, 9):  # deciles, starting with the smallest firms
+        _, _, modeled = costs._firms_in_tier(0.0, products[:smallest].sum() / products.sum(), link)
+        assert modeled.sum() == pytest.approx(sales[:smallest].sum(), rel=0.15)
 
 
 def share(result, response):
@@ -228,7 +246,8 @@ def test_annualized_zero_and_positive_rates(dyes):
     assert result.annualized(0.0)["median"] == pytest.approx(by_hand / 10)
     one_time = estimate(dyes, method="fda")
     assert one_time.annualized(0.0)["median"] == pytest.approx(one_time.summary().loc["total", "median"] / 10)
-    assert result.annualized(0.07)["median"] > result.annualized(0.03)["median"]
+    # Spreading a cost paid at the start costs more at a higher rate.
+    assert one_time.annualized(0.07)["median"] > one_time.annualized(0.03)["median"]
 
 
 def test_sensitivity_has_base_first(dyes):
@@ -453,23 +472,58 @@ def test_yearly_cost_drifts_within_bounds(dyes):
     assert p["low"] <= change.min() and change.max() <= p["high"]
 
 
-def test_sodium_cost_share_by_hand():
-    p = load()["ongoing"]["sodium"]
-    low, middle, high = products.sodium_cost_share(4.0, "minor_functional", "Dairy")
-    # 4 grams of salt from a kilogram of food, replaced at 7 times the price of salt
-    assert middle == pytest.approx(0.004 * 0.26 * 6 / 9.2 + 0.001)
+def by_hand(kind, category, grams, end="value"):
+    return products._extra_per_gram(kind, category)[("low", "value", "high").index(end)] * grams
+
+
+def test_nutrient_costs_by_hand():
+    # 4 grams of salt from a kilogram of cheese, replaced at 7 times the price of salt
+    assert by_hand("sodium", "Dairy", 4 / 2.54) == pytest.approx(0.004 * 0.26 * 6 / 9.4)
     # The same cut is a bigger share of the price of a cheaper food.
-    assert products.sodium_cost_share(4.0, "minor_functional", "Packaged fruit/vegetable")[1] > middle
-    assert set(p["food_price"]["value"]) == set(load()["categories"]["values"])
-    assert low < middle < high < 0.05
-    assert p["substitute_multiple"]["low"] >= 1
+    assert by_hand("sodium", "Packaged fruit/vegetable", 1) > by_hand("sodium", "Dairy", 1)
+    assert by_hand("sugar", "Bakery", 100) == pytest.approx(0.1 * 2.8 / 8.0)
+    assert by_hand("saturated_fat", "Bakery", 40) == pytest.approx(0.04 * 2.3 / 8.0)
+    # Meals hold meat fat, milk fat and firm fat, in equal parts.
+    assert by_hand("saturated_fat", "Main Dishes and Meals", 40) == pytest.approx(0.04 * (6.1 + 0 + 2.3) / 3 / 6.5)
+    assert by_hand("sugar", "Beverages", 100, "high") == 0
+    p, categories = load()["ongoing"]["nutrients"], set(load()["categories"]["values"])
+    assert set(p["food_price"]["value"]) == categories
+    for kind in ("sugar", "saturated_fat"):
+        assert set(p["food_price_changes"][kind]) <= categories
+    fat = p["saturated_fat"]
+    assert set(fat["fat_in"]) == categories
+    assert {f for fats in fat["fat_in"].values() for f in fats} == set(fat["added_cost"])
+    for cost in (p["sugar"]["added_cost"], *fat["added_cost"].values()):
+        assert 0 <= cost["low"] <= cost["value"] <= cost["high"]
+    assert p["sodium"]["substitute_multiple"]["low"] >= 1
 
 
-def test_tighter_sodium_limits_cost_more_each_year():
-    grams = [products.salt_removed([limit(max=m, foods=["Cheese"])])["Dairy", "major"] for m in (300, 100)]
-    assert 0 < grams[0] < grams[1]
-    # A policy that states its own yearly share keeps it.
+def test_costs_of_several_nutrients_add_up():
+    salt = limit(max=300, foods=["Cookies"])
+    sugar = {"nutrient": "added_sugars_g", "per": "serving", "max": 5.0, "foods": ["Cookies"]}
+    fat = {"nutrient": "saturated_fat_g", "per": "serving", "max": 2.0, "foods": ["Cookies"]}
+    removed = products.grams_removed([salt, sugar, fat])
+    assert (removed >= 0).all().all() and (removed.max() > 0).all()
+    alone = products.grams_removed([sugar])
+    assert alone["sugar"].equals(removed["sugar"]) and alone["sodium"].max() == 0
+    # Total and added sugars are the same sugar.
+    total = {**sugar, "nutrient": "total_sugars_g"}
+    both = products.grams_removed([sugar, total])["sugar"]
+    assert both.equals(np.maximum(alone["sugar"], products.grams_removed([total])["sugar"]))
+    for low, middle, high in products.yearly_cost_shares([salt, sugar, fat]).values():
+        assert 0 <= low <= middle <= high < 0.3
+
+
+def test_tighter_limits_cost_more_each_year():
+    # One food at a time, because a tighter limit on a whole category brings in different foods.
+    for nutrient, food, category, loose, tight in (("sodium_mg", "Cheese", "Dairy", 300, 100),
+                                                   ("added_sugars_g", "Cookies", "Bakery", 15, 5),
+                                                   ("saturated_fat_g", "Cookies", "Bakery", 5, 2)):
+        costs = [products.yearly_cost_shares([{"nutrient": nutrient, "per": "100g", "max": m, "foods": [food]}])[category, "major"]
+                 for m in (loose, tight)]
+        assert costs[0][1] < costs[1][1]
     policy = Policy(name="t", compliance_months=36, ingredient_role="by_cut", limits=(limit(max=300, foods=["Cheese"]),))
+    # A policy that states its own yearly share keeps it.
     assert estimate(policy.with_(ongoing_cost_share=(0.0, 0.0, 0.0))).draws["ongoing"].max() == 0
     assert (estimate(policy).draws["ongoing"] > 0).all()
 
@@ -527,7 +581,130 @@ def test_file_mix_moves_products_but_keeps_the_total():
     assert 0.33 < share < 0.42
 
 
-def test_flags_foods_where_almost_nothing_complies():
-    share, foods = products.rarely_met([{"nutrient": "added_sugars_g", "max": 5, "per": "100g"}])
-    assert share > 0.2 and "Cookies" in foods
-    assert products.rarely_met(load_policy("sodium_targets_2024").active_limits)[0] < 0.02
+def sugar_cap(grams):
+    return Policy(name="cap", compliance_months=36, ingredient_role="by_cut",
+                  limits=({"nutrient": "total_sugars_g", "max": grams, "per": "100g"},))
+
+
+def test_some_products_cannot_meet_a_tight_limit():
+    policy = sugar_cap(10)
+    assert {"Candy", "Cookies"} <= set(products.hardest_foods(policy.limits)[:5])
+    result, before = (estimate(policy, draws=1000, without=w) for w in ((), ("technical_limits",)))
+    assert result.counts["cannot"] > 0.2 * result.counts["upcs"] and before.counts["cannot"] == 0
+    assert result.counts["dropped"] > before.counts["dropped"]
+    assert estimate(policy, draws=1000, method="fda").counts["cannot"] == 0
+
+
+def test_draft_sodium_limits_are_within_reach():
+    policy = load_policy("sodium_targets_2024")
+    result = estimate(policy, draws=1000)
+    assert result.counts["cannot"] < 0.05 * result.counts["upcs"]
+    # Averages can be met by many small cuts, so they put nothing more out of reach.
+    averages = estimate(policy.with_(meet_averages=True), draws=1000)
+    assert averages.counts["cannot"] < 0.05 * averages.counts["upcs"]
+
+
+def test_profit_won_by_rivals_is_left_out_of_the_total(dyes):
+    result, all_lost = estimate(dyes), estimate(dyes, without=("rivals",))
+    d = result.draws
+    assert (all_lost.draws["won_by_rivals"] == 0).all()
+    # What companies do depends on their own loss, so only the accounting changes.
+    assert result.counts == all_lost.counts
+    assert np.allclose(d["total"] + d["won_by_rivals"], all_lost.draws["total"])
+    p, share = load()["exit"]["lost_to_industry"], d["lost_products"] / (d["lost_products"] + d["won_by_rivals"])
+    assert p["low"] <= share.min() and share.max() <= p["high"]
+    assert result.by_group["won_by_rivals"].sum() > 0
+    assert (estimate(dyes, method="fda").draws["won_by_rivals"] == 0).all()
+
+
+def test_a_product_that_cannot_change_is_not_changed():
+    result = estimate(sugar_cap(10), draws=1000)
+    shares = result.by_response.set_index("response")["share_of_products"]
+    assert shares["Reformulated everywhere"] <= 1 - result.counts["cannot"] / result.counts["upcs"] + 1e-9
+    state = estimate(sugar_cap(10).with_(market_share=0.3), draws=1000).by_response.set_index("response")["share_of_products"]
+    assert state[["Reformulated everywhere", "Separate version for the regulated market"]].sum() < 1 - result.counts["cannot"] / result.counts["upcs"]
+
+
+def test_peer_multiple_matches_the_published_results():
+    """The setting should follow scripts/peer_multiple.csv, not drift from it."""
+    path = Path(__file__).parents[1] / "scripts" / "peer_multiple.py"
+    spec = importlib.util.spec_from_file_location("peer_multiple", path)
+    script = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(script)
+    rows = pd.read_csv(path.with_suffix(".csv"))
+    rows = rows[(rows["nutrient"] != "saturated fat") & (rows["met_before"] < 0.75)]
+    p = load()["technical_limit"]["peer_multiple"]
+    assert p["low"] == pytest.approx(script.fit(rows, 0.5), abs=0.05)
+    assert p["value"] == pytest.approx(script.fit(rows[rows["law"] != "Mexico"], 0.75), abs=0.05)
+
+
+def test_sensitivity_skips_settings_that_do_nothing(dyes):
+    label = "Without products that cannot meet a nutrient limit"
+    assert label not in set(sensitivity(dyes)["case"])
+    assert label in set(sensitivity(sugar_cap(10))["case"])
+
+
+def test_fixed_inputs(dyes):
+    low, base, high = (estimate(dyes, fixed=f).draws["total"].median() for f in ({"loss_multiple": 0.25}, None, {"loss_multiple": 1.4}))
+    assert low < base < high
+    assert estimate(dyes, fixed={"lost_to_industry": 0.5}).draws["reformulation"].equals(estimate(dyes).draws["reformulation"])
+    sodium = load_policy("sodium_targets_2024")
+    assert estimate(sodium, fixed={"peer_multiple": 0.9}).counts["cannot"] > estimate(sodium).counts["cannot"]
+    for bad in ({"nope": 1.0}, {"loss_multiple": 0.0}):
+        with pytest.raises(ValueError):
+            estimate(dyes, fixed=bad)
+
+
+@pytest.mark.parametrize("name", ["sodium_targets_2024", "fda_nutrition_box_2025"])
+def test_store_count_spreads_the_same_sales_over_more_products(name):
+    policy = load_policy(name)
+    base, more = (estimate(policy, product_counts=c, draws=2000) for c in ("fda", "store"))
+    a, b = (r.by_group.set_index("group") for r in (base, more))
+    ratio = b["upcs"] / a["upcs"]
+    assert ratio["Dairy"] == pytest.approx(61_400 / 33_974)
+    assert ratio.min() >= 1 and ratio.max() < 2.5
+    assert (a["upcs"] * a["sales_per_product"]).sum() == pytest.approx((b["upcs"] * b["sales_per_product"]).sum())
+    assert more.draws["total"].median() > base.draws["total"].median()
+    if policy.check_every_product:
+        assert more.draws["checking"].median() / base.draws["checking"].median() == pytest.approx(ratio.mean(), rel=0.3)
+
+
+def test_store_count_only_where_a_policy_has_no_count_of_its_own(dyes):
+    for policy in (dyes, load_policy("school_added_sugars_2024"), load_policy("canada_front_label")):
+        assert policy.has_own_counts
+        with pytest.raises(ValueError):
+            estimate(policy, product_counts="store")
+    with pytest.raises(ValueError):
+        estimate(load_policy("upf_label"), product_counts="guess")
+
+
+def test_store_count_total():
+    """Tables B3 and B4 of the report give counts and rounded shares by kind of food. Their ratio is the total for each."""
+    tables = {"sweet": [6_551 / .174, 7_611 / .126, 11_261 / .231, 22_658 / .169], "meals": [16_244 / .128, 9_319 / .166],
+              "dairy": [5_959 / .097], "sauces": [6_935 / .117]}
+    for group, parts in zip(load()["store_counts"]["groups"], tables.values()):
+        assert group["products"] == pytest.approx(sum(parts), rel=0.002)
+    values = load()["categories"]["values"]
+    assert sum(v["upcs"] * costs.store_count_ratio(c) for c, v in values.items()) == pytest.approx(641_000, rel=0.002)
+
+
+def test_technical_limits_leave_other_rules_alone(dyes):
+    for policy in (dyes, load_policy("school_added_sugars_2024"), load_policy("canada_front_label")):
+        assert median(policy) == pytest.approx(median(policy, without=("technical_limits",)))
+
+
+def test_foods_that_can_change_match_chile():
+    """Share of over-limit best sellers that got under Chile's final cut-off in four years (Rebolledo et al. 2025)."""
+    table = products.nutrient_table()
+    observed = {("total_sugars_g", 5, "Soda"): 0.61, ("total_sugars_g", 5, "Milk"): 0.85, ("total_sugars_g", 10, "Yogurt"): 1.0,
+                ("total_sugars_g", 10, "Cereal"): 0.48, ("total_sugars_g", 10, "Cookies & Biscuits"): 0.07,
+                ("total_sugars_g", 10, "Ice Cream & Frozen Yogurt"): 0.37, ("total_sugars_g", 10, "Candy"): 0.05,
+                ("sodium_mg", 400, "Breads & Buns"): 0.77, ("sodium_mg", 400, "Cheese"): 0.12,
+                ("sodium_mg", 400, "Sausages, Hotdogs & Brats"): 0.07, ("sodium_mg", 100, "Canned Soup"): 0.13}
+    able = {}
+    for nutrient, most, food in observed:
+        limits = [{"nutrient": nutrient, "max": most, "per": "100g"}]
+        over = (table["food"] == food) & (products.required_cut(limits) > 1e-4)
+        able[nutrient, most, food] = (products.multiple_needed(limits)[over] <= 1.5).mean()
+    ranks = pd.DataFrame({"able": able, "observed": observed}).rank()
+    assert ranks["able"].corr(ranks["observed"]) > 0.6
