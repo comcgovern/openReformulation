@@ -26,7 +26,7 @@ RTI's costs come from its [2015 report to FDA](https://downloads.regulations.gov
 
 The table applies to the FDA method. The expanded method keeps the category and deadline factors, but builds the cost itself [step by step](#the-core-cost).
 
-**Cost per label.** A label change costs far less if it can wait for a planned redesign. FDA publishes the share that cannot wait at 12 and 36 months. The model uses a square-root curve that passes through those points.
+**Cost per label.** A label change costs far less if it can wait for a planned redesign. FDA publishes the share that cannot wait at 12 and 36 months. The model uses a square-root curve that passes through those points. FDA's figure for national brands at 36 months, 0%, is [probably too low](#when-companies-change-their-labels).
 
 **Uncertainty.** The model runs 10,000 simulations. Errors in unit cost are shared across all products in a simulation, because if FDA's average is too high, it is too high everywhere. Drawing errors separately for each product would make the range far too narrow.
 
@@ -387,11 +387,33 @@ This supports the 30% but does not prove it:
 
 It also raises a doubt about labels changed on time. The model follows FDA and assumes nearly all of them fold into planned work. If every label with no visible front change cost the full amount, whenever it changed, the ultra-processed label would cost $3.0B, not $2.4B. The judgments are in `scripts/label_photos.csv`, and `scripts/label_photos.py` explains the method.
 
+**How often do labels change anyway?** The cost of an on-time label depends on this. FDA assumes that with two or three years' notice, every national brand can fold a new label into one it already planned. The evidence says most can, but not all.
+
+| Source | What it says |
+|---|---|
+| [FDA's 2025 front-of-package analysis](https://www.fda.gov/media/185202/download) | "Most products that voluntarily relabel do so in a two- to five-year cycle, with private-label products less likely to be relabeled in any given year" |
+| [UK Food and Drink Federation](https://www.fdf.org.uk/fdf/business-guidance-hubs/food-safety-labelling/food-labelling/changing-food-and-drink-labels/) | Label updates usually start "every 18 months, although this can be as infrequent as every 5 years for certain products." Full brand refreshes come about every 3 years |
+| [Survey of Australian and New Zealand alcohol makers](https://www.foodstandards.gov.au/sites/default/files/2023-12/Longer-Report-Survey-Alcoholic-Beverages.pdf), figure 16 | About 43% of bottles and 85% of cans go 3 to 5 years between label changes |
+| USDA's file, for makers that report directly | After about 3 years, 54% of products had a new ingredient list, and 82% had some change that would need a new label |
+| Package photos, above | Over about 20 months, 16% of fronts changed when the Nutrition Facts label did not |
+
+- **FDA's two figures do not fit together.** If cycles are spread evenly from two to five years, 39% of labels would have no planned change within 24 months, and 16% within 36 months. FDA's model uses 0% for national brands in both cases. The cycle also leaves out products that never relabel by choice, so 16% could be low. FDA says the model was built on [discussions with trade associations and product manufacturers](https://www.fda.gov/media/90042/download). RTI's own report could not be downloaded, so its reasons were not checked.
+- **USDA's count is probably too high.** Records are often sent because something changed, and some changes are only a new way of reporting. It also misses changes to the design alone. `scripts/label_changes.py` has the details.
+- **Printing plates do not settle it.** Plates wear out from use, not age, and a trade group says there is ["no standard to the predictability of plate life"](https://www.flexography.org/industry-news/plate-sleeve-life-factors-influencing-longevity-extend-duration). No public count of how often food companies replace them was found. A worn plate also saves only the plate, not the design work. The UK federation puts plates at £600 to £3,500 and cylinders at about £10,000.
+
+The estimates still use FDA's 0%. This is what would change, with everything else the same:
+
+| National brands with no planned change in time | Ultra-processed label | FDA's Nutrition Info box | Canada's symbol |
+|---|---|---|---|
+| 0% (FDA, used here) | $2.4B | $1.4B | $199M |
+| 16%, or 9% for Canada's 41 months (FDA's two- to five-year cycle) | $2.6B | $1.7B | $219M |
+| 40% (a high case) | $2.9B | $2.0B | $293M |
+
 **Three cautions:**
 
 - FDA moved the deadline. It was July 2018 until an extension was proposed in 2017. Some companies probably paused, so a fixed date might show less waiting. The two checks above suggest it would not.
 - Small companies had an extra year, so some that look late were not.
-- A label changed in the last year may still have been part of a planned redesign, and then it cost no more. In the photos below, most came with no visible change to the front, but that does not show what they cost.
+- A label changed in the last year may still have been part of a planned redesign, and then it cost no more. In the photos above, most came with no visible change to the front, but that does not show what they cost.
 
 **What research on deadlines says.** It supports some delay, but not that everyone waits:
 
