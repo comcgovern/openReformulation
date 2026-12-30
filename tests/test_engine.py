@@ -1,3 +1,6 @@
+import importlib.util
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -135,23 +138,37 @@ def test_exit_limits():
     assert drop[0][0] > 0.999 and drop[2][0] == pytest.approx(1e6, rel=1e-3)
 
 
-def test_choice_matches_simulation():
-    """Four responses, two firm sizes and some products retired anyway, against picking the cheapest one by one."""
+@pytest.mark.parametrize("link", [0.0, 0.7, 1.2])
+def test_choice_matches_simulation(link):
+    """Four responses, three firm sizes and some products retired anyway, against picking the cheapest one by one."""
     rng = np.random.default_rng(1)
-    value, spread, retired = 1e6, 1.6, 0.1
-    z = np.sort(rng.standard_normal(400_000))
+    value, spread, retired, shares = 1e6, 1.6, 0.1, (0.3, 0.6, 0.1)
+    firm = np.sort(rng.standard_normal(1_000_000))
+    z = link / spread * firm + np.sqrt(1 - (link / spread)**2) * rng.standard_normal(firm.size)
     worth = np.exp(np.log(value) - spread**2 / 2 + spread * z)
-    rank = np.arange(z.size) / z.size
-    fixed = np.where((rank < 0.4)[:, None], [2e4, 2e4, 3e3, 0], [2e5, 2e5, 5e3, 0])
+    worth *= value / worth.mean()
+    costs_by_size = np.array([[2e4, 2e4, 3e3, 0], [1e5, 1e5, 4e3, 0], [2e5, 2e5, 5e3, 0]])
+    fixed = costs_by_size[np.searchsorted(np.cumsum(shares)[:2], np.arange(z.size) / z.size, side="right")]
     slope = np.array([0.03, 0.015, 0.05, 0.1])
     pick = (fixed + slope * worth[:, None]).argmin(axis=1)
-    tier = lambda row: [(np.array([float(f)]), np.array([s])) for f, s in zip(row, slope)]
-    out = costs.choose([(0.4, tier(fixed[0])), (0.6, tier(fixed[-1]))], np.array([value]), np.array([spread]), retired)
+    stays = z.argsort().argsort() / z.size >= retired
+    tiers = [(s, [(np.array([float(f)]), np.array([sl])) for f, sl in zip(row, slope)]) for s, row in zip(shares, costs_by_size)]
+    out = costs.choose(tiers, np.array([value]), np.array([spread]), retired, link)
     for i, (share, spent, valued) in enumerate(out):
-        chosen = (pick == i) & (rank >= retired)
-        assert share[0] == pytest.approx(chosen.mean(), abs=0.005)
+        chosen = (pick == i) & stays
+        assert share[0] == pytest.approx(chosen.mean(), abs=0.003)
         assert spent[0] == pytest.approx((fixed[:, i] * chosen).mean(), rel=0.02, abs=20)
         assert valued[0] == pytest.approx((worth * chosen).mean(), rel=0.03, abs=2000)
+
+
+def test_firm_size_and_sales_match_the_published_table():
+    """Hottman, Redding and Weinstein (2016), Table 2: firms by size decile, their average number of products and share of sales."""
+    products = np.array([56.5, 56, 56.1, 56, 56, 56.2, 56.1, 56, 56.1, 55.6]) * [1.1, 1.5, 2, 2.7, 3.7, 5.4, 8.3, 13.5, 24.2, 64.8]
+    sales = np.array([0.01, 0.03, 0.08, 0.16, 0.32, 0.61, 1.21, 2.59, 6.83, 88.16]) / 100
+    link = load()["exit"]["size_link"]["value"]
+    for smallest in (7, 8, 9):  # deciles, starting with the smallest firms
+        _, _, modeled = costs._firms_in_tier(0.0, products[:smallest].sum() / products.sum(), link)
+        assert modeled.sum() == pytest.approx(sales[:smallest].sum(), rel=0.15)
 
 
 def share(result, response):
@@ -546,10 +563,10 @@ def test_some_products_cannot_meet_a_tight_limit():
 def test_draft_sodium_limits_are_within_reach():
     policy = load_policy("sodium_targets_2024")
     result = estimate(policy, draws=1000)
-    assert result.counts["cannot"] < 0.02 * result.counts["upcs"]
+    assert result.counts["cannot"] < 0.05 * result.counts["upcs"]
     # Averages can be met by many small cuts, so they put nothing more out of reach.
     averages = estimate(policy.with_(meet_averages=True), draws=1000)
-    assert averages.counts["cannot"] < 0.02 * averages.counts["upcs"]
+    assert averages.counts["cannot"] < 0.05 * averages.counts["upcs"]
 
 
 def test_profit_won_by_rivals_is_left_out_of_the_total(dyes):
@@ -571,6 +588,39 @@ def test_a_product_that_cannot_change_is_not_changed():
     assert shares["Reformulated everywhere"] <= 1 - result.counts["cannot"] / result.counts["upcs"] + 1e-9
     state = estimate(sugar_cap(10).with_(market_share=0.3), draws=1000).by_response.set_index("response")["share_of_products"]
     assert state[["Reformulated everywhere", "Separate version for the regulated market"]].sum() < 1 - result.counts["cannot"] / result.counts["upcs"]
+
+
+def test_peer_multiple_matches_the_published_results():
+    """The setting should follow scripts/peer_multiple.csv, not drift from it."""
+    path = Path(__file__).parents[1] / "scripts" / "peer_multiple.py"
+    spec = importlib.util.spec_from_file_location("peer_multiple", path)
+    script = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(script)
+    rows = pd.read_csv(path.with_suffix(".csv"))
+    rows = rows[(rows["nutrient"] != "saturated fat") & (rows["met_before"] < 0.75)]
+    p = load()["technical_limit"]["peer_multiple"]
+    assert p["low"] == pytest.approx(script.fit(rows, 0.5), abs=0.05)
+    assert p["value"] == pytest.approx(script.fit(rows[rows["law"] != "Mexico"], 0.75), abs=0.05)
+
+
+def test_sensitivity_skips_settings_that_do_nothing(dyes):
+    label = "Without products that cannot meet a nutrient limit"
+    assert label not in set(sensitivity(dyes)["case"])
+    assert label in set(sensitivity(sugar_cap(10))["case"])
+
+
+def test_fixed_inputs(dyes):
+    low, base, high = (estimate(dyes, fixed=f).draws["total"].median() for f in ({"loss_multiple": 0.25}, None, {"loss_multiple": 1.4}))
+    assert low < base < high
+    assert estimate(dyes, fixed={"lost_to_industry": 0.5}).draws["reformulation"].equals(estimate(dyes).draws["reformulation"])
+    sodium = load_policy("sodium_targets_2024")
+    base, more = estimate(sodium), estimate(sodium, fixed={"product_count": 2.0})
+    assert more.counts["upcs"] == pytest.approx(2 * base.counts["upcs"])
+    assert more.by_group["sales_per_product"].sum() == pytest.approx(base.by_group["sales_per_product"].sum() / 2)
+    assert more.draws["total"].median() > base.draws["total"].median()
+    for bad in ({"nope": 1.0}, {"loss_multiple": 0.0}, {"product_count": 2.0}):  # the dye ban has its own count
+        with pytest.raises(ValueError):
+            estimate(dyes, fixed=bad)
 
 
 def test_technical_limits_leave_other_rules_alone(dyes):

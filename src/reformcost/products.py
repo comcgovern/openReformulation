@@ -9,6 +9,7 @@ Three routes:
 """
 from __future__ import annotations
 
+import json
 from collections.abc import Iterable
 from functools import lru_cache
 from importlib import resources
@@ -324,8 +325,13 @@ def from_limits(limits: Iterable[dict], substances: Iterable[str] = (), already_
     needs several changes gets the hardest of them. `needed` lists, for the products in a
     row, how hard the limit is to reach at all (see multiple_needed).
     """
+    return _from_limits(json.dumps(list(limits), sort_keys=True), tuple(substances), tuple(already_banned), ban_role).copy()
+
+
+@lru_cache(maxsize=16)
+def _from_limits(limits_json: str, substances: tuple[str, ...], already_banned: tuple[str, ...], ban_role: str) -> pd.DataFrame:
     table = nutrient_table()
-    limits = list(limits)
+    limits = json.loads(limits_json)
     level = np.zeros(len(table), dtype=int)
     for limit in limits:
         level = np.maximum(level, _difficulty(required_cut([limit]), limit["nutrient"], table))

@@ -374,15 +374,16 @@ with breakdown:
 with what_if:
     st.write("Each row changes one assumption. The dot is the median one-time cost and the line runs from the 5th to the "
              "95th percentile.")
-    cases = run_sensitivity(policy, baseline, method, year, changes)
-    cases[["p5", "median", "p95", "ongoing"]] /= 1e6
-    cases["case"] = cases["case"].replace({"Method: fda": "FDA method", "Method: expanded": "Expanded method",
-                                           "Baseline: gross": "Count voluntary changes too",
-                                           "Baseline: incremental": "Leave out voluntary changes"})
-    st.altair_chart(ranges(cases), width="stretch")
-    st.dataframe(cases.rename(columns={"case": "Change", "p5": "5th percentile ($M)", "median": "Median ($M)",
-                                       "p95": "95th percentile ($M)", "ongoing": "Each year after ($M)"}).style.format(precision=0, thousands=","),
-                 hide_index=True, width="stretch")
+    if st.toggle("Run the tests (up to a minute)", key=f"tests-{preset}"):
+        cases = run_sensitivity(policy, baseline, method, year, changes)
+        cases[["p5", "median", "p95", "ongoing"]] /= 1e6
+        cases["case"] = cases["case"].replace({"Method: fda": "FDA method", "Method: expanded": "Expanded method",
+                                               "Baseline: gross": "Count voluntary changes too",
+                                               "Baseline: incremental": "Leave out voluntary changes"})
+        st.altair_chart(ranges(cases), width="stretch")
+        st.dataframe(cases.rename(columns={"case": "Change", "p5": "5th percentile ($M)", "median": "Median ($M)",
+                                           "p95": "95th percentile ($M)", "ongoing": "Each year after ($M)"}).style.format(precision=0, thousands=","),
+                     hide_index=True, width="stretch")
 
 with versions:
     kinds = {"deadline": "Time to comply"} | ({"limit": "How strict the limit is"} if policy.limits else {})

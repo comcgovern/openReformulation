@@ -31,6 +31,13 @@ ADJUSTMENTS = {
     "ongoing": "yearly costs in the choice to keep a product",
     "responses": "responses other than reformulating or dropping",
 }
+# Uncertain inputs that `fixed` can hold at one value, and where they are in parameters.yaml.
+FIXABLE = {
+    "loss_multiple": ("exit", "loss_multiple"), "sales_spread": ("exit", "sales_spread"),
+    "lost_to_industry": ("exit", "lost_to_industry"), "pass_through": ("ongoing", "pass_through"),
+    "peer_multiple": ("technical_limit", "peer_multiple"),
+    "product_count": None,  # products on the market, as a multiple of FDA's count, with total sales unchanged
+}
 LAST_YEAR = 12  # months before the deadline that count as late for label work
 # What a company can do with a product. Keys of Result.by_response.
 RESPONSES = {
@@ -260,7 +267,7 @@ def _bounds(p: dict[str, float]) -> tuple[float, float, float]:
 
 
 def _groups(policy: Policy, baseline: str, dollar_year: int, rng: np.random.Generator, n: int,
-            followed: np.ndarray | None = None):
+            followed: np.ndarray | None = None, product_count: float = 1.0):
     """Yield (name, category, role, size, private-label share, UPCs, formulas, mean sales per UPC,
     yearly cost share, sales kept on exit, whether a recipe change could work, share of rival products labeled).
 
@@ -308,7 +315,7 @@ def _groups(policy: Policy, baseline: str, dollar_year: int, rng: np.random.Gene
         retail = None
         if policy.retail_sales_per_upc:
             retail = policy.retail_sales_per_upc.get(category, policy.retail_sales_per_upc["default"])
-        sales = np.full(n, costs.sales_per_upc(category, dollar_year, retail) * policy.market_size / policy.count_scale)
+        sales = np.full(n, costs.sales_per_upc(category, dollar_year, retail) * policy.market_size / policy.count_scale / product_count)
         # No more products can be affected than there are.
         upcs = upcs * (np.minimum(share, 1 / in_category[category]) if policy.definition else share)
         labeled = np.average(rows["labeled"], weights=rows["upcs"])
@@ -319,13 +326,15 @@ def _groups(policy: Policy, baseline: str, dollar_year: int, rng: np.random.Gene
             # A tiny floor instead of zero, so that averages per product stay defined.
             parts = [(can, np.maximum(upcs * share_of, 1e-9)) for can, share_of in ((True, able), (False, 1 - able)) if share_of.any()]
         for can, count in parts:
+            count = count * product_count
             yield category, category, role, None, private, count, count * per_upc, sales, None, None, can, labeled
 
 
 def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2025,
              draws: int = 10_000, seed: int = 0, method: str = "expanded",
              without: tuple[str, ...] = (),
-             step_changes: dict[str, dict[str, dict[str, float]]] | None = None) -> Result:
+             step_changes: dict[str, dict[str, dict[str, float]]] | None = None,
+             fixed: dict[str, float] | None = None) -> Result:
     """Estimate compliance cost: one-time, and per year once the rule is in force.
 
     method="fda": every affected product is reformulated and every formula costs
@@ -352,6 +361,9 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
     {"minor_functional": {"recipe": {"hours": 400}, "plant": {"bought": 20_000}}}.
     They are for a firm with $10M to $500M in sales. Ranges and other firm sizes scale with them.
 
+    fixed holds an uncertain input at one value, to test how much it matters: {"loss_multiple": 0.25}.
+    See FIXABLE for the names.
+
     Unit-cost uncertainty is drawn once per simulation and applied to every
     product. The question is whether the unit cost is right on average, so errors
     are shared; drawing them independently would make the range far too narrow.
@@ -362,9 +374,23 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
         raise ValueError(f"method must be one of {METHODS}")
     if unknown := set(without) - set(ADJUSTMENTS):
         raise ValueError(f"Unknown adjustments {sorted(unknown)}; expected {sorted(ADJUSTMENTS)}")
+    fixed_at = fixed or {}
+    if unknown := set(fixed_at) - set(FIXABLE):
+        raise ValueError(f"Cannot fix {sorted(unknown)}; expected {sorted(FIXABLE)}")
+    if any(not value > 0 for value in fixed_at.values()):
+        raise ValueError("Values in fixed must be positive")
+    if "product_count" in fixed_at and (policy.product_groups or policy.count_adjustment or policy.products_on_market):
+        raise ValueError("This policy already has its own count of products")
     active = set(ADJUSTMENTS) - set(without) if method == "expanded" else set()
     rng = np.random.default_rng(seed)
     reform = load()["reformulation"]
+
+    def uncertain(name: str, own_rng: np.random.Generator) -> np.ndarray:
+        """Draws of an input that `fixed` can override. It is drawn either way, so other figures keep their draws."""
+        section, key = FIXABLE[name]
+        drawn = _triangular(own_rng, _bounds(load()[section][key]), draws)
+        return np.full(draws, float(fixed_at[name])) if name in fixed_at else drawn
+
     rti_error = _triangular(rng, (reform["low_ratio"]["value"], 1.0, reform["high_ratio"]["value"]), draws)
     built = steps.Draws(rng, draws, dollar_year, step_changes)
     label_unit = {}
@@ -404,12 +430,12 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
         return cost
 
     exit_params = load()["exit"]
-    multiple = _triangular(rng, _bounds(exit_params["loss_multiple"]), draws)
-    spread = _triangular(rng, _bounds(exit_params["sales_spread"]), draws)
+    multiple = uncertain("loss_multiple", rng)
+    spread = uncertain("sales_spread", rng)
 
     ongoing_params = load()["ongoing"]
     ongoing_u = rng.uniform(size=draws)  # yearly cost errors are shared too
-    unrecovered = 1 - _triangular(rng, _bounds(ongoing_params["pass_through"]), draws)
+    unrecovered = 1 - uncertain("pass_through", rng)
     drift = _triangular(rng, _bounds(ongoing_params["change_after_10_years"]), draws)
     salt = {}
     if policy.limits and not policy.substances and all(limit["nutrient"] == "sodium_mg" for limit in policy.limits):
@@ -436,15 +462,15 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
     # A draw of its own, so that adding it leaves every other figure as it was.
     followed = None
     if policy.limits and "technical_limits" in active:
-        followed = _triangular(np.random.default_rng([seed, 3]), _bounds(load()["technical_limit"]["peer_multiple"]), draws)
+        followed = uncertain("peer_multiple", np.random.default_rng([seed, 3]))
 
     leaves_industry = np.ones(draws)  # share of a dropped product's lost sales that no competitor wins
     if "rivals" in active:
-        leaves_industry = _triangular(np.random.default_rng([seed, 4]), _bounds(exit_params["lost_to_industry"]), draws)
+        leaves_industry = uncertain("lost_to_industry", np.random.default_rng([seed, 4]))
 
     parts = []
     for name, category, role, size, private, upcs, formulas, sales, own_share, own_kept, can_change, labeled in _groups(
-            policy, baseline, dollar_year, rng, draws, followed):
+            policy, baseline, dollar_year, rng, draws, followed, fixed_at.get("product_count", 1.0)):
         # Cost per formula at each firm size, smallest first.
         shares = {size: 1.0} if size else costs.size_shares(split_medium="firm_sizes" in active)
         unit = {k: unit_cost(role, category, k) for k in shares}
@@ -498,7 +524,7 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
                     retired = 1 - (1 - exit_params["annual_turnover"]["value"]) ** (policy.compliance_months / 12)
                 worth = sales * multiple
                 picks = dict(zip(slopes, costs.choose(
-                    [(shares[k], [(fixed[k][r], slopes[r]) for r in slopes]) for k in shares], worth, spread, retired)))
+                    [(shares[k], [(fixed[k][r], slopes[r]) for r in slopes]) for k in shares], worth, spread, retired, exit_params["size_link"]["value"])))
                 taken = {r: pick[0] for r, pick in picks.items()}
                 sold = {r: pick[2] / worth for r, pick in picks.items()}
                 taken["retired"], sold["retired"] = 1 - sum(taken.values()), 1 - sum(sold.values())
@@ -543,7 +569,7 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
                             load()["front_label"]["checking"]["dollar_year"], dollar_year) for k in ("low", "value", "high")), draws)
         for part in parts:  # products that need no label are checked too, and counted with their category
             covered = sum(other["upcs"] for other in parts if other["group"] == part["group"])
-            part["checking"] = check * load()["categories"]["values"][part["group"]]["upcs"] * policy.count_scale * part["upcs"] / covered
+            part["checking"] = check * load()["categories"]["values"][part["group"]]["upcs"] * policy.count_scale * fixed_at.get("product_count", 1.0) * part["upcs"] / covered
             part["total"] = part["total"] + part["checking"]
     for part in parts:
         part["dropped_sales"] = part["sales"] * part["sold"].get("leave", 0)
@@ -641,7 +667,8 @@ def sensitivity(policy: Policy, baseline: str = "incremental", dollar_year: int 
     if method == "expanded":
         has_sales = not policy.product_groups or any("annual_sales" in g for g in policy.product_groups)
         for key, label in ADJUSTMENTS.items():
-            if (key == "shared_work" and policy.formulas_per_family == 1) or (key in ("product_exit", "turnover", "ongoing", "responses") and not has_sales) or (
+            if (key == "shared_work" and policy.formulas_per_family == 1) or (key in ("product_exit", "rivals", "turnover", "ongoing", "responses") and not has_sales) or (
+                    key == "technical_limits" and not policy.limits) or (
                     key in ("product_exit", "responses") and policy.definition):  # these would leave no choice but the label
                 continue
             cases[f"Without {label}"] = (policy, base | {"without": (key,)})
@@ -652,6 +679,21 @@ def sensitivity(policy: Policy, baseline: str = "incremental", dollar_year: int 
         for label, kind, factor in (("Half the staff hours", "hours", 0.5), ("Twice the staff hours", "hours", 2),
                                     ("Twice the bought-in costs", "bought", 2)):
             cases[label] = (policy, base | {"step_changes": steps.scaled(kind, factor)})
+        if has_sales:
+            for label, name in (("What a product is worth to its owner", "loss_multiple"), ("How uneven sales are", "sales_spread"),
+                                ("Share of dropped sales no competitor wins", "lost_to_industry"),
+                                ("Share of yearly costs recovered in prices", "pass_through"),
+                                ("Multiple of today's compliance within reach", "peer_multiple")):
+                if name == "peer_multiple" and not policy.limits:
+                    continue
+                p = load()[FIXABLE[name][0]][FIXABLE[name][1]]
+                for end, value in (("low", p["low"]), ("high", p["high"])):
+                    cases[f"{label}: {end} end ({value:g})"] = (policy, base | {"fixed": {name: value}})
+        if not (policy.product_groups or policy.count_adjustment or policy.products_on_market):
+            counted = load()["scanner_products"]["value"]
+            many = counted / sum(v["upcs"] for v in load()["categories"]["values"].values())
+            cases[f"If {counted / 1e6:.2f} million products are on the market, not 0.32 million"] = (
+                policy, base | {"fixed": {"product_count": many}})
         if policy.market_share < 1:
             cases["If the law covered the whole country"] = (policy.with_(market_share=1.0), base)
         if not policy.equipment_per_recipe:

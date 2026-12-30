@@ -99,6 +99,7 @@ class Draws:
         self.redo = costs.triangular_ppf(rng.uniform(size=n), (p["redo"]["low"], p["redo"]["value"], p["redo"]["high"]))
         self.size_u = {size: rng.uniform(size=n) for size in costs.EXPANDED_SIZES}
         self.repeat_u = rng.uniform(size=n)
+        self._costs: dict[tuple[str, str], dict[str, np.ndarray]] = {}  # worked out once for each role and size
 
     def _amount(self, step: str, kind: str, role: str) -> np.ndarray:
         """Hours, or bought-in dollars, at a medium firm. Changed dollar values are in the result's dollar year."""
@@ -113,6 +114,8 @@ class Draws:
 
     def cost(self, role: str, size: str) -> dict[str, np.ndarray]:
         """Cost of each step for the first recipe in a family."""
+        if (role, size) in self._costs:
+            return self._costs[role, size]
         p, out = _p(), {}
         scale = p["scale"]["values"][size]
         for step, spec in p["work"].items():
@@ -120,6 +123,7 @@ class Draws:
                     + self._amount(step, "bought", role))
             factor = _spread(self.size_u[size], tuple(scale.get(step, scale["other"])))
             out[step] = each * factor * (1 + self.redo if spec["redone"] else 1)
+        self._costs[role, size] = out
         return out
 
     def repeat_share(self, role: str, size: str) -> np.ndarray:

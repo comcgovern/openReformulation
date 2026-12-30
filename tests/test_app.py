@@ -19,6 +19,9 @@ def test_each_scenario_renders(scenario):
     else:
         app.sidebar.radio[0].set_value("gross").run()
         assert not app.exception
+    tables = len(app.dataframe)
+    next(t for t in app.toggle if t.label.startswith("Run the tests")).set_value(True).run(timeout=240)
+    assert not app.exception and len(app.dataframe) == tables + 1
 
 
 def test_step_editor_shows_only_with_the_expanded_method():

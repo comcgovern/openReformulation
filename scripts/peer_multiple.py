@@ -2,7 +2,9 @@
 
 peer_multiple.csv has one row per food and law. `met_before` is the share of products that met the limit
 at the start. `followed` is the share of the others that met it later. Both are worked out from tables or
-quartiles in the published studies listed in docs/sources.md. South Africa's are the least exact.
+quartiles in the published studies listed in docs/sources.md. South Africa's are the least exact: the share
+before is read off quartiles, and foods reported only as above 70% are entered as 70%. Its cereals and cured
+meats are left out because 75% or more already complied, and raw sausages because only three were sampled later.
 
 The model says followed = min(1, multiple * met_before). Rows for saturated fat are left out, since companies
 often kept a label for sugar or calories anyway. So are foods where 75% or more already complied, because
@@ -26,7 +28,8 @@ def fit(rows, level=None):
 def main():
     rows = pd.read_csv(Path(__file__).with_suffix(".csv"))
     rows = rows[(rows["nutrient"] != "saturated fat") & (rows["met_before"] < 0.75)].reset_index(drop=True)
-    for name, part in (("Chile", rows[rows["law"] == "Chile"]), ("Without Mexico", rows[rows["law"] != "Mexico"]), ("All", rows)):
+    for name, part in (("Chile", rows[rows["law"] == "Chile"]), ("Without Mexico", rows[rows["law"] != "Mexico"]), ("All", rows),
+                       ("Without South Africa", rows[rows["law"] != "South Africa"])):
         print(f"{name}: {len(part)} results. Least squares {fit(part):.2f}, middle {fit(part, 0.5):.2f}, "
               f"top quarter {fit(part, 0.75):.2f}")
     miss, flat = [], []

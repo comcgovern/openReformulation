@@ -47,8 +47,8 @@ Prices and pay come from public sources. Most of the hours do not, because no pu
 
 The model now [estimates how many](methodology.md#products-that-cannot-meet-a-limit), from how many similar products meet the limit today and what happened in Chile, Mexico, South Africa and the UK. FDA's draft sodium limits stay mostly within reach. Profit that competitors win is now left out of the total and shown separately. Tighter ones cost much more. What is left:
 
-- **Find what shoppers do when a law removes products.** The split between competitors and the industry comes from studies of empty shelves. For sodium limits 20% below FDA's draft, it moves the estimate from $3.9B to $8.9B
-- **Test the multiple on more strict laws.** Only South Africa's ban on sale and the UK's tax gave a strong reason to change. The rule misses by 26 points on a typical food. A study that follows the same products over time would help
+- **Find what shoppers do when a law removes products.** The split between competitors and the industry comes from studies of empty shelves. A Dutch study of a store that cut its range suggests less is lost when most rivals stay. The share should also rise when most of a food goes. For sodium limits 20% below FDA's draft, it moves the estimate from $3.4B to $8.8B
+- **Test the multiple on more strict laws.** Only South Africa's ban on sale and the UK's tax gave a strong reason to change. The rule misses by 29 points on a typical food, barely better than a flat share. A study that follows the same products over time would help
 - Find how far saturated fat can fall. Chile gives little to go on
 - Find safe minimums for salt by food, and what bans on preservatives such as nitrites would do
 - Use the same rule for front-of-package labels, which now rule out a recipe change only where fewer than 1 in 20 products avoid the label
@@ -72,21 +72,21 @@ The model already knows what a change costs at each size of company. It does not
 
 | Input | Problem | What would help |
 |---|---|---|
-| What a product is worth to its owner | A judgment. Moves the dye estimate from -35% to +25%, and schools from about -50% to +45% | Profit by product type, resale prices of brands |
-| How uneven sales are | From household goods in 2006 to 2015. Moves results by 24% to 45% either way | Food-only sales data |
-| Work shared across similar products | A judgment. Moves the dye estimate by about a quarter either way | Company or consultant accounts of real projects |
-| Kind of ingredient change | Three levels, chosen by the user. Moves the dye estimate from $0.5B to $2.4B | A checklist: does it affect texture, safety, shelf life, taste or color? |
-| Product counts | FDA's count includes discontinued products. Only dyes have been checked against sales | Test the same correction on other ingredients |
+| What a product is worth to its owner | A judgment. Moves the dye estimate from -37% to +32%, and schools by about 45% either way | Profit by product type, resale prices of brands |
+| How uneven sales are | From household goods in 2006 to 2015. Moves the ban and limit results by 32% to 56% either way | Food-only sales data |
+| Work shared across similar products | A judgment. Moves the dye estimate by about a fifth either way | Company or consultant accounts of real projects |
+| Kind of ingredient change | Three levels, chosen by the user. Moves the dye estimate from $0.4B to $1.7B | A checklist: does it affect texture, safety, shelf life, taste or color? |
+| Product counts | Store data suggest 1.05 million products, not 322,000. That would raise the ultra-processed label from $2.5B to $6.3B. Only dyes have been checked against sales | A count of products and sales by food from store data |
 | How companies respond to state laws | Depends on the cost of a separate version, which is a judgment | Accounts from companies that sell state versions |
-| Sales kept after dropping a product | From peanut butter. Moves the dye estimate by 11% to 16% either way | The same study for other foods |
-| Profit that competitors win | From studies of empty shelves. Moves the dye estimate by 7% to 9% either way, and tight limits far more | Sales after a product was banned or recalled |
-| Sales lost to an ultra-processed label | No study of real sales. Moves the one-time cost from $1.9B to $5.0B | A study of real purchases |
+| Sales kept after dropping a product | From peanut butter. Moves the dye estimate by 14% to 18% either way | The same study for other foods |
+| Profit that competitors win | From studies of empty shelves. Moves the dye estimate by about 10% either way, and tight limits far more | Sales after a product was banned or recalled |
+| Sales lost to an ultra-processed label | No study of real sales. Moves the one-time cost from $1.9B to $4.5B | A study of real purchases |
 | Which foods could avoid that label | A rule of thumb: at least 1 in 20 products does today | Food science evidence by food |
 | School product counts | Mostly judgments | Published district bids and state contracts |
 | Chance of failure | A judgment: 25% extra work. In a [UK industry survey](https://www.fdf.org.uk/fdf/resources/publications/reports/operational-realities-of-healthier-product-innovation/), 69% of companies had a reformulated product fail to launch or be pulled | A failure rate per project |
-| Hours for each step | Mostly judgments. Half to twice the hours moves the dye estimate from -17% to +27% | Review by people who have run projects |
+| Hours for each step | Mostly judgments. Half to twice the hours moves the dye estimate from -16% to +25% | Review by people who have run projects |
 
-The reported ranges do not include most of these. They should be widened, and the app should say which input matters most for each policy.
+The reported ranges cover some of these, but not the kind of change, the count of all products, or the staff hours as a whole. The app's test table now varies each of the largest ones on its own.
 
 ## What is outdated
 
@@ -97,7 +97,7 @@ The reported ranges do not include most of these. They should be widened, and th
 
 ## What needs deeper research
 
-1. **When companies change labels.** Three label rules now show that most labels change late. Package photos show 61% of label changes came with no visible change to the front. What is unknown is what those cost, and how many were folded into routine reprinting. FDA says labels are redone every two to five years, which suggests about 16% of national brands have no planned change within 36 months. The model now uses that instead of FDA's 0%. A direct count of how often companies relabel would settle it. RTI's 2015 labeling report may have one. If all cost the full amount, even those changed on time, the ultra-processed label would cost $3.1B, not $2.6B. [Evidence](methodology.md#when-companies-change-their-labels) The same question matters more for recipes: companies finish them late, but whether they rush, and what that costs, is unknown. If 60% were rushed, the sodium scenario would cost $3.4B, not $2.0B. [Evidence](methodology.md#when-companies-change-their-recipes)
+1. **When companies change labels.** Three label rules now show that most labels change late. Package photos show 61% of label changes came with no visible change to the front. What is unknown is what those cost, and how many were folded into routine reprinting. FDA says labels are redone every two to five years, which suggests about 16% of national brands have no planned change within 36 months. The model now uses that instead of FDA's 0%. A direct count of how often companies relabel would settle it. RTI's 2015 labeling report may have one. If all cost the full amount, even those changed on time, the ultra-processed label would cost $2.9B, not $2.5B. [Evidence](methodology.md#when-companies-change-their-labels) The same question matters more for recipes: companies finish them late, but whether they rush, and what that costs, is unknown. If 60% were rushed, the sodium scenario would cost $2.4B, not $1.7B. [Evidence](methodology.md#when-companies-change-their-recipes)
 2. **What reformulation actually cost, after the fact.** Trans fat, UK salt and sugar targets, Chile, Mexico and Canada are the best places to look. A review of 28 rules, many of them on pollution and worker safety, found total costs were [overestimated for 14 and underestimated for 3](https://econpapers.repec.org/RePEc:wly:jpamgt:v:19:y:2000:i:2:p:297-322).
 3. **Food safety.** Salt, sugar and preservatives keep food safe. Removing them can require new safety testing, shorter shelf life or refrigeration. This may be a separate cost for preservatives, nitrites and sodium.
 4. **Lost sales when taste changes.** [One study](https://www.ftc.gov/system/files/ftc_gov/pdf/lee-product-reformulation-a-suitable-substitute.pdf) found little change in sales after most recipe changes, but companies chose those changes. Evidence on forced ones is missing.

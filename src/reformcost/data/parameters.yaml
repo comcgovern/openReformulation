@@ -80,6 +80,8 @@ sources:
   uksugar: {title: "UK Office for Health Improvement and Disparities, Sugar Reduction and Reformulation Progress Report 2015 to 2020 (2022)", url: "https://assets.publishing.service.gov.uk/media/6388cd71d3bf7f328c0ded27/Sugar-reduction-and-reformulation-progress-report-2015-to-2020.pdf"}
   lee2025: {title: "Lee, Tuchman and Wang, Product Reformulation: A Suitable Substitute? (slides, FTC conference, 2025)", url: "https://www.ftc.gov/system/files/ftc_gov/pdf/lee-product-reformulation-a-suitable-substitute.pdf"}
   dailyvalues: {title: "FDA, Daily Value on the Nutrition and Supplement Facts Labels (21 CFR 101.9)", url: "https://www.ecfr.gov/current/title-21/section-101.9"}
+  censusmargins: {title: "Census Bureau, Annual Retail Trade Survey and Annual Wholesale Trade Survey, gross margins as a percentage of sales, 2022", url: "https://www2.census.gov/programs-surveys/arts/tables/2022/gmper.xlsx"}
+  damodaran2026: {title: "Damodaran, Margins by Sector (US), January 2026, food processing", url: "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/margin.html"}
   model: {title: "This project", url: ""}
 
 deflator:
@@ -298,7 +300,7 @@ technical_limit:
   grade: D
   note: "Salt: the review of 50 studies found about 40% could come out of bread and 70% out of processed meat, with mixed results elsewhere, so 25% is a cautious reading. Sugar: tasters accepted 25% less in cookies but not 50% less (one trial, biscuits2025). Saturated fat: no such evidence was found, so 10% is judgment."
   # For bigger cuts. If 20% of a food's products meet the limit today, a multiple of 1 lets 20% of the rest follow.
-  peer_multiple: {low: 1.2, value: 2.4, high: 4.5, source: chilebest, grade: C, note: "Fitted in scripts/peer_multiple.py to 31 results for sugar and salt under laws in Chile, Mexico, South Africa and the UK. Low: runs through the middle of all 31. Center: the top quarter without Mexico, whose data end months after its labels began. Bread and chips under South Africa's ban also reached 2.4 to 2.5. High: close to the highest results in Chile (4.2 and 4.6). One result was higher, Mexican bread at 9.8. Using the top quarter is a judgment: most of these companies could pay a tax or carry a label instead, so results understate what was possible."}
+  peer_multiple: {low: 0.9, value: 2.1, high: 4.5, source: chilebest, grade: D, note: "Fitted in scripts/peer_multiple.py to 37 results for sugar and salt under laws in Chile, Mexico, South Africa and the UK (sources chilebest, mexico2025, southafrica2017, southafrica2023 and uklevy). Low: runs through the middle of all 37. Center: the top quarter without Mexico, whose data end months after its labels began. High: close to the highest results in Chile (4.2 and 4.6). One result was higher, Mexican bread at 9.8. Using the top quarter is a judgment: most of these companies could pay a tax or carry a label instead, so results understate what was possible. With Mexico or without South Africa, the top quarter is 1.6."}
 
 formulas_per_upc: {low: 0.7, value: 0.8, high: 0.9, source: fop, grade: B, note: "FDA assumes 0.8. Distinct owner-and-ingredient-list combinations per UPC among dyed products in FoodData Central give 0.82. The range is judgment."}
 
@@ -328,7 +330,10 @@ front_label:
   # A recipe change is taken to be possible only for foods where at least this share of products avoids the label today.
   unlabeled_share_needed: {value: 0.05, source: model, grade: D, note: "Judgment. If almost nobody sells the food without a trigger, removing them all probably makes a different food."}
 
-prevalence_uncertainty: {low: 0.8, value: 1.0, high: 1.3, source: model, grade: D, note: "Multiplier on the share of products affected. FoodData Central is voluntary, not sales weighted, and lags the market. For dyes, where scanner data exist, the unadjusted count is about 40% too high, so bans on other ingredients may be overstated too."}
+prevalence_uncertainty: {low: 0.7, value: 1.0, high: 1.3, source: model, grade: D, note: "Multiplier on the share of products affected. FoodData Central is voluntary, not sales weighted, and lags the market. For dyes, where scanner data exist, the unadjusted count is about 40% too high, so counts for other rules may be overstated too. The low end reflects that. The high end is judgment."}
+
+# Used only as a sensitivity test.
+scanner_products: {value: 1050000, source: nca2026, grade: C, note: "Food and drink products with store sales in 2025. Worked out from the report's 27,253 products with Red 40, which it calls 2.6% of the total. FDA's count is 322,326. Many of the others probably sell very little. If all were affected at the same rate, a rule on most foods would cost much more."}
 
 # A company will not spend more to keep a product than the product is worth to it.
 # This block puts a value on keeping a product; see docs/methodology.md, "Product exit".
@@ -345,11 +350,13 @@ exit:
       Dairy: 106220
       Packaged fruit/vegetable: 48635
     pooled: 435899
-  manufacturer_share: {value: 0.65, source: model, grade: D, note: "Manufacturer price as a share of retail price."}
+  manufacturer_share: {value: 0.65, source: censusmargins, grade: C, note: "Manufacturer price as a share of retail price. In 2022 grocery stores kept 28.0% of sales as gross margin, warehouse clubs and supercenters 23.0%, and grocery wholesalers 16.2%. That gives 0.60 if a grocery store buys through a wholesaler and 0.72 to 0.77 if a chain buys direct."}
   # Profit lost if a product is dropped, as a multiple of its annual manufacturer sales.
-  loss_multiple: {low: 0.25, value: 0.5, high: 1.4, source: qfr, grade: D, note: "Food makers' operating margin was 6.7% (Q3 2025 to Q3 2026). Low: that margin over 10 years at 7%, with sales falling 17% a year, the pace implied by alm2024's finding that a product's sales halve in four years. High: a 20% contribution margin over 10 years with level sales. Center: the 6.7% margin with level sales. ucupf's margin and discount rate imply 0.63."}
+  loss_multiple: {low: 0.25, value: 0.5, high: 1.4, source: qfr, grade: D, note: "Food makers' operating margin was 6.7% (Q3 2025 to Q3 2026). Low: that margin over 10 years at 7%, with sales falling 17% a year, the pace implied by alm2024's finding that a product's sales halve in four years. High: a 20% contribution margin over 10 years with level sales. Center: the 6.7% margin with level sales. ucupf's margin and discount rate imply 0.63. Listed US food companies (damodaran2026) had a pretax operating margin of 10.6% and a gross margin of 23.2%. The first gives 0.75 with level sales and 0.41 with falling ones. The second is a ceiling on the contribution margin, and gives 0.89 with falling sales."}
   # Spread of sales across products (standard deviation of log sales).
   sales_spread: {low: 1.7, value: 2.2, high: 2.9, source: alm2024, grade: C, note: "Worked out from published percentiles of sales per barcode, assuming a lognormal shape. hrw2016: 1.7 from the mean and standard deviation, 2.2 from the 90th and 10th percentiles. alm2024: 2.9 from the 90th percentile and median. All cover household goods in general, not only food."}
+  # Bigger firms' products tend to sell more, but far from perfectly.
+  size_link: {value: 1.17, source: hrw2016, grade: C, note: "How far the log of a product's sales rises with the size of its firm, with firm size on a normal scale. Fitted to hrw2016's tables of products and sales by firm size. It is between 1.0 and 1.3 at all eleven points checked. With it, the firms that own the smallest half of products hold 12% of sales, as in the data. Covers household goods in general, within a product group. An earlier version gave the lowest sellers to the smallest firms in perfect order, which put that figure at 1%."}
   # Share of a dropped product's sales that the company's other products win back.
   sales_kept_on_exit: {low: 0.0, value: 0.25, high: 0.5, source: removals, grade: C, note: "Across 87,844 removals of peanut butter from US stores, the brand kept about half of the sales of products with at least 5% of the category, and about 8% at the median of all removals. The center sits between the two. One food, and removals were chosen by the store or brand rather than forced by a law."}
   # Of the sales a company cannot keep, the share that no competitor wins.
