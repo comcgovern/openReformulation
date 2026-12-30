@@ -449,16 +449,15 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
     ongoing_u = rng.uniform(size=draws)  # yearly cost errors are shared too
     unrecovered = 1 - uncertain("pass_through", rng)
     drift = _triangular(rng, _bounds(ongoing_params["change_after_10_years"]), draws)
-    salt = {}
-    if policy.limits and not policy.substances and all(limit["nutrient"] == "sodium_mg" for limit in policy.limits):
-        salt = products.salt_removed(policy.active_limits)
+    by_cut = {}
+    if policy.limits and not policy.substances:
+        by_cut = products.yearly_cost_shares(policy.active_limits)
 
     def ongoing_share(category: str, role: str, own: tuple[float, float, float] | None) -> np.ndarray:
         if method != "expanded":
             return np.zeros(draws)
         default = tuple(ongoing_params["cost_share"][k][role] for k in ("low", "value", "high"))
-        if salt:
-            default = products.sodium_cost_share(salt.get((category, role), 0.0), role, category)
+        default = by_cut.get((category, role), default)
         return costs.triangular_ppf(ongoing_u, own or policy.ongoing_cost_share or default)
 
     kept_u, label_loss_u = rng.uniform(size=draws), rng.uniform(size=draws)

@@ -56,6 +56,11 @@ sources:
   usgssalt: {title: "US Geological Survey, Mineral Commodity Summaries 2026, Salt", url: "https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-salt.pdf"}
   saltsub: {title: "FDA, Use of Salt Substitutes in Standardized Foods, Final Regulatory Impact Analysis", url: "https://www.fda.gov/media/195699/download"}
   fmap: {title: "USDA Economic Research Service, Food-at-Home Monthly Area Prices, 2012 to 2018, using data from Circana; consumer price index for food at home via FRED", url: "https://www.ers.usda.gov/data-products/food-at-home-monthly-area-prices"}
+  comtrade2025: {title: "UN Comtrade, US imports in 2025, dollars per kilogram (value ÷ net weight), HS 1108.20, 2905.44 and 2905.49", url: "https://comtradeplus.un.org/"}
+  erssugar: {title: "USDA Economic Research Service, Sugar and Sweeteners Yearbook, Tables 5 and 5a", url: "https://www.ers.usda.gov/data-products/sugar-and-sweeteners-yearbook-tables"}
+  ersoil: {title: "USDA Economic Research Service, Oil Crops Yearbook, Table 34d", url: "https://www.ers.usda.gov/data-products/oil-crops-yearbook"}
+  hosoy: {title: "US Soybean Export Council, High Oleic Soybeans and Soybean Oil Sourcing Guide (August 2024), Table 1 and section XI", url: "https://ussec.org/wp-content/uploads/2025/08/HOSO-Sourcing-Guide-2025.pdf"}
+  iza2021: {title: "Dickson, Gehrsitz and Kemp, Does a Spoonful of Sugar Levy Help the Calories Go Down? IZA Discussion Paper 14528 (2021)", url: "https://docs.iza.org/dp14528.pdf"}
   sensient2025: {title: "Sensient Technologies, Q2 2025 earnings call transcript (July 25, 2025)", url: "https://s202.q4cdn.com/397383768/files/doc_events/2025/Jul/25/SXT-Q2-2025-Call-Transcript.pdf"}
   barahona: {title: "Barahona, Otero and Otero, Equilibrium Effects of Food Labeling Policies (working paper), section 5", url: "https://mpra.ub.uni-muenchen.de/114597/"}
   ziraldo2024: {title: "Ziraldo et al., nutrient reformulation and price of Canadian packaged foods, Public Health Nutrition, 2024", url: "https://www.cambridge.org/core/journals/public-health-nutrition/article/investigating-reformulation-in-the-canadian-food-supply-between-2017-and-2020-and-its-impact-on-food-prices/AC7F77359B3D66851625E62AB4922C04"}
@@ -237,15 +242,26 @@ ongoing:
   cost_share:
     source: barahona
     grade: D
-    note: "Used when a policy gives no figure of its own. High end for major changes: replacing sugar in Chilean cereal added 5.4% of the average price. The center is lower because other evidence finds little change: recipe changes in 5,774 Canadian products had no significant link to price (ziraldo2024)."
+    note: "Used when a policy gives no figure of its own and is not a limit on nutrients. High end for major changes: replacing sugar in Chilean cereal added 5.4% of the average price. The center is lower because other evidence finds little change: recipe changes in 5,774 Canadian products had no significant link to price (ziraldo2024)."
     low: {minor_nonfunctional: 0.0, minor_functional: 0.0, major: 0.0}
     value: {minor_nonfunctional: 0.002, minor_functional: 0.01, major: 0.02}
     high: {minor_nonfunctional: 0.01, minor_functional: 0.04, major: 0.055}
-  # Limits on sodium alone. The cost is worked out from the salt that has to come out of each product:
-  # salt removed x salt price x (substitute price multiple - 1) / food price, plus `other`.
-  sodium:
-    salt_price: {value: 0.26, source: usgssalt, grade: A, note: "Dollars per kilogram. Vacuum and open pan salt, 2025 estimate, $260 a metric ton."}
-    substitute_multiple: {low: 1.1, value: 7, high: 14.6, source: saltsub, grade: C, note: "Price of a salt substitute relative to salt. The low and high are from public comments FDA quotes. The center is about the middle of that range. Assumes an equal weight of substitute."}
+  # Limits on nutrients. The cost is worked out from what has to come out of each product:
+  # weight removed x (price of the replacement - price of what is removed) / food price, added up over
+  # the nutrients, plus `other`. Prices are in dollars per kilogram.
+  nutrients:
+    sodium:
+      salt_price: {value: 0.26, source: usgssalt, grade: A, note: "Dollars per kilogram. Vacuum and open pan salt, 2025 estimate, $260 a metric ton."}
+      substitute_multiple: {low: 1.1, value: 7, high: 14.6, source: saltsub, grade: C, note: "Price of a salt substitute relative to salt. The low and high are from public comments FDA quotes. The center is about the middle of that range. Assumes an equal weight of substitute."}
+    sugar:
+      price: {value: 1.02, source: erssugar, grade: A, note: "Average of bulk refined beet sugar (40.0 cents a pound) and bulk refined cane sugar (52.4 cents), 2025."}
+      # Something has to fill the space the sugar took.
+      replacement: {low: 1.10, value: 2.46, high: 3.64, source: comtrade2025, grade: C, note: "Average prices of US imports in 2025. Low: sorbitol. Center: other sugar alcohols, a group that includes erythritol and xylitol. High: inulin, a fiber. Import prices leave out duties and shipping, and new US duties on erythritol from China are steep. Allulose costs more, but only sellers' figures were found. Assumes an equal weight of replacement."}
+      sweetness_only: {categories: [Beverages], source: iza2021, grade: C, note: "Water fills the space in a drink, and sugar 'is typically a more expensive input cost than sweeteners'. The model counts no added cost, and no saving."}
+    saturated_fat:
+      # Added cost of a kilogram of lower-saturated oil.
+      oil_premium: {low: 0.0, value: 0.26, high: 0.44, source: ersoil, grade: C, note: "0, 12 and 20 cents a pound. Center: soybean oil in 2025 (49.1 cents) plus the middle of a 10 to 20 cent premium for high oleic (hosoy), less refined palm oil (52.0 cents). FDA's trans fat analysis (pho) used 0 to 20 cents for replacing one fat with another."}
+      oil_per_kg_removed: {value: 2.7, source: hosoy, grade: C, note: "Kilograms of oil to swap for each kilogram of saturated fat removed. Palm oil is about 49% saturated and high oleic soybean oil up to 12%, so 1 / (0.49 - 0.12). A liquid oil cannot do the job of a firm fat in chocolate or pastry, and the model does not price that."}
     # Dollars per kilogram that makers receive, 2025. US average retail price in 2018 (total spending / total weight),
     # raised 30.7% for the rise in the consumer price index for food at home (239.66 to 313.27), times 65% for makers.
     food_price:
@@ -263,6 +279,13 @@ ongoing:
         Packaged fruit/vegetable: 2.5
         Processed fish/meat/egg: 8.7
         Snacks and Soup: 7.0
+    # Sweet and fatty foods are not the salty ones. Used in place of the prices above.
+    food_price_changes:
+      source: fmap
+      grade: C
+      note: "Same source and method. Baked goods, candy, savory snacks and canned fruit. The fattiest drinks are powders, priced as dry coffee and tea. Dairy is ice cream for sugar, and for fat a mix of ice cream, cheese and milk weighted by products over 4 grams a serving."
+      sugar: {Bakery: 7.8, Confectionary/Dessert/Sweeteners and Sugars: 10.6, Dairy: 3.6, Packaged fruit/vegetable: 3.3, Snacks and Soup: 9.1}
+      saturated_fat: {Bakery: 7.8, Beverages: 12.0, Confectionary/Dessert/Sweeteners and Sugars: 10.6, Dairy: 5.8, Packaged fruit/vegetable: 3.3, Snacks and Soup: 9.1}
     other:
       source: pho
       grade: D

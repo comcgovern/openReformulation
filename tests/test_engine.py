@@ -472,23 +472,52 @@ def test_yearly_cost_drifts_within_bounds(dyes):
     assert p["low"] <= change.min() and change.max() <= p["high"]
 
 
-def test_sodium_cost_share_by_hand():
-    p = load()["ongoing"]["sodium"]
-    low, middle, high = products.sodium_cost_share(4.0, "minor_functional", "Dairy")
-    # 4 grams of salt from a kilogram of food, replaced at 7 times the price of salt
-    assert middle == pytest.approx(0.004 * 0.26 * 6 / 9.2 + 0.001)
+def by_hand(kind, category, grams, end="value"):
+    return products._extra_per_gram(kind, category)[("low", "value", "high").index(end)] * grams
+
+
+def test_nutrient_costs_by_hand():
+    # 4 grams of salt from a kilogram of cheese, replaced at 7 times the price of salt
+    assert by_hand("sodium", "Dairy", 4 / 2.54) == pytest.approx(0.004 * 0.26 * 6 / 9.2)
     # The same cut is a bigger share of the price of a cheaper food.
-    assert products.sodium_cost_share(4.0, "minor_functional", "Packaged fruit/vegetable")[1] > middle
-    assert set(p["food_price"]["value"]) == set(load()["categories"]["values"])
-    assert low < middle < high < 0.05
-    assert p["substitute_multiple"]["low"] >= 1
+    assert by_hand("sodium", "Packaged fruit/vegetable", 1) > by_hand("sodium", "Dairy", 1)
+    assert by_hand("sugar", "Bakery", 100) == pytest.approx(0.1 * (2.46 - 1.02) / 7.8)
+    assert by_hand("saturated_fat", "Bakery", 40) == pytest.approx(0.04 * 2.7 * 0.26 / 7.8)
+    assert by_hand("sugar", "Beverages", 100, "high") == 0
+    p, categories = load()["ongoing"]["nutrients"], set(load()["categories"]["values"])
+    assert set(p["food_price"]["value"]) == categories
+    for kind in ("sugar", "saturated_fat"):
+        assert set(p["food_price_changes"][kind]) <= categories
+    assert p["sugar"]["replacement"]["low"] >= p["sugar"]["price"]["value"]
+    assert p["sodium"]["substitute_multiple"]["low"] >= 1
 
 
-def test_tighter_sodium_limits_cost_more_each_year():
-    grams = [products.salt_removed([limit(max=m, foods=["Cheese"])])["Dairy", "major"] for m in (300, 100)]
-    assert 0 < grams[0] < grams[1]
-    # A policy that states its own yearly share keeps it.
+def test_costs_of_several_nutrients_add_up():
+    salt = limit(max=300, foods=["Cookies"])
+    sugar = {"nutrient": "added_sugars_g", "per": "serving", "max": 5.0, "foods": ["Cookies"]}
+    fat = {"nutrient": "saturated_fat_g", "per": "serving", "max": 2.0, "foods": ["Cookies"]}
+    removed = products.grams_removed([salt, sugar, fat])
+    assert (removed >= 0).all().all() and (removed.max() > 0).all()
+    alone = products.grams_removed([sugar])
+    assert alone["sugar"].equals(removed["sugar"]) and alone["sodium"].max() == 0
+    # Total and added sugars are the same sugar.
+    total = {**sugar, "nutrient": "total_sugars_g"}
+    both = products.grams_removed([sugar, total])["sugar"]
+    assert both.equals(np.maximum(alone["sugar"], products.grams_removed([total])["sugar"]))
+    for low, middle, high in products.yearly_cost_shares([salt, sugar, fat]).values():
+        assert 0 <= low <= middle <= high < 0.3
+
+
+def test_tighter_limits_cost_more_each_year():
+    # One food at a time, because a tighter limit on a whole category brings in different foods.
+    for nutrient, food, category, loose, tight in (("sodium_mg", "Cheese", "Dairy", 300, 100),
+                                                   ("added_sugars_g", "Cookies", "Bakery", 15, 5),
+                                                   ("saturated_fat_g", "Cookies", "Bakery", 5, 2)):
+        costs = [products.yearly_cost_shares([{"nutrient": nutrient, "per": "100g", "max": m, "foods": [food]}])[category, "major"]
+                 for m in (loose, tight)]
+        assert costs[0][1] < costs[1][1]
     policy = Policy(name="t", compliance_months=36, ingredient_role="by_cut", limits=(limit(max=300, foods=["Cheese"]),))
+    # A policy that states its own yearly share keeps it.
     assert estimate(policy.with_(ongoing_cost_share=(0.0, 0.0, 0.0))).draws["ongoing"].max() == 0
     assert (estimate(policy).draws["ongoing"] > 0).all()
 

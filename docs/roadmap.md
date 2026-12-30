@@ -14,6 +14,7 @@ Last reviewed December 2026. Items marked **tested** were checked with data or a
 - **State laws,** with West Virginia's dye ban as the test case
 - **Recipe changes already planned** measured from USDA's product history. The effect is small. [How](methodology.md#recipe-changes-already-planned)
 - **Overlapping laws** and **versions of a rule** can be compared in the app. [How](methodology.md#overlapping-laws)
+- **Sugar and fat** now have yearly costs built from ingredient prices, as sodium did. [How](methodology.md#yearly-costs)
 - **Food prices by category** now set the yearly cost of cutting sodium. The total barely moved
 - **Mix of dyed products** corrected. Candy had too much weight
 - **Front-of-package labels:** FDA's proposed box, and a theoretical label on ultra-processed foods. [How](methodology.md#front-of-package-labels)
@@ -29,7 +30,7 @@ Last reviewed December 2026. Items marked **tested** were checked with data or a
 | 2 | [Refine which products cannot comply](#2-some-products-cannot-meet-a-limit) | At tight limits, it sets most of the total | Evidence on fat, food safety and what shoppers buy instead |
 | 3 | [Firm up yearly costs](#3-yearly-costs-rest-on-thin-evidence) | For dyes, they add up to more than the one-time cost | Public prices |
 | 4 | [Put state laws in the baseline](#4-state-laws-are-not-in-the-baseline) | Counting them would lower the cost of a federal ban | **A choice** about laws that are in court |
-| 5 | [Show who pays](#5-cost-by-company-size-is-missing) | Agencies need it for small business analysis | Sales per product by company size |
+| 5 | [Show who pays](#5-cost-by-company-size-is-missing) | Agencies need it for small business analysis | Nothing new. The pieces are in the model |
 
 ### 1. The core cost is still a judgment
 
@@ -55,8 +56,10 @@ The model now [estimates how many](methodology.md#products-that-cannot-meet-a-li
 
 ### 3. Yearly costs rest on thin evidence
 
-- **Find a second source for the price ratio of natural to synthetic colors.** Both routes to the dye figure use Sensient's 10 to 1. The only other supplier figure found is a maximum, 15 to 1
-- **Work out sugar and fat the way sodium is done.** Taking sugar out saves money, but replacing its bulk costs more. This needs prices for fibers and low-calorie sugars
+- **Find a second source for the price ratio of natural to synthetic colors.** Both routes to the dye figure use Sensient's 10 to 1. The others found are a maximum, 15 to 1, and an unsourced 2 to 5 that leaves out the larger amounts needed
+- **Find a second measurement for sugar.** Sugar and fat are now [worked out from ingredient prices](methodology.md#yearly-costs). The only direct measurement, from Chilean cereal, is more than twice the model's center
+- **Price firm fats** for chocolate, pastry and cheese. The model assumes a liquid oil can replace saturated fat
+- **Extend this to labels.** Companies that change recipes to escape a label still get a flat share
 - **Find what equipment costs.** No public figure was found in federal analyses, a UK industry survey or RTI's reports
 - **Check the allowance for flavor and shelf life** in low-sodium foods, which is judgment and larger than the cost of the substitute
 
@@ -66,7 +69,7 @@ The model can estimate a state law on its own. It does not subtract state laws f
 
 ### 5. Cost by company size is missing
 
-The model already knows what a change costs at each size of company. It does not know how much their products sell, and assumes the same average for all. That is fine for the total but misleading for a share of sales by size.
+The model knows what a change costs at each size of company. It also now ties a product's sales to the size of its maker. What is left is to report cost as a share of sales for each size, and to check it against published figures on small food companies.
 
 ## What is flimsy
 

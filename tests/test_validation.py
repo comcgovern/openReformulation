@@ -174,3 +174,12 @@ def test_independent_dye_cost_from_certified_pounds(dollars_per_kg):
     added = 15_049_154 * 0.4536 * dollars_per_kg * 9 / (57.8e9 * 0.65)
     low, _, high = load_policy("hr5027_food_dyes").ongoing_cost_share
     assert low < added < high
+
+
+def test_sugar_cost_against_chile():
+    """Chile's cereal makers took out 82 grams of sugar a kilogram. It added 5.4% of the average price (barahona, section 5.4)."""
+    ingredient = products._extra_per_gram("sugar", "Breakfast Cereal") * 82
+    other = [load()["ongoing"]["nutrients"]["other"][end]["major"] for end in ("low", "value", "high")]
+    low, central, high = ingredient + other
+    assert low < 0.054 < high
+    assert central < 0.054  # Canadian prices showed no significant link, so the center sits between the two

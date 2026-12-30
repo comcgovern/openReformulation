@@ -293,28 +293,69 @@ def _difficulty(cut: pd.Series, nutrient: str, table: pd.DataFrame) -> np.ndarra
     return np.select([cut <= 1e-4, cut <= easy, cut <= functional], [0, 1, 2], 3)
 
 
-def salt_removed(limits: Iterable[dict]) -> dict[tuple[str, str], float]:
-    """Median grams of salt that must come out of a kilogram of food, by category and kind of change.
+def _extra_per_gram(kind: str, category: str) -> np.ndarray:
+    """Added ingredient cost for each gram of a nutrient removed, as a share of a food's price: low, central, high."""
+    p = load()["ongoing"]["nutrients"]
+    ends = ("low", "value", "high")
+    if kind == "sodium":
+        extra = [SALT_PER_SODIUM * p[kind]["salt_price"]["value"] * (p[kind]["substitute_multiple"][k] - 1) for k in ends]
+    elif kind == "saturated_fat":
+        extra = [p[kind]["oil_per_kg_removed"]["value"] * p[kind]["oil_premium"][k] for k in ends]
+    elif category in p["sugar"]["sweetness_only"]["categories"]:
+        extra = [0.0, 0.0, 0.0]
+    else:
+        extra = [p["sugar"]["replacement"][k] - p["sugar"]["price"]["value"] for k in ends]
+    price = p["food_price_changes"].get(kind, {}).get(category, p["food_price"]["value"][category])
+    return np.array(extra) / 1000 / price
 
-    The median, because a few labels carry impossible sodium values.
+
+def grams_removed(limits: Iterable[dict]) -> pd.DataFrame:
+    """Grams of sodium, sugar and saturated fat that must come out of a kilogram of each product."""
+    table, limits = nutrient_table(), list(limits)
+
+    def grams(nutrient: str) -> np.ndarray:
+        cut = required_cut([limit for limit in limits if limit["nutrient"] == nutrient])
+        return np.nan_to_num(cut * table[nutrient]) * (0.01 if nutrient.endswith("_mg") else 10)
+
+    return pd.DataFrame({
+        "sodium": grams("sodium_mg"),
+        "sugar": np.maximum(grams("added_sugars_g"), grams("total_sugars_g")),  # the same sugar, counted once
+        "saturated_fat": grams("saturated_fat_g"),
+    }, index=table.index)
+
+
+def yearly_cost_shares(limits: Iterable[dict]) -> dict[tuple[str, str], tuple[float, float, float]]:
+    """Added yearly cost of nutrient limits as a share of makers' sales, by category and kind of change.
+
+    Each is low, central, high. The median product stands for its group, because a few
+    labels carry impossible values.
     """
-    table = nutrient_table()
-    cut = required_cut(limits)
-    level = _difficulty(cut, "sodium_mg", table)
-    grams = cut * table["sodium_mg"] / 1000 * SALT_PER_SODIUM * 10
+    return dict(_yearly_cost_shares(json.dumps(list(limits), sort_keys=True)))
+
+
+@lru_cache(maxsize=16)
+def _yearly_cost_shares(limits_json: str) -> dict[tuple[str, str], tuple[float, float, float]]:
+    table, limits = nutrient_table(), json.loads(limits_json)
+    level = _hardest_change(limits, table)
     over = level > 0
-    return grams[over].groupby([table["category"][over].astype(str), np.array(ROLES)[level[over] - 1]]).median().to_dict()
+    removed = grams_removed(limits)[over]
+    category, role = table["category"][over].astype(str), np.array(ROLES)[level[over] - 1]
+    shares = np.zeros((len(removed), 3))
+    for kind in removed:
+        rates = {c: _extra_per_gram(kind, c) for c in category.unique()}
+        shares += removed[kind].to_numpy()[:, None] * np.array([rates[c] for c in category]).reshape(-1, 3)
+    middle = pd.DataFrame(shares).groupby([category.to_numpy(), role]).median()
+    other = load()["ongoing"]["nutrients"]["other"]
+    return {key: tuple(float(x) + other[end][key[1]] for x, end in zip(row, ("low", "value", "high")))
+            for key, row in zip(middle.index, middle.to_numpy())}
 
 
-def sodium_cost_share(grams: float, role: str, category: str) -> tuple[float, float, float]:
-    """Added yearly cost of a sodium limit as a share of makers' sales: low, central, high."""
-    p = load()["ongoing"]["sodium"]
-
-    def share(end: str) -> float:
-        extra = grams / 1000 * p["salt_price"]["value"] * (p["substitute_multiple"][end] - 1)
-        return extra / p["food_price"]["value"][category] + p["other"][end][role]
-
-    return share("low"), share("value"), share("high")
+def _hardest_change(limits: Iterable[dict], table: pd.DataFrame) -> np.ndarray:
+    """0 for products that meet every limit, then 1 to 3 for the hardest change each needs."""
+    level = np.zeros(len(table), dtype=int)
+    for limit in limits:
+        level = np.maximum(level, _difficulty(required_cut([limit]), limit["nutrient"], table))
+    return level
 
 
 def from_limits(limits: Iterable[dict], substances: Iterable[str] = (), already_banned: Iterable[str] = (),
@@ -332,9 +373,7 @@ def from_limits(limits: Iterable[dict], substances: Iterable[str] = (), already_
 def _from_limits(limits_json: str, substances: tuple[str, ...], already_banned: tuple[str, ...], ban_role: str) -> pd.DataFrame:
     table = nutrient_table()
     limits = json.loads(limits_json)
-    level = np.zeros(len(table), dtype=int)
-    for limit in limits:
-        level = np.maximum(level, _difficulty(required_cut([limit]), limit["nutrient"], table))
+    level = _hardest_change(limits, table)
     over_limit = level > 0
     if targets := _targets(substances, already_banned):
         banned = np.array([bool(s & targets) for s in table["substances"]])
