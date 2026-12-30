@@ -33,6 +33,15 @@ Last reviewed December 2026. Items marked **tested** were checked with data or a
 | 4 | [Put state laws in the baseline](#4-state-laws-are-not-in-the-baseline) | Counting them would lower the cost of a federal ban | **A choice** about laws that are in court |
 | 5 | [Firm up costs for small companies](#5-costs-for-small-companies-are-uncertain) | Agencies need them for small business analysis | Public data on what small food companies make and sell |
 
+### Before anything else: use the dye lessons for every ban
+
+Dyes are one test case, and much recent work went into them alone. With the model's general settings, the dye ban would cost $2.7B, not $1.2B. Any other ban, such as one on BHA, BHT and TBHQ, still gets the general settings, so its estimate may be about as far off.
+
+- **Work out similar products for any ban.** USDA's file shows how many recipes each company has in a food group. Today only some built-in cases use this
+- **Use store data for sales per product.** The general figure divides all spending by FDA's count of products, which is about half the number in stores
+- **Say when a ban has not been checked** against store counts, and widen its range
+- **Let a law have a mix of easy and hard changes** instead of one level for every product
+
 ### 1. The core cost is still a judgment
 
 Prices and pay come from public sources. Most of the hours do not, because no public source breaks a project down that way.
@@ -84,7 +93,7 @@ The model now [reports costs for four sizes of company](methodology.md#cost-by-c
 | What a product is worth to its owner | A judgment. Moves the dye estimate from -39% to +36%, and schools by about 45% either way | Profit by product type, resale prices of brands |
 | How uneven sales are | From household goods in 2006 to 2015. Moves the ban and limit results by about 30% to 60% either way | Food-only sales data |
 | Work shared across similar products | A judgment. Moves the dye estimate by about a fifth either way | Company or consultant accounts of real projects |
-| Kind of ingredient change | Three levels, chosen by the user. Moves the dye estimate from $0.5B to $1.9B | A checklist: does it affect texture, safety, shelf life, taste or color? |
+| Kind of ingredient change | Three levels, chosen by the user, and one level for every product. Moves the dye estimate from $0.5B to $1.9B. [Evidence](methodology.md#how-hard-a-change-is) | A checklist: does it affect texture, safety, shelf life, taste or color? |
 | Product counts | Store data suggest 641,000 packaged foods, not 322,000. That would raise the ultra-processed label from $2.5B to $4.3B. For dyes, though, FDA's count came closer | Shares of store products affected by each kind of rule |
 | How companies respond to state laws | Depends on the cost of a separate version, which is a judgment | Accounts from companies that sell state versions |
 | Sales kept after dropping a product | From peanut butter. Moves the dye estimate by 16% to 19% either way | The same study for other foods |
@@ -129,7 +138,7 @@ The reported ranges cover some of these, but not the kind of change, the count o
 
 ## Next test cases
 
-Dyes, school dairy and sodium exercise only part of the model. These would cover the rest:
+**No more work on dyes for now.** What is left there moves the total by 10% or less, or needs data that are not public. Dyes, school dairy and sodium exercise only part of the model. These would cover the rest:
 
 | Case | What it tests | Benchmark |
 |---|---|---|
