@@ -84,7 +84,7 @@ The model now [reports costs for four sizes of company](methodology.md#cost-by-c
 | What a product is worth to its owner | A judgment. Moves the dye estimate from -39% to +36%, and schools by about 45% either way | Profit by product type, resale prices of brands |
 | How uneven sales are | From household goods in 2006 to 2015. Moves the ban and limit results by about 30% to 60% either way | Food-only sales data |
 | Work shared across similar products | A judgment. Moves the dye estimate by about a fifth either way | Company or consultant accounts of real projects |
-| Kind of ingredient change | Three levels, chosen by the user. Moves the dye estimate from $0.5B to $1.7B | A checklist: does it affect texture, safety, shelf life, taste or color? |
+| Kind of ingredient change | Three levels, chosen by the user. Moves the dye estimate from $0.5B to $1.9B | A checklist: does it affect texture, safety, shelf life, taste or color? |
 | Product counts | Store data suggest 641,000 packaged foods, not 322,000. That would raise the ultra-processed label from $2.5B to $4.3B. For dyes, though, FDA's count came closer | Shares of store products affected by each kind of rule |
 | How companies respond to state laws | Depends on the cost of a separate version, which is a judgment | Accounts from companies that sell state versions |
 | Sales kept after dropping a product | From peanut butter. Moves the dye estimate by 16% to 19% either way | The same study for other foods |
@@ -93,7 +93,7 @@ The model now [reports costs for four sizes of company](methodology.md#cost-by-c
 | Which foods could avoid that label | A rule of thumb: at least 1 in 20 products does today | Food science evidence by food |
 | School product counts | Mostly judgments | Published district bids and state contracts |
 | Size of each brand owner | Ranked by number of products, which is only loosely tied to sales. Dyes are corrected with loan records, which moved the estimate by 7%. Other laws are not | Loan or store records for more brand owners |
-| How many products have dyes | Set to match store counts for single dyes. The same report implies about 13% more products with any dye | The report's own total, which it does not print |
+| How many products have dyes | About 40,000 in 2025, [worked out four ways](methodology.md#how-many-products-have-dyes) that range from 37,000 to 44,000. Moves the dye estimate by about 10% either way | A printed total, or store data for 2026 |
 | How much small companies sell | Matched to FDA's 5% of sales. Census says 2.7%. Moves the dye estimate by 7%, but could nearly double one-time costs as a share of sales for small ones | Store sales by size of company |
 | Chance of failure | A judgment: 25% extra work. In a [UK industry survey](https://www.fdf.org.uk/fdf/resources/publications/reports/operational-realities-of-healthier-product-innovation/), 69% of companies had a reformulated product fail to launch or be pulled | A failure rate per project |
 | Hours for each step | Mostly judgments. Half to twice the hours moves the dye estimate from -15% to +23% | Review by people who have run projects |

@@ -21,6 +21,7 @@ sources:
   certification: {title: "FDA, Report on the Certification of Color Additives, 4th Quarter FY2026", url: "https://www.fda.gov/industry/color-certification-reports/report-certification-color-additives-4th-quarter-fiscal-year-2026-july-1-september-30"}
   fdc: {title: "USDA FoodData Central, Branded Foods, October 2026 release (CC0)", url: "https://fdc.nal.usda.gov/download-datasets"}
   nca2026: {title: "RTI International for the National Confectioners Association, Recoloring the U.S. Food Industry's Future (July 2026)", url: "https://candyusa.com/wordpress/wp-content/uploads/2026/07/Natural-Colorant-Roadmap_Digital.pdf"}
+  dunford2025: {title: "Dunford, Galligan, Taillie and Musicus, All the Colors of the Rainbow: Synthetic Dyes in US Packaged Foods and Beverages in 2020, Journal of the Academy of Nutrition and Dietetics 125(9), 2025 (abstract)", url: "https://doi.org/10.1016/j.jand.2025.05.007"}
   alm2024: {title: "Argente, Lee and Moreira, The Life Cycle of Products: Evidence and Implications, Journal of Political Economy 132(2), 2024 (figures from the working paper, Table 1 and section 4)", url: "https://economics.yale.edu/sites/default/files/paper_accessible.pdf"}
   hrw2016: {title: "Hottman, Redding and Weinstein, Quantifying the Sources of Firm Heterogeneity, Quarterly Journal of Economics 131(3), 2016 (figures from the working paper, Table 1)", url: "https://www.princeton.edu/~reddings/papers/SourcesFirmSuccess.pdf"}
   ucupf: {title: "Philipson, Fisher and Zhang, An Analysis of the Economic Effects of a Federal Ultra-Processed Food Label (October 2026)", url: "https://bpb-us-w2.wpmucdn.com/voices.uchicago.edu/dist/d/3128/files/2026/10/Economic-Costs-of-UPF-Labels-Oct-18th.pdf"}
@@ -382,7 +383,7 @@ front_label:
   # A recipe change is taken to be possible only for foods where at least this share of products avoids the label today.
   unlabeled_share_needed: {value: 0.05, source: model, grade: D, note: "Judgment. If almost nobody sells the food without a trigger, removing them all probably makes a different food."}
 
-prevalence_uncertainty: {low: 0.7, value: 1.0, high: 1.3, source: model, grade: D, note: "Multiplier on the share of products affected. FoodData Central is voluntary, not sales weighted, and lags the market. For dyes, where scanner data exist, the unadjusted count is about 40% too high, so counts for other rules may be overstated too. The low end reflects that. The high end is judgment."}
+prevalence_uncertainty: {low: 0.7, value: 1.0, high: 1.3, source: model, grade: D, note: "Multiplier on the share of products affected. FoodData Central is voluntary, not sales weighted, and lags the market. For dyes, where scanner data exist, the unadjusted count is about 27% too high, so counts for other rules may be overstated too. The low end reflects that. The high end is judgment."}
 
 # A second count of products, from 2025 store data, shown next to FDA's count.
 store_counts:

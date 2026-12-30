@@ -160,20 +160,26 @@ def test_cycle_formula_matches_a_simulation(months):
 def test_calibration_dyed_product_counts(dye, sold_in_2025):
     """Products sold in 2025 by dye, from scanner data in RTI's report for the candy industry."""
     adjustment = load_policy("hr5027_food_dyes").count_adjustment[1]
-    assert products.from_ingredients([dye])["upcs"].sum() * adjustment == pytest.approx(sold_in_2025, rel=0.10)
+    hits = products.prevalence_table()
+    hits = hits[hits["vintage"] == "2023+"]
+    fdc = products.PLEDGED_SUBSTANCES
+    has = lambda wanted: hits.loc[[bool(s & wanted) for s in hits["substances"]], "upcs"].sum()
+    any_dye = products.from_ingredients(fdc)["upcs"].sum() * adjustment
+    assert any_dye == pytest.approx(40_000, rel=0.02)  # see "How many products have dyes"
+    assert any_dye * has({dye}) / has(fdc) == pytest.approx(sold_in_2025, rel=0.05)
 
 
 def test_calibration_sales_per_dyed_product():
     """RTI's report for the candy industry: $57.8 billion of dyed products in 2025.
 
     Candy was 33.4% of them. Table B3 puts 11,261 candies with Red 40 at 23.1% of all candy, and 28.7% of all candy
-    had a dye. That makes about 41,800 dyed products selling $1.38 million each.
+    had a dye. That makes about 41,900 dyed products selling $1.38 million each.
     """
     dyed = 11_261 / 0.231 * 0.287 / 0.334
     result = estimate(load_policy("hr5027_food_dyes"), baseline="gross", draws=500)
     sales = sum(part["sales"] for part in result.size_draws.values()).median() / result.counts["upcs"] / 0.65
     assert sales == pytest.approx(57.8e9 / dyed, rel=0.05)
-    assert result.counts["upcs"] == pytest.approx(dyed, rel=0.15)  # the model runs low; see Known weaknesses
+    assert result.counts["upcs"] == pytest.approx(dyed, rel=0.05)
 
 
 @pytest.mark.parametrize("dollars_per_kg", [10, 20, 40])

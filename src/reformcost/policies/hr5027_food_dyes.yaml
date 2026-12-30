@@ -18,21 +18,24 @@ formulas_per_family: 4.75
 # A second route agrees. FDA certified 15.0 million pounds of FD&C dye in fiscal year 2025 (fdacert).
 # At $20 a kilogram, mid-range for bulk prices of $5 to $40, the added cost is 3.3%. At $40, 6.5%.
 ongoing_cost_share: [0.015, 0.035, 0.07]
-# 2025 scanner data (nca2026) count 27,253 products with Red 40, 25,201 with Yellow 5,
-# 21,753 with Blue 1 and 18,050 with Yellow 6. The unadjusted model gives 32% to 46%
-# more. The reciprocals run from 0.68 to 0.76. Products with any dye point higher; see Known weaknesses.
-count_adjustment: [0.65, 0.72, 0.80]
+# Scales the count of products with any dye to stores in 2025 (nca2026). Unadjusted, the model has 51,000.
+# The report's percentages imply 41,900. Reweighting USDA's file to the report's counts for each dye in each
+# kind of food, and otherwise changing it as little as possible, gives 39,500. About 1% are outside the
+# model's scope. That makes 0.77 to 0.81. The low end, 36,000, is just under what a 2020 study implies: at
+# 25 large companies 19% of products had a dye and 14% had Red 40 (dunford2025), which gives 37,000. The high end,
+# 44,000, comes from reweighting on the assumption that each dye was dropped separately from the others.
+count_adjustment: [0.70, 0.79, 0.86]
 # In the same data, candy is 33.4% of dyed products. In USDA's file, candy, gum and chocolate are 31%.
 # Scaling by FDA's counts would put 58% in candy and desserts, so the file's own mix is used.
 file_mix: true
 # Derived from the same report. Dyed products: $57.8 billion in sales, about 4% of
 # roughly 1.05 million products. Candy: 22.4% of those sales, 28.7% of about 48,700
-# products. The 4% is rounded, but candy is also 33.4% of dyed products, which gives 41,800 in all
+# products. The 4% is rounded, but candy is also 33.4% of dyed products, which gives 41,900 in all
 # and the same average. These averages cover all makers, so the mix of makers does not change them.
 retail_sales_per_upc:
   Confectionary/Dessert/Sweeteners and Sugars: 930000
   default: 1600000
-sources: [hr5027, nca2026, sensient2025, overseal2010, sensient2026, fdacert, pho, oews2025, osufic, fsanz2026, canada2022, rcm2015, alm2024, fdf2026, fdc, fop, gras, tracker]
+sources: [hr5027, nca2026, dunford2025, sensient2025, overseal2010, sensient2026, fdacert, pho, oews2025, osufic, fsanz2026, canada2022, rcm2015, alm2024, fdf2026, fdc, fop, gras, tracker]
 notes:
   - "The bill as written takes effect January 1, 2027. That is not a realistic compliance date, so the scenario assumes 24 months from enactment."
   - "Product counts and sales per product are set to match 2025 retail scanner data published in an industry-funded RTI report."

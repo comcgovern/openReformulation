@@ -7,7 +7,7 @@ For each product category:
     one-time cost = formulas × cost per formula + products × cost per label
     yearly cost   = sales of the affected products × added cost as a share of sales
 
-**Products affected.** For an ingredient ban, the model reads ingredient lists in USDA FoodData Central and finds the share of products in each category that declare a restricted ingredient. It uses products posted since 2023. That share is applied to FDA's count of 322,326 products across ten categories. For dyes, the result is then scaled by 0.72 to match products actually sold in 2025 (see the comparison below), and spread across categories as in USDA's file. In that file, candy, gum and chocolate are 31% of dyed products, close to the 33% in 2025 store data. FDA's counts would put 58% in candy and desserts. Alcohol, supplements, infant food and unprocessed food are left out.
+**Products affected.** For an ingredient ban, the model reads ingredient lists in USDA FoodData Central and finds the share of products in each category that declare a restricted ingredient. It uses products posted since 2023. That share is applied to FDA's count of 322,326 products across ten categories. For dyes, the result is then scaled by about 0.79 to match products actually sold in 2025 ([how](#how-many-products-have-dyes)), and spread across categories as in USDA's file. In that file, candy, gum and chocolate are 31% of dyed products, close to the 33% in 2025 store data. FDA's counts would put 58% in candy and desserts. Alcohol, supplements, infant food and unprocessed food are left out.
 
 For a nutrient limit, the model reads the nutrition label instead. See [Nutrient limits](#nutrient-limits).
 
@@ -40,25 +40,25 @@ The table applies to the FDA method. The expanded method keeps the category and 
 
 RTI's costs come from a panel of seven industry experts, mostly set at a two-day meeting in May 2014. They are structured expert opinion, not records of actual projects. The report does not describe a check against real project costs. That is a reason to use it as a starting point and test each piece.
 
-The last column shows what the dye ban's one-time cost ($1.1B) would be without each change.
+The last column shows what the dye ban's one-time cost ($1.2B) would be without each change.
 
 | RTI's assumption | Problem | Expanded method | Without it |
 |---|---|---|---|
-| The average reformulation costs $0.53 million (2024 dollars). | Figures from outside RTI's panel are mostly lower, and some of RTI's hours are hard to defend. See [below](#the-core-cost). | *Costs built up step by step.* Adds up hours, pay and bought-in costs for seven steps. | $1.8B |
-| Every formula costs the full amount. The report notes that savings from reformulating several products at once are "not estimated in the model." | Dyed products come in families averaging 4.75 formulas per company and category. | *Shared work.* Each step has its own share that repeats for a further formula, from 10% for deciding how to respond to 100% for records. Overall, a further formula costs about 60% of the first. The shares are judgments. | $1.4B |
-| Every firm from $1M to $500M in sales pays the same. | Cost jumps 9 to 23 times as a firm crosses $1M. A $2M company would spend more than half its yearly sales on one major reformulation. | *Firm sizes.* Firms from $1M to $10M get their own cost, about half of a larger medium firm's. | $1.2B |
-| Every affected product is reformulated, unless the user says otherwise. | A company will not spend more on a product than it is worth. | *Product exit.* Compares each product's cost with its expected profit. If the cost is higher, the product is dropped and the lost profit counted. | $3.1B |
-| Profit on a dropped product is lost, if it is counted at all. | Shoppers mostly buy a competitor's product instead. | *Competitors.* Only the profit that no competitor wins is counted. See [below](#profit-that-competitors-win). | $1.6B |
-| Any product can be reformulated. | Some foods cannot meet a tight limit on salt, sugar or fat. | *Technical limits.* Products too far from what similar foods achieve cannot be fixed. This applies only to nutrient limits. See [below](#products-that-cannot-meet-a-limit). | $1.1B |
-| All products on sale today will still be on sale at the deadline. | About 9% of household products leave the market each year. | *Turnover.* Products due to be retired cost nothing. They are taken to be the lowest sellers, so this mainly lowers the count of dropped products. | $1.1B |
-| A required change can rarely be combined with one already planned. | About 4% of recipes change each year anyway. | *Planned changes.* Part of the cost is saved for those recipes. See [below](#recipe-changes-already-planned). | $1.2B |
-| Companies face no lasting costs. | New ingredients can cost more every year. | *Yearly costs in the choice to keep a product.* A yearly cost the company cannot recover makes a product worth less. | $1.2B |
-| A company can only reformulate, or drop the product if the user says so. | Companies also make separate versions, add warnings, or keep sales on their other products. | *Other responses.* See [below](#what-companies-can-do). | $1.3B |
-| With two years' notice, national brands fold every new label into a planned redesign. | FDA also says labels are redone every two to five years, so some have no redesign due in time. | *Redesign cycle.* At 24 months, 39% of national brands' labels cost the full amount. At 36 months, 16%. See [below](#how-often-labels-change-anyway). | $1.1B |
-| Companies use the whole period they are given. | Many labels are changed later than an even pace would put them. | *Late labels.* 0% to 60% of labels, most likely 30%, are done in a hurry in the last year. See [below](#when-companies-change-their-labels). | $1.1B |
-| Affected products are spread across companies in the same way as all products. | Small companies use synthetic dyes less. The biggest have already pledged to stop. | *Makers of affected products.* Counts which sizes of company make them. See [below](#cost-by-company-size). | $1.1B |
+| The average reformulation costs $0.53 million (2024 dollars). | Figures from outside RTI's panel are mostly lower, and some of RTI's hours are hard to defend. See [below](#the-core-cost). | *Costs built up step by step.* Adds up hours, pay and bought-in costs for seven steps. | $2.0B |
+| Every formula costs the full amount. The report notes that savings from reformulating several products at once are "not estimated in the model." | Dyed products come in families averaging 4.75 formulas per company and category. | *Shared work.* Each step has its own share that repeats for a further formula, from 10% for deciding how to respond to 100% for records. Overall, a further formula costs about 60% of the first. The shares are judgments. | $1.5B |
+| Every firm from $1M to $500M in sales pays the same. | Cost jumps 9 to 23 times as a firm crosses $1M. A $2M company would spend more than half its yearly sales on one major reformulation. | *Firm sizes.* Firms from $1M to $10M get their own cost, about half of a larger medium firm's. | $1.3B |
+| Every affected product is reformulated, unless the user says otherwise. | A company will not spend more on a product than it is worth. | *Product exit.* Compares each product's cost with its expected profit. If the cost is higher, the product is dropped and the lost profit counted. | $3.3B |
+| Profit on a dropped product is lost, if it is counted at all. | Shoppers mostly buy a competitor's product instead. | *Competitors.* Only the profit that no competitor wins is counted. See [below](#profit-that-competitors-win). | $1.7B |
+| Any product can be reformulated. | Some foods cannot meet a tight limit on salt, sugar or fat. | *Technical limits.* Products too far from what similar foods achieve cannot be fixed. This applies only to nutrient limits. See [below](#products-that-cannot-meet-a-limit). | $1.2B |
+| All products on sale today will still be on sale at the deadline. | About 9% of household products leave the market each year. | *Turnover.* Products due to be retired cost nothing. They are taken to be the lowest sellers, so this mainly lowers the count of dropped products. | $1.2B |
+| A required change can rarely be combined with one already planned. | About 4% of recipes change each year anyway. | *Planned changes.* Part of the cost is saved for those recipes. See [below](#recipe-changes-already-planned). | $1.3B |
+| Companies face no lasting costs. | New ingredients can cost more every year. | *Yearly costs in the choice to keep a product.* A yearly cost the company cannot recover makes a product worth less. | $1.3B |
+| A company can only reformulate, or drop the product if the user says so. | Companies also make separate versions, add warnings, or keep sales on their other products. | *Other responses.* See [below](#what-companies-can-do). | $1.4B |
+| With two years' notice, national brands fold every new label into a planned redesign. | FDA also says labels are redone every two to five years, so some have no redesign due in time. | *Redesign cycle.* At 24 months, 39% of national brands' labels cost the full amount. At 36 months, 16%. See [below](#how-often-labels-change-anyway). | $1.2B |
+| Companies use the whole period they are given. | Many labels are changed later than an even pace would put them. | *Late labels.* 0% to 60% of labels, most likely 30%, are done in a hurry in the last year. See [below](#when-companies-change-their-labels). | $1.2B |
+| Affected products are spread across companies in the same way as all products. | Small companies use synthetic dyes less. The biggest have already pledged to stop. | *Makers of affected products.* Counts which sizes of company make them. See [below](#cost-by-company-size). | $1.2B |
 
-The firm-size and turnover changes barely move the total, because they mostly affect products that sell little. Some of the others matter more for other laws. Without the other responses, West Virginia's ban would cost $23M instead of $17M.
+The firm-size and turnover changes barely move the total, because they mostly affect products that sell little. Some of the others matter more for other laws. Without the other responses, West Virginia's ban would cost $25M instead of $19M.
 
 ### The core cost
 
@@ -144,7 +144,7 @@ The 2014 column is a medium firm. Some tests were optional extras in 2002, so pa
 **The costs look too high for the industry as a whole.** These are rough tests, not proof:
 
 - US food, beverage and tobacco makers spent [$7.9 billion on research and development in 2022](https://ncses.nsf.gov/pubs/nsf24335/assets/data-tables/tables/nsf24335-tab017.pdf). At RTI's functional cost, that pays for about 25,000 recipe changes, or 4% of the 589,000 formulas RTI counts. New products alone are probably more than that. The total leaves out companies with fewer than 10 workers, retailers and ingredient suppliers, and some of RTI's cost is not research.
-- RTI's hours for the dye ban would take about 55 million hours of food scientists' time. That is two years of work for all [13,060 in the country](https://www.bls.gov/oes/) in May 2025, or four years for the 6,330 who work in food manufacturing. RTI's job category is somewhat broader.
+- RTI's hours for the dye ban would take about 60 million hours of food scientists' time. That is over two years of work for all [13,060 in the country](https://www.bls.gov/oes/) in May 2025, or four and a half years for the 6,330 who work in food manufacturing. RTI's job category is somewhat broader.
 
 **Where RTI may be right.** Large firms running a full project with consumer tests do report costs this high (see the UK survey below). RTI also leaves out equipment, failed projects and lasting ingredient costs. Its costs for the smallest firms are close to this model's.
 
@@ -194,7 +194,7 @@ A company still weighs its whole loss when it decides whether to drop a product.
 
 The last column compares only those two groups. The other shoppers bought the same brand, waited, or went to another store. After a law, waiting or changing stores does not help. The model assumes those shoppers would split the same way.
 
-The model uses 26%, within a range of 8% to 52%. For the dye ban, 8% gives $1.0B and 52% gives $1.3B. For sodium limits 20% below FDA's draft it matters much more: $3.7B to $9.1B.
+The model uses 26%, within a range of 8% to 52%. For the dye ban, 8% gives $1.1B and 52% gives $1.4B. For sodium limits 20% below FDA's draft it matters much more: $3.7B to $9.1B.
 
 **This may be too high when only some products go.** When a Dutch store chain cut 25% of its detergents, the authors found ["substantive short-term category sales losses but only a weak negative long-term category sales effect"](https://repub.eur.nl/pub/11409/). Only the abstract was read, and it gives no figure for the loss. That case is closer to a dye ban, where most rival products stay. If the most likely share were 8% instead of 26%, within 0 to 52%, the dye ban would cost about 5% less, and sodium limits 20% tighter would cost $5.0B instead of $6.2B.
 
@@ -228,10 +228,10 @@ For each product, the model compares the choices open to the company and picks t
 | Share of US sales covered | One-time cost | Reformulated everywhere | Separate version | Taken off the market |
 |---|---|---|---|---|
 | 5% | $0.1B | 0% of sales | 47% | 53% |
-| 10% | $0.2B | 0% | 57% | 43% |
-| 30% | $0.5B | 35% | 42% | 23% |
+| 10% | $0.3B | 0% | 57% | 43% |
+| 30% | $0.6B | 35% | 42% | 23% |
 | 50% | $0.7B | 78% | 10% | 12% |
-| 100% | $1.0B | 95% | not an option | 5% |
+| 100% | $1.1B | 95% | not an option | 5% |
 
 This is where the model is most likely to be wrong. RTI's candy report expects companies to reformulate everywhere rather than make versions for single states. Large stores may also refuse products they cannot sell in every state. The model treats each company as deciding alone.
 
@@ -382,7 +382,7 @@ The FDA method leaves yearly costs out.
 
 New equipment is not in the base estimate, because no public dollar figure was found. RTI leaves it out too. It is clearly a real cost. In the [UK survey](https://www.fdf.org.uk/fdf/resources/publications/reports/operational-realities-of-healthier-product-innovation/), 63% of companies said healthier products need changes to manufacturing "at least 'sometimes'." RTI's candy report says some plants need new storage, pumps or mixing equipment for natural colors.
 
-You can add your own figure in the app, as an average per recipe. For scale, $25,000 per recipe would raise the dye ban's one-time cost from $1.1B to $1.3B and the sodium scenario's from $1.7B to $2.0B.
+You can add your own figure in the app, as an average per recipe. For scale, $25,000 per recipe would raise the dye ban's one-time cost from $1.2B to $1.4B and the sodium scenario's from $1.7B to $2.0B.
 
 ## Nutrient limits
 
@@ -640,7 +640,7 @@ RTI's rush cost matters more here. It charges 1.75 to 3 times as much for recipe
 
 | | Base | 60% rushed | All rushed |
 |---|---|---|---|
-| Dye ban | $1.1B | $1.5B | $1.6B |
+| Dye ban | $1.2B | $1.6B | $1.8B |
 | Sodium targets | $1.7B | $2.4B | $2.9B |
 | School meals | $16M | $16M | $17M |
 
@@ -824,9 +824,9 @@ Nutrient limits have one baseline, because there is no list of pledges for them.
 | Check | Model | Published | Used to set parameters? |
 |---|---|---|---|
 | Front-of-package rule, reformulation in nine categories | within 3% in each | $59M to $698M | Yes |
-| Products sold with Red 40, 2025 | 27,100 (37,700 before scaling) | 27,253 | Yes |
-| Products sold with Yellow 5, 2025 | 23,900 (33,200 before scaling) | 25,201 | Yes |
-| Products with any FD&C dye, 2025 | 36,900 | about 41,800, worked out from the same report | No |
+| Products sold with Red 40, 2025 | 28,200 (36,000 before scaling) | 27,253 | Yes |
+| Products sold with Yellow 5, 2025 | 24,900 (31,700 before scaling) | 25,201 | Yes |
+| Products with any FD&C dye, 2025 | 40,000 (51,000 before scaling) | about 41,900, worked out from the same report | Yes |
 | Store sales per dyed product, 2025 | $1.36M | $1.38M, worked out the same way | Yes |
 | Infant formula, large firm, functional ingredient | $798,000 | $850,000 | No |
 | Infant formula, small firm, functional ingredient | $29,000 | $43,000 | No |
@@ -840,7 +840,7 @@ Nutrient limits have one baseline, because there is no list of pledges for them.
 | The same, share of products reformulated | 1.3% | 20% assumed, little seen by 2025 | No |
 | The same, total | $0.2B ($0.4B if every company waits) | $1.9B | No |
 
-The product counts come from 2025 scanner data in RTI's [report for the National Confectioners Association](https://candyusa.com/wordpress/wp-content/uploads/2026/07/Natural-Colorant-Roadmap_Digital.pdf). Before scaling, the model was about 40% too high for the four most common dyes.
+The product counts come from 2025 scanner data in RTI's [report for the National Confectioners Association](https://candyusa.com/wordpress/wp-content/uploads/2026/07/Natural-Colorant-Roadmap_Digital.pdf). The next section shows how the count of dyed products was set.
 
 The first three show the model is set up as intended. The infant formula and vegetable oil figures were not used to set anything, but FDA got them from RTI's model. They test whether this model reproduces RTI's costs, not whether RTI is right. [The core cost](#the-core-cost) compares it with figures from elsewhere. All costs in this table are RTI's, before the expanded method lowers them.
 
@@ -853,6 +853,25 @@ FDA's vegetable oil total is $106,000. The table leaves out $18,000 of extra tes
 **A labeling problem in FDA's GRAS analysis.** [Table 24](https://www.fda.gov/media/194138/download) is marked as 2024 dollars, but all nine figures match averages of RTI's costs in 2014 dollars. FDA's text applies the inflation update afterward, to reach $0.53 million. An earlier version of this model mixed the two and understated costs by firm size.
 
 The front-of-package *labeling* total was not reproduced exactly: $1.0B against FDA's $1.3B. It depends on private-label shares by category that FDA did not publish. With private label at 33% of products, the model comes to about $1.2B against FDA's $1.3B.
+
+### How many products have dyes
+
+The candy industry's report says dyes are in ["4% of products, representing 7% of food and beverage dollar sales"](https://candyusa.com/wordpress/wp-content/uploads/2026/07/Natural-Colorant-Roadmap_Digital.pdf). It counts products for each dye, but does not print how many have any dye. A product with three dyes appears three times, so the counts cannot be added up. Here is what public data say about the total:
+
+| Route | Products with any FD&C dye, 2025 |
+|---|---|
+| Large companies in 2020: 19% of products had a dye and 14% had Red 40. Applied to the 27,253 products with Red 40 | 37,000 |
+| USDA's file, reweighted to match the report's count for every dye in each kind of food, changing as little else as possible | 39,500 |
+| The report's own percentages: 28.7% of about 48,700 candies had a dye, and candy was 33.4% of dyed products | 41,900 |
+| USDA's file again, assuming each dye was dropped separately from the others | 44,400 |
+
+The first figure is from [Dunford and others](https://doi.org/10.1016/j.jand.2025.05.007) (via PubMed), who studied 39,763 products from 25 large companies. The third is the most direct, but may include up to 1,528 products that only say "artificial colors." Each route rests on rounded percentages or an assumption, and all four lean on the same store data. So this is a narrow range, not a measured count.
+
+**What the model uses.** About 40,000 products, within 36,000 to 44,000. `scripts/dye_count.py` does the reweighting. About 1% of dyed products are outside the model's scope, mostly alcohol. In the model's bans the total is about 4% higher, because some products have titanium dioxide and no dye.
+
+**An earlier version had 36,900.** It matched each dye on its own, using FDA's mix of foods, which has too much candy. Candies often have several dyes, so this made the total too low. The change raised the dye ban's costs by about 8%.
+
+**These are 2025 counts.** Companies have been dropping dyes since. FDA certified 10% fewer pounds in fiscal year 2026 than in 2025. The count will need updating.
 
 ## Evidence considered and not used
 
@@ -884,7 +903,7 @@ So store data point to about twice as many products. The match is rough, because
 | Ultra-processed label | $2.5B ($1.4B to $5.0B) | $4.3B ($2.7B to $7.4B) |
 | FDA's Nutrition Info box | $1.6B ($0.9B to $2.5B) | $3.0B ($1.8B to $4.7B) |
 
-**The store count may be too high for this purpose.** It assumes the extra products break a rule as often as the others. For synthetic dyes, the one case that can be checked, they do not. USDA's label file and FDA's count predict about 38,000 products with Red 40. Stores sold 27,253, which is fewer, not twice as many. There are two possible reasons. The extra products may be mostly plain foods, store-made items and slow sellers. Or the report may lack ingredient lists for some of them. If the second is true, the dye ban's own count is too low. The report does not say.
+**The store count may be too high for this purpose.** It assumes the extra products break a rule as often as the others. For synthetic dyes, the one case that can be checked, they do not. USDA's label file and FDA's count predict about 36,000 products with Red 40. Stores sold 27,253, which is fewer, not twice as many. There are two possible reasons. The extra products may be mostly plain foods, store-made items and slow sellers. Or the report may lack ingredient lists for some of them. If the second is true, the dye ban's own count is too low. The report does not say.
 
 The base estimate keeps FDA's count. FDA uses it for its own rules, and for dyes it came closer. The dye bans are already matched to store sales. The school and Canada cases have their own counts.
 
@@ -900,7 +919,7 @@ Two more sources bear on the most important judgment. [Listed US food companies]
 | 10.6% operating margin | 0.75 | 0.41 |
 | 23.2% gross margin, a ceiling | 1.6 | 0.89 |
 
-The center of 0.5 sits inside this spread, toward the low end. It was not changed, because none of these figures measures a single product. At 0.25 the dye ban costs $0.7B, and at 1.4 it costs $1.6B.
+The center of 0.5 sits inside this spread, toward the low end. It was not changed, because none of these figures measures a single product. At 0.25 the dye ban costs $0.8B, and at 1.4 it costs $1.7B.
 
 ## Cost by company size
 
@@ -919,7 +938,7 @@ USDA's own method disagrees. It assumed that products follow payroll, which [put
 | $10M to $500M | 12.4% (10.6% to 14.0%) | 13.6% |
 | Over $500M | too few loans to use | 14.8% (used) |
 
-The model moves dyed products between sizes of company to match the first column. The number of dyed products stays the same. This raises the dye ban's one-time cost by 7%, from $1.07B, because large companies pay more for each recipe. It raises the yearly cost by 2%. Using the low or high ends of the ranges gives $1.2B or $1.1B. Counting only food makers and not wholesalers gives $1.2B. Sodium and ultra-processed foods show little or no gap, so their totals still use the number of products.
+The model moves dyed products between sizes of company to match the first column. The number of dyed products stays the same. This raises the dye ban's one-time cost by 7%, from $1.16B, because large companies pay more for each recipe. It raises the yearly cost by 2%. Using the low or high ends of the ranges gives $1.3B or $1.2B. Counting only food makers and not wholesalers gives $1.3B. Sodium and ultra-processed foods show little or no gap, so their totals still use the number of products.
 
 Pledges push the same way. They cover 39% of the largest companies' dyed products, against under 2% for companies below $10M.
 
@@ -957,11 +976,11 @@ This works through the product lists of 906 real companies with under $10 millio
 
 | | Dye ban | Sodium targets | *Theoretical* ultra-processed label | Nutrition Info box |
 |---|---|---|---|---|
-| Small companies with an affected product | 6% | 20% | all | all |
-| **Share of all small companies over 3%** | **1.9%** (0.2% to 3.4%) | **1.3%** (0.1% to 3.5%) | **9%** (4% to 15%) | **5%** (0% to 10%) |
-| Number of companies, out of about 11,500 | 220 | 150 | 1,060 | 620 |
+| Small companies with an affected product | 7% | 20% | all | all |
+| **Share of all small companies over 3%** | **2.0%** (0.2% to 3.6%) | **1.3%** (0.1% to 3.5%) | **9%** (4% to 15%) | **5%** (0% to 10%) |
+| Number of companies, out of about 11,500 | 230 | 150 | 1,060 | 620 |
 | Share of *affected* small companies over 3% | 31% (3% to 52%) | 7% (0% to 17%) | 9% (4% to 15%) | 5% (0% to 10%) |
-| Chance that at least 5% of affected ones are over | 92% | 66% | 94% | 55% |
+| Chance that at least 5% of affected ones are over | 91% | 66% | 94% | 55% |
 | Middle affected company's yearly cost | 1.6% of sales | 0.4% | 0.4% | 0.2% |
 | Share of all small companies over 1% | 4% | 5% | 29% | 19% |
 | Share of all small companies over 5% | 0.1% | 0.3% | 4% | 0.5% |
@@ -986,12 +1005,12 @@ Every company counts as affected by a label, because each must check its product
 
 | | Dye ban | Sodium targets | Ultra-processed label | Nutrition Info box |
 |---|---|---|---|---|
-| As above | 1.9% | 1.3% | 9% | 5% |
-| USDA's file lists every product | 1.7% | 1.1% | 6% | 3% |
-| Each listed product stands for two | 1.9% | 1.6% | 12% | 8% |
-| Companies sell half as much | 2.2% | 2.3% | 16% | 11% |
-| Companies sell twice as much | 1.5% | 0.9% | 4% | 1% |
-| Products selling under $250,000 a year exempt | 1.2% | 0% | 0% | 0% |
+| As above | 2.0% | 1.3% | 9% | 5% |
+| USDA's file lists every product | 1.8% | 1.1% | 6% | 3% |
+| Each listed product stands for two | 2.1% | 1.6% | 12% | 8% |
+| Companies sell half as much | 2.3% | 2.3% | 16% | 11% |
+| Companies sell twice as much | 1.7% | 0.9% | 4% | 1% |
+| Products selling under $250,000 a year exempt | 1.3% | 0% | 0% | 0% |
 
 **An exemption could matter a great deal for the box.** Companies with fewer than 100 employees can already skip Nutrition Facts on a product that sells "fewer than 100,000 units" a year, if they file a notice and the package and advertising "do not provide nutrition information or make a nutrient content or health claim" ([21 CFR 101.9(j)(18)](https://www.law.cornell.edu/cfr/text/21/101.9)). FDA's proposal ["would similarly exempt those foods from bearing a Nutrition Info box"](https://www.govinfo.gov/content/pkg/FR-2025-01-16/html/2025-00778.htm). The main results leave this out, because most products in USDA's file already carry nutrition facts and would have to drop them. If every product that qualified did so, almost no small company would pass 3%. The last row assumes $2.50 a unit.
 
@@ -1000,7 +1019,7 @@ Every company counts as affected by a label, because each must check its product
 - *The Small Business Administration* found that for the box ["20 percent of small businesses would see a cost impact of at least three percent of receipts if they were subject to the average level of costs."](https://advocacy.sba.gov/wp-content/uploads/2025/07/Comment-Letter-FDA25-Front-of-Package-Labeling_Final.pdf) It does not show its math. Giving every firm the same cost of about $4,000 a year gives 19% with Census's counts, so this may be how it was done. The model finds 5%, mostly because the smallest companies have few products and so pay less than average.
 - *Cost of a label.* The same letter says companies expect "$4,000-$8,000 per label," from experience in Canada. The model's middle figure is about $7,100. At $4,000 the share over 3% is 2%, and at $8,000 it is 7%.
 - *USDA's label for bioengineered food.* USDA found the cost ["only exceeded one percent for food manufacturers with less than $100,000 in receipts."](https://downloads.regulations.gov/AMS-TM-17-0050-2833/content.pdf) It also spread costs by payroll, which gives the smallest companies few products.
-- *A separate version of the dye ban count,* written one company at a time, gave 1.9% against the model's 1.8%, on average.
+- *A separate version of the dye ban count,* written one company at a time, gave 2.0%, the same as the model, on average.
 
 **Checks:**
 
@@ -1026,8 +1045,8 @@ Every company counts as affected by a label, because each must check its product
 
 ## Known weaknesses
 
-1. **The role of dyes is a judgment.** It moves the dye ban's cost more than any other input tested, from $0.5B to $1.7B. How uneven sales are comes close. FDA's figures do not cover dyes directly.
-2. **Product counts could be off in either direction.** The count of dyed products is set to match store counts for single dyes, but the same report implies about 41,800 products with any FD&C dye. The model has 36,900, or 12% fewer. Matching that would raise the dye ban by about 13%. More broadly, FDA says of its count that "we are potentially overestimating the number of products on the market," because discontinued products stay in the data, but also that "we may also be underestimating" ([source](https://www.fda.gov/media/185202/download)). Store data corrected the count for dyes, and lowered it. Store data also suggest twice as many packaged foods in all. [See above](#how-many-products-there-are).
+1. **The role of dyes is a judgment.** It moves the dye ban's cost more than any other input tested, from $0.5B to $1.9B. How uneven sales are comes close. FDA's figures do not cover dyes directly.
+2. **Product counts could be off in either direction.** For dyes, the count could be off by about 10% either way, and costs move with it ([how it was set](#how-many-products-have-dyes)). More broadly, FDA says of its count that "we are potentially overestimating the number of products on the market," because discontinued products stay in the data, but also that "we may also be underestimating" ([source](https://www.fda.gov/media/185202/download)). Store data corrected the count for dyes, and lowered it. Store data also suggest twice as many packaged foods in all. [See above](#how-many-products-there-are).
 3. **Counts may be out of date.** FoodData Central is voluntary and lags the market. Dye use has been falling as companies act on pledges and state laws.
 4. **State laws are not in the baseline.** The model can estimate a state law, but does not subtract existing ones from a federal law's cost. Several states restrict certain dyes. Counting those laws would lower the cost added by a federal ban, but some are in court. A federal judge has [halted enforcement](https://nationalaglawcenter.org/preliminary-injunction-halts-enforcement-of-west-virginias-food-dye-ban/) of West Virginia's statewide ban.
 5. **The share of products dropped is uncertain.** It depends on what a product is worth to its owner, which is mostly judgment, and on how uneven sales are. The share of *sales* dropped is steadier.
