@@ -24,6 +24,7 @@ ADJUSTMENTS = {
     "product_exit": "dropping products not worth fixing",
     "turnover": "products due to be retired anyway",
     "routine": "recipe changes already planned",
+    "label_cycle": "the two- to five-year redesign cycle for labels",
     "late_labels": "companies that leave labels to the last year",
     "ongoing": "yearly costs in the choice to keep a product",
     "responses": "responses other than reformulating or dropping",
@@ -313,6 +314,7 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
 
     method="expanded": makes the changes listed in ADJUSTMENTS. The cost of one recipe is
     built up from hours, pay and bought-in costs for each step (see steps.py).
+    Some labels have no redesign planned before the deadline, and some are left to the last year.
     Further recipes in a company's product family cost less than the first. Firms
     with $1M to $10M in sales get their own cost. A product worth less to its owner than its
     compliance cost is dropped, with the lost profit counted instead. Its other products may win
@@ -418,7 +420,8 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
         unit = {k: unit_cost(role, category, k) for k in shares}
         average_unit = sum(shares[k] * unit[k] for k in shares)
         per_upc = formulas / upcs
-        on_time, rushed = (private * costs.uncoordinated_share(months, True) + (1 - private) * costs.uncoordinated_share(months, False)
+        on_time, rushed = (sum(share * costs.uncoordinated_share(months, store_brand, "label_cycle" in active)
+                               for store_brand, share in ((True, private), (False, 1 - private)))
                            for months in (policy.compliance_months, LAST_YEAR))
         alone = (1 - late) * on_time + late * max(rushed, on_time)
         new_label = alone * label_unit["uncoordinated"] + (1 - alone) * label_unit["coordinated"]

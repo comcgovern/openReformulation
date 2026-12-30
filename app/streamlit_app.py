@@ -145,7 +145,7 @@ with st.sidebar:
         default = load()["labeling"]["late_share"]
         late = st.slider("Labels done in a hurry in the last year (%)", 0, 100, (round(100 * default["low"]), round(100 * default["high"])),
                          key=f"late-{preset}",
-                         help="Labels done early can wait for a redesign already planned, which costs far less. The top "
+                         help="Most labels done early can wait for a redesign already planned, which costs far less. The top "
                               "of the range comes from how fast FDA's 2016 Nutrition Facts label spread. The rest is judgment, since "
                               "some late labels were part of a planned redesign. Canada's government assumed 100%.")
         low, high = late[0] / 100, late[1] / 100

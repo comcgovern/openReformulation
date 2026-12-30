@@ -63,8 +63,28 @@ def reformulation_cost(role: str, months: int, dollar_year: int, category: str |
     return cost * size_factor(role, size) * deadline_multiplier(months, size)
 
 
-def uncoordinated_share(months: int, private_label: bool) -> float:
-    """Share of label changes that cannot be folded into a planned redesign."""
+def uncoordinated_share(months: int, private_label: bool, cycle: bool = False) -> float:
+    """Share of label changes that cannot be folded into a planned redesign.
+
+    The base is FDA's model. With `cycle`, the share is never less than the share of labels whose own
+    two- to five-year redesign cycle falls after the deadline.
+    """
+    fda = _fda_uncoordinated_share(months, private_label)
+    return max(fda, beyond_cycle(months)) if cycle else fda
+
+
+def beyond_cycle(months: float) -> float:
+    """Share of labels with no planned change before the deadline.
+
+    Cycle lengths are spread evenly between two bounds, and each label is at a random point in its cycle.
+    """
+    p = load()["labeling"]["relabel_cycle_years"]
+    low, high, years = p["low"], p["high"], months / 12
+    middle = min(max(years, low), high)  # cycles shorter than this have all come round
+    return 1 - (middle - low + years * math.log(high / middle)) / (high - low)
+
+
+def _fda_uncoordinated_share(months: int, private_label: bool) -> float:
     zero_at = load()["labeling"]["uncoordinated_share"]["zero_at_months"]
     end = zero_at["private_label" if private_label else "branded"]
     if months <= 9:

@@ -141,6 +141,21 @@ def test_calibration_coordination(months, private, expected):
     assert costs.uncoordinated_share(months, private) == pytest.approx(expected, abs=0.006)
 
 
+@pytest.mark.parametrize("months, private, expected", [
+    (12, False, 0.89), (24, False, 0.39), (24, True, 0.74), (36, False, 0.16), (36, True, 0.43), (48, True, 0.04), (60, False, 0.0), (72, False, 0.0),
+])
+def test_labels_follow_fdas_two_to_five_year_cycle(months, private, expected):
+    assert costs.uncoordinated_share(months, private, cycle=True) == pytest.approx(expected, abs=0.006)
+
+
+@pytest.mark.parametrize("months", [6, 18, 24, 30, 36, 50])
+def test_cycle_formula_matches_a_simulation(months):
+    rng = np.random.default_rng(0)
+    length = rng.uniform(2, 5, 400_000)
+    next_change = rng.uniform(size=length.size) * length
+    assert costs.beyond_cycle(months) == pytest.approx((next_change > months / 12).mean(), abs=0.004)
+
+
 @pytest.mark.parametrize("dye, sold_in_2025", [("red_40", 27_253), ("yellow_5", 25_201)])
 def test_calibration_dyed_product_counts(dye, sold_in_2025):
     """Products sold in 2025 by dye, from scanner data in RTI's report for the candy industry."""

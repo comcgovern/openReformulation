@@ -72,6 +72,15 @@ def test_late_labels_leave_fdas_method_alone(rule):
     assert (a == b).all()
 
 
+def test_some_labels_have_no_redesign_due_in_time():
+    box = load_policy("fda_nutrition_box_2025")
+    cost = lambda **options: estimate(box, **options).draws["labeling"].median()
+    assert cost() > 1.05 * cost(without=("label_cycle",))
+    five_years = box.with_(compliance_months=60)  # every cycle has come round
+    assert estimate(five_years).draws["labeling"].median() == pytest.approx(
+        estimate(five_years, without=("label_cycle",)).draws["labeling"].median(), rel=1e-6)
+
+
 @pytest.mark.parametrize("bad", [dict(products_on_market=100), dict(definition=EVERY_PRODUCT, market_size=0),
                                  dict(definition=EVERY_PRODUCT, late_label_share=(0.5, 0.2, 0.6))])
 def test_bad_markets_rejected(bad):
