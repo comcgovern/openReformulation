@@ -1,4 +1,5 @@
 import numpy as np
+import pandas as pd
 import pytest
 
 from reformcost.engine import RESPONSES
@@ -527,7 +528,54 @@ def test_file_mix_moves_products_but_keeps_the_total():
     assert 0.33 < share < 0.42
 
 
-def test_flags_foods_where_almost_nothing_complies():
-    share, foods = products.rarely_met([{"nutrient": "added_sugars_g", "max": 5, "per": "100g"}])
-    assert share > 0.2 and "Cookies" in foods
-    assert products.rarely_met(load_policy("sodium_targets_2024").active_limits)[0] < 0.02
+def sugar_cap(grams):
+    return Policy(name="cap", compliance_months=36, ingredient_role="by_cut",
+                  limits=({"nutrient": "total_sugars_g", "max": grams, "per": "100g"},))
+
+
+def test_some_products_cannot_meet_a_tight_limit():
+    policy = sugar_cap(10)
+    assert {"Candy", "Cookies"} <= set(products.hardest_foods(policy.limits)[:5])
+    result, before = (estimate(policy, draws=1000, without=w) for w in ((), ("technical_limits",)))
+    assert result.counts["cannot"] > 0.2 * result.counts["upcs"] and before.counts["cannot"] == 0
+    assert result.counts["dropped"] > before.counts["dropped"]
+    assert estimate(policy, draws=1000, method="fda").counts["cannot"] == 0
+
+
+def test_draft_sodium_limits_are_within_reach():
+    policy = load_policy("sodium_targets_2024")
+    result = estimate(policy, draws=1000)
+    assert result.counts["cannot"] < 0.01 * result.counts["upcs"]
+    # Averages can be met by many small cuts, so they put nothing out of reach.
+    averages = estimate(policy.with_(meet_averages=True), draws=1000)
+    assert averages.counts["cannot"] < 0.01 * averages.counts["upcs"]
+
+
+def test_a_product_that_cannot_change_is_not_changed():
+    result = estimate(sugar_cap(10), draws=1000)
+    shares = result.by_response.set_index("response")["share_of_products"]
+    assert shares["Reformulated everywhere"] <= 1 - result.counts["cannot"] / result.counts["upcs"] + 1e-9
+    state = estimate(sugar_cap(10).with_(market_share=0.3), draws=1000).by_response.set_index("response")["share_of_products"]
+    assert state[["Reformulated everywhere", "Separate version for the regulated market"]].sum() < 1 - result.counts["cannot"] / result.counts["upcs"]
+
+
+def test_technical_limits_leave_other_rules_alone(dyes):
+    for policy in (dyes, load_policy("school_added_sugars_2024"), load_policy("canada_front_label")):
+        assert median(policy) == pytest.approx(median(policy, without=("technical_limits",)))
+
+
+def test_foods_that_can_change_match_chile():
+    """Share of over-limit best sellers that got under Chile's final cut-off in four years (Rebolledo et al. 2025)."""
+    table = products.nutrient_table()
+    observed = {("total_sugars_g", 5, "Soda"): 0.61, ("total_sugars_g", 5, "Milk"): 0.85, ("total_sugars_g", 10, "Yogurt"): 1.0,
+                ("total_sugars_g", 10, "Cereal"): 0.48, ("total_sugars_g", 10, "Cookies & Biscuits"): 0.07,
+                ("total_sugars_g", 10, "Ice Cream & Frozen Yogurt"): 0.37, ("total_sugars_g", 10, "Candy"): 0.05,
+                ("sodium_mg", 400, "Breads & Buns"): 0.77, ("sodium_mg", 400, "Cheese"): 0.12,
+                ("sodium_mg", 400, "Sausages, Hotdogs & Brats"): 0.07, ("sodium_mg", 100, "Canned Soup"): 0.13}
+    able = {}
+    for nutrient, most, food in observed:
+        limits = [{"nutrient": nutrient, "max": most, "per": "100g"}]
+        over = (table["food"] == food) & (products.required_cut(limits) > 1e-4)
+        able[nutrient, most, food] = (products.multiple_needed(limits)[over] <= 1.5).mean()
+    ranks = pd.DataFrame({"able": able, "observed": observed}).rank()
+    assert ranks["able"].corr(ranks["observed"]) > 0.6

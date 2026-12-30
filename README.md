@@ -23,8 +23,8 @@ Cost to industry, 2025 dollars. Brackets show the 5th to 95th percentile. These 
 | Policy | One-time | Each year after | FDA method, one-time |
 |---|---|---|---|
 | H.R. 5027, proposed ban on nine dyes and titanium dioxide | $1.9B ($1.0B to $3.7B) | $1.1B ($0.6B to $1.6B) | $10.5B ($6.5B to $15.6B) |
-| FDA's draft sodium targets, if every packaged product over the upper limit complied | $2.0B ($1.0B to $4.0B) | $0.3B ($0.1B to $0.7B) | $12.0B ($7.2B to $18.3B) |
-| The same, if each food also met FDA's lower target for its average | $4.1B ($2.0B to $8.2B) | $0.7B ($0.2B to $1.5B) | $25.9B ($15.6B to $39.5B) |
+| FDA's draft sodium targets, if every packaged product over the upper limit complied | $2.1B ($1.0B to $4.2B) | $0.3B ($0.1B to $0.7B) | $12.0B ($7.2B to $18.3B) |
+| The same, if each food also met FDA's lower target for its average | $4.1B ($2.0B to $8.3B) | $0.7B ($0.2B to $1.5B) | $25.9B ($15.6B to $39.5B) |
 | 2024 school meals rule, added sugars limits on yogurt and flavored milk | $30M ($16M to $57M) | $9M ($2M to $18M) | $234M ($137M to $374M) |
 | West Virginia's dye ban, if it takes effect | $64M ($35M to $113M) | $2M ($0M to $7M) | $9.1B ($5.6B to $13.5B) |
 | *Theoretical:* a front-of-package label on [ultra-processed foods](docs/methodology.md#front-of-package-labels) | $2.6B ($1.5B to $5.7B) | $1.6B ($0B to $5.7B) | $1.4B ($0.9B to $2.0B) |
@@ -48,11 +48,11 @@ For scale, products with these dyes had about $57.8 billion in US retail sales i
 
 **When companies change their labels matters a lot for label rules.** Labels done in a hurry cost about six times as much as those folded into a planned redesign. The model has 0% to 60% done in a hurry, most likely 30%. The top of the range comes from how fast FDA's 2016 Nutrition Facts label spread. The 30% fits a check of package photos, where 61% of label changes came with no visible change to the front. No data show what late labels cost. The model also assumes some labels have no redesign due before the deadline, about 16% of national brands at three years. That comes from FDA's own description of a two- to five-year cycle. FDA's model uses 0%. [Evidence](docs/methodology.md#when-companies-change-their-labels)
 
-**Rushed recipe work is not in the base estimate.** Companies often finish recipe changes in the last year, but no data show whether that costs more. If 60% of the work were rushed, the dye ban would cost $2.7B and the sodium targets $3.4B. [Evidence](docs/methodology.md#when-companies-change-their-recipes)
+**Rushed recipe work is not in the base estimate.** Companies often finish recipe changes in the last year, but no data show whether that costs more. If 60% of the work were rushed, the dye ban would cost $2.7B and the sodium targets $3.5B. [Evidence](docs/methodology.md#when-companies-change-their-recipes)
 
 **Tested against Canada's front-of-package symbol, the model looks right on recipes and less sure on labels.** Canada's government assumed 20% of affected products would be reformulated. The model says about 1%, and surveys up to 2025 found little change. The model puts the cost at $0.2B, against the government's $1.9B in US dollars. If every company left its labels to the last year, as the government expected, the model says $0.4B. No one has published what companies actually paid. [Details](docs/methodology.md#testing-the-model-on-canada)
 
-**Small changes in a limit can matter a lot.** If FDA's sodium limits were 20% lower, the one-time cost would more than double, to $4.4B.
+**Small changes in a limit can matter a lot.** If FDA's sodium limits were 20% lower, the one-time cost would be about four times as high, at $8.6B. More than half of that is lost profit on dropped products, including the 6% or so that [could not comply](docs/methodology.md#products-that-cannot-meet-a-limit) at any price. Much of it would go to competitors.
 
 The school meals estimate rests on judgments about how many processors and products are affected. Treat it as an order of magnitude. It is lower under the expanded method because many products sell too little to schools to justify the change. [Methodology](docs/methodology.md#rules-that-cover-only-part-of-a-market) explains the break-even test.
 

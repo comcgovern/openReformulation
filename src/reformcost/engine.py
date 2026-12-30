@@ -22,6 +22,7 @@ ADJUSTMENTS = {
     "shared_work": "shared work across a product family",
     "firm_sizes": "a separate cost for $1M to $10M firms",
     "product_exit": "dropping products not worth fixing",
+    "technical_limits": "products that cannot meet a nutrient limit",
     "turnover": "products due to be retired anyway",
     "routine": "recipe changes already planned",
     "label_cycle": "the two- to five-year redesign cycle for labels",
@@ -240,6 +241,11 @@ def load_policy(name_or_path: str | Path) -> Policy:
     return Policy(**raw)
 
 
+def _median(x: np.ndarray) -> float:
+    """Median of the draws that have a value."""
+    return float(np.median(x[~np.isnan(x)])) if not np.isnan(x).all() else float("nan")
+
+
 def _triangular(rng: np.random.Generator, bounds: tuple[float, float, float], n: int) -> np.ndarray:
     low, mode, high = bounds
     if low == high:
@@ -251,9 +257,14 @@ def _bounds(p: dict[str, float]) -> tuple[float, float, float]:
     return p["low"], p["value"], p["high"]
 
 
-def _groups(policy: Policy, baseline: str, dollar_year: int, rng: np.random.Generator, n: int):
+def _groups(policy: Policy, baseline: str, dollar_year: int, rng: np.random.Generator, n: int,
+            followed: np.ndarray | None = None):
     """Yield (name, category, role, size, private-label share, UPCs, formulas, mean sales per UPC,
-    yearly cost share, sales kept on exit, whether a recipe change could work, share of rival products labeled)."""
+    yearly cost share, sales kept on exit, whether a recipe change could work, share of rival products labeled).
+
+    `followed` is the multiple of today's compliance that is possible (see products.multiple_needed).
+    With it, products over a nutrient limit are split into those that can meet it and those that cannot.
+    """
     p = load()
     per_upc = _triangular(rng, _bounds(p["formulas_per_upc"]), n)
     if policy.product_groups:
@@ -299,7 +310,14 @@ def _groups(policy: Policy, baseline: str, dollar_year: int, rng: np.random.Gene
         # No more products can be affected than there are.
         upcs = upcs * (np.minimum(share, 1 / in_category[category]) if policy.definition else share)
         labeled = np.average(rows["labeled"], weights=rows["upcs"])
-        yield category, category, role, None, private, upcs, upcs * per_upc, sales, None, None, can_change, labeled
+        parts = [(can_change, upcs)]
+        if followed is not None:
+            needed = np.sort(np.concatenate(rows["needed"].to_list()))
+            able = np.searchsorted(needed, followed, side="right") / len(needed)
+            # A tiny floor instead of zero, so that averages per product stay defined.
+            parts = [(can, np.maximum(upcs * share_of, 1e-9)) for can, share_of in ((True, able), (False, 1 - able)) if share_of.any()]
+        for can, count in parts:
+            yield category, category, role, None, private, count, count * per_upc, sales, None, None, can, labeled
 
 
 def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2025,
@@ -412,9 +430,14 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
         """Yearly cost that prices do not recover, as a share of what a product is worth."""
         return np.minimum(unrecovered * share / margin, 0.95) if "ongoing" in active else np.zeros(draws)
 
+    # A draw of its own, so that adding it leaves every other figure as it was.
+    followed = None
+    if policy.limits and "technical_limits" in active:
+        followed = _triangular(np.random.default_rng([seed, 3]), _bounds(load()["technical_limit"]["peer_multiple"]), draws)
+
     parts = []
     for name, category, role, size, private, upcs, formulas, sales, own_share, own_kept, can_change, labeled in _groups(
-            policy, baseline, dollar_year, rng, draws):
+            policy, baseline, dollar_year, rng, draws, followed):
         # Cost per formula at each firm size, smallest first.
         shares = {size: 1.0} if size else costs.size_shares(split_medium="firm_sizes" in active)
         unit = {k: unit_cost(role, category, k) for k in shares}
@@ -431,6 +454,7 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
             required_label = alone * label_unit["front_uncoordinated"] + (1 - alone) * label_unit["front_coordinated"]
         group_reform, group_label = formulas * average_unit, upcs * label_per_upc
         full_cost, breakeven = group_reform + group_label, np.full(draws, np.nan)
+        saveable = np.broadcast_to(upcs, draws)
         lost, ongoing, extra_handling, shift = (np.zeros(draws) for _ in range(4))
         taken = {"reformulate": np.ones(draws)}  # share of products by response
         sold = {"reformulate": np.ones(draws)}  # share of sales by response
@@ -448,7 +472,8 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
                 # Where a recipe change cannot work, it is priced so that no one picks it.
                 slopes = {"reformulate": ingredient_hit if can_change else np.ones(draws)}
                 if more and market < 1:
-                    slopes["separate"] = market * np.minimum(ingredient_hit + yearly_hit(handling), 0.95)
+                    slopes["separate"] = (market * np.minimum(ingredient_hit + yearly_hit(handling), 0.95) if can_change
+                                          else np.ones(draws))
                 state_label_only = np.zeros(draws, dtype=bool)
                 if (more and policy.label_sales_loss is not None) or policy.definition:
                     relative = costs.triangular_ppf(label_loss_u, policy.label_sales_loss or (0.0, 0.0, 0.0))
@@ -488,6 +513,8 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
                     average_fixed = {r: required_label if r == "label" else full_cost / upcs for r in gaps}
                     breakeven = np.min([np.where(g > 0, average_fixed[r] / (g * multiple), np.inf)
                                         for r, g in gaps.items()], axis=0) * upcs
+                    if not can_change and "label" not in gaps:  # no amount of sales would save it
+                        breakeven = saveable = np.zeros(draws)
                 extra_handling = handling * market * sales * upcs * (
                     sold.get("separate", 0) + np.where(state_label_only, sold.get("label", 0), 0))
             ongoing = (yearly * sales * upcs * (sold["reformulate"] + market * sold.get("separate", 0))
@@ -500,7 +527,7 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
                       "total": group_reform + group_label + lost, "ongoing": ongoing,
                       "handling": extra_handling, "dropped": taken.get("leave", np.zeros(draws)) * upcs,
                       "sales": np.full(draws, np.nan) if sales is None else sales * upcs,
-                      "breakeven": breakeven, "taken": taken, "sold": sold})
+                      "breakeven": breakeven, "saveable": saveable, "cannot": np.zeros(draws) if can_change else upcs, "taken": taken, "sold": sold})
 
     if policy.check_every_product:
         # A draw of its own, so that adding it leaves every other figure as it was.
@@ -513,7 +540,7 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
     for part in parts:
         part["dropped_sales"] = part["sales"] * part["sold"].get("leave", 0)
     amounts = ("upcs", "formulas", "alone_cost", "reformulation", "labeling", "checking", "lost_products", "total", "ongoing",
-               "dropped", "dropped_sales", "sales", "breakeven")
+               "dropped", "dropped_sales", "sales", "breakeven", "saveable")
 
     def combine(key: str, names: list[str]) -> pd.DataFrame:
         """Medians by group, adding up draws where several parts share a name."""
@@ -526,7 +553,7 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
                          "share_dropped": np.median(t["dropped"] / t["upcs"]),
                          "share_of_sales_dropped": np.median(t["dropped_sales"] / t["sales"]),
                          "sales_per_product": np.median(t["sales"] / t["upcs"]),
-                         "breakeven_sales": np.median(t["breakeven"] / t["upcs"])})
+                         "breakeven_sales": _median(t["breakeven"] / np.where(t["saveable"] > 0, t["saveable"], np.nan))})
         return pd.DataFrame(rows, columns=[key, "upcs", "formulas", "unit_cost", "reformulation", "labeling",
                                            "checking", "lost_products", "total", "ongoing", "share_dropped",
                                            "share_of_sales_dropped", "sales_per_product",
@@ -554,6 +581,7 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
     by_response = pd.DataFrame(rows, columns=["response", "upcs", "share_of_products", "share_of_sales"])
     counts = {k: float(np.median(sum((part[k] for part in parts), np.zeros(draws))))
               for k in ("upcs", "formulas", "dropped")}
+    counts["cannot"] = float(np.mean(sum((part["cannot"] for part in parts), np.zeros(draws))))
     return Result(policy, baseline, method, dollar_year, frame, by_group, by_role, by_response, counts)
 
 

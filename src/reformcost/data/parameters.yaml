@@ -71,6 +71,9 @@ sources:
   pra2019: {title: "FDA, information collection notice on nutrition labels, 84 FR 16513 (April 19, 2019)", url: "https://www.govinfo.gov/content/pkg/FR-2019-04-19/html/2019-07929.htm"}
   fsis2025: {title: "USDA FSIS, information collection notice on marking, labeling and packaging, 90 FR 47720 (October 2, 2025)", url: "https://www.govinfo.gov/content/pkg/FR-2025-10-02/html/2025-19221.htm"}
   cie: {title: "Centre for International Economics for Food Standards Australia New Zealand, Nutrition, Health and Related Claims (P293 cost study), chapter 2", url: "https://www.foodstandards.gov.au/sites/default/files/food-standards-code/proposals/Documents/P293%20Health%20Claims%20FAR%20Attach%2011%20FINAL.pdf"}
+  biscuits2025: {title: "Kawakami et al., Sensory dynamic profile and consumer acceptance of short-dough biscuits with reduced sucrose, Food Research International 200, 2025 (via PubMed)", url: "https://doi.org/10.1016/j.foodres.2024.115524"}
+  southafrica2017: {title: "Peters et al., The Sodium Content of Processed Foods in South Africa during the Introduction of Mandatory Sodium Limits, Nutrients 9(4), 2017 (via PubMed)", url: "https://doi.org/10.3390/nu9040404"}
+  southafrica2023: {title: "van der Westhuizen et al., Determining food industry compliance to mandatory sodium limits, Public Health Nutrition 26, 2023 (via PubMed)", url: "https://doi.org/10.1017/S1368980023000757"}
   uksugar: {title: "UK Office for Health Improvement and Disparities, Sugar Reduction and Reformulation Progress Report 2015 to 2020 (2022)", url: "https://assets.publishing.service.gov.uk/media/6388cd71d3bf7f328c0ded27/Sugar-reduction-and-reformulation-progress-report-2015-to-2020.pdf"}
   lee2025: {title: "Lee, Tuchman and Wang, Product Reformulation: A Suitable Substitute? (slides, FTC conference, 2025)", url: "https://www.ftc.gov/system/files/ftc_gov/pdf/lee-product-reformulation-a-suitable-substitute.pdf"}
   dailyvalues: {title: "FDA, Daily Value on the Nutrition and Supplement Facts Labels (21 CFR 101.9)", url: "https://www.ecfr.gov/current/title-21/section-101.9"}
@@ -283,6 +286,16 @@ nutrient_cut:
     source: uksugar
     grade: D
     note: "Under the UK's voluntary 20% target, sugar per 100 grams fell 14.9% in breakfast cereals and 13.5% in yogurts from 2015 to 2020, but 3.1% in cookies, 2.8% in candy, 0.9% in chocolate and 3.2% in cakes (from 2017). Those figures are averages weighted by sales, not cuts to single products. The 10% point is judgment."
+
+# Which products can meet a nutrient limit at all. Expanded method only.
+technical_limit:
+  # A cut up to this size can always be made.
+  small_cut: {sodium_mg: 0.25, added_sugars_g: 0.25, total_sugars_g: 0.25, saturated_fat_g: 0.10}
+  source: jaenke2017
+  grade: D
+  note: "Salt: the review of 50 studies found about 40% could come out of bread and 70% out of processed meat, with mixed results elsewhere, so 25% is a cautious reading. Sugar: tasters accepted 25% less in cookies but not 50% less (one trial, biscuits2025). Saturated fat: no such evidence was found, so 10% is judgment."
+  # For bigger cuts. If 20% of a food's products meet the limit today, a multiple of 1 lets 20% of the rest follow.
+  peer_multiple: {low: 1.5, value: 3, high: 10, source: chilebest, grade: D, note: "Low: the median over 15 pairs of a food group and sugar or sodium in Chile, four years after its warning labels began, where under 75% of best sellers met the final cut-off at the start. The upper quarter was above 2.1 and the top tenth above 3.7. Companies there could keep the recipe and carry the label. South Africa's salt limits, which ban sale, point to at least 2.1 to 2.5 for bread, potato chips and instant noodles (southafrica2023). Enforcement was weak, so that is a floor too. The center and high end are judgment."}
 
 formulas_per_upc: {low: 0.7, value: 0.8, high: 0.9, source: fop, grade: B, note: "FDA assumes 0.8. Distinct owner-and-ingredient-list combinations per UPC among dyed products in FoodData Central give 0.82. The range is judgment."}
 

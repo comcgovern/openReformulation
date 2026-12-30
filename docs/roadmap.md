@@ -18,6 +18,7 @@ Last reviewed December 2026. Items marked **tested** were checked with data or a
 - **Mix of dyed products** corrected. Candy had too much weight
 - **Front-of-package labels:** FDA's proposed box, and a theoretical label on ultra-processed foods. [How](methodology.md#front-of-package-labels)
 - **Label timing** measured from FDA's 2016 Nutrition Facts label. [How](methodology.md#when-companies-change-their-labels)
+- **Products that cannot meet a nutrient limit** counted, using Chile's experience. [How](methodology.md#products-that-cannot-meet-a-limit)
 - **A test against Canada's label rule.** [Results](methodology.md#testing-the-model-on-canada)
 
 ## Do first
@@ -25,7 +26,7 @@ Last reviewed December 2026. Items marked **tested** were checked with data or a
 | | Work | Why it comes first | What it needs |
 |---|---|---|---|
 | 1 | [Get the hours checked](#1-the-core-cost-is-still-a-judgment) | Doubling them raises the dye estimate by 35% | **People** who have run reformulation projects |
-| 2 | [Say which products cannot comply](#2-some-products-cannot-meet-a-limit) | The model treats every cut as possible | Food science evidence, or reviewers |
+| 2 | [Refine which products cannot comply](#2-some-products-cannot-meet-a-limit) | At tight limits, it sets most of the total | **A choice** about lost profit, and evidence on fat and food safety |
 | 3 | [Firm up yearly costs](#3-yearly-costs-rest-on-thin-evidence) | For dyes, they add up to more than the one-time cost | Public prices |
 | 4 | [Put state laws in the baseline](#4-state-laws-are-not-in-the-baseline) | Counting them would lower the cost of a federal ban | **A choice** about laws that are in court |
 | 5 | [Show who pays](#5-cost-by-company-size-is-missing) | Agencies need it for small business analysis | Sales per product by company size |
@@ -44,10 +45,13 @@ Prices and pay come from public sources. Most of the hours do not, because no pu
 
 ### 2. Some products cannot meet a limit
 
-A cookie with half the sugar may not be a cookie. In Chile only 5% of cookies over the sugar limit were reformulated, against nearly all yogurts. The model now treats sugar cuts in baked goods and candy as harder, but still assumes they can be done. It [warns](methodology.md#nutrient-limits) when almost no product in a food meets the limit today. A technical limit by food would push more products to be dropped or labeled.
+The model now [estimates how many](methodology.md#products-that-cannot-meet-a-limit), from how many similar products meet the limit today and what happened in Chile. FDA's draft sodium limits stay within reach. Tighter ones cost much more. What is left:
 
-- Find how far salt, sugar and saturated fat can fall, by food, from trials or from the lowest products already on sale
-- Do the same for food safety, where salt and preservatives keep food from spoiling
+- **Choose how to count lost profit.** At tight limits it is most of the total, and much of it goes to competitors. The model counts all of it for dropped products, but leaves out sales that labels move between companies
+- Narrow the multiple of 1.5 to 10. Chile's and South Africa's results fit the low half of it, but both are floors. A study that follows the same products over time would help
+- Find how far saturated fat can fall. Chile gives little to go on
+- Find safe minimums for salt by food, and what bans on preservatives such as nitrites would do
+- Use the same rule for front-of-package labels, which now rule out a recipe change only where fewer than 1 in 20 products avoid the label
 
 ### 3. Yearly costs rest on thin evidence
 

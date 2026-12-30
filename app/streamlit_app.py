@@ -9,7 +9,7 @@ from reformcost import Policy, estimate, load_policy, overlap, scale_limits, sen
 from reformcost.engine import READING_NAMES
 from reformcost.ingredients import SUBSTANCES
 from reformcost.params import load
-from reformcost.products import DAILY_VALUES, HIGH_IN_CANADA, MOSTLY_THE_NUTRIENT, NUTRIENTS, from_definition, rarely_met
+from reformcost.products import DAILY_VALUES, HIGH_IN_CANADA, MOSTLY_THE_NUTRIENT, NUTRIENTS, from_definition, hardest_foods
 from reformcost.upf import READINGS
 
 st.set_page_config(page_title="Food reformulation cost model", layout="wide")
@@ -280,11 +280,18 @@ else:
              "across similar products and drop products not worth fixing. It also builds the cost of one recipe from staff "
              "hours, wages and posted prices, which comes to less than half of RTI's figure for all but the smallest companies.")
 if policy.limits:
-    share, foods = rarely_met(policy.active_limits)
-    if share >= 0.01:
-        st.warning(f"**Some foods may not be able to comply.** {share:.0%} of the products over the limit are foods where fewer than "
-                   f"1 in 20 products meets it today, such as {', '.join(foods[:4]).lower()}. The model assumes every product can "
-                   "be fixed at a price, so it may understate how many would be dropped.")
+    cannot, foods = result.counts["cannot"], hardest_foods(policy.active_limits)
+    if cannot >= 0.01 * result.counts["upcs"]:
+        lost = result.summary().loc["lost_products", "median"]
+        st.warning(f"**Some foods could not comply.** The model expects no recipe change to work for about {cannot:,.0f} products, "
+                   f"{cannot / result.counts['upcs']:.0%} of those over the limit"
+                   + (f", such as {', '.join(foods[:4]).lower()}" if foods else "") + ". They would "
+                   + ("leave the market. " if policy.label_sales_loss is None else "carry the warning or leave the market. ")
+                   + f"Lost profit on all dropped products is {money(lost)} of the total. Much of that would go to competitors, "
+                   "so for a tight limit the total overstates the cost to the industry as a whole.")
+    elif method == "fda" and foods:
+        st.warning(f"**Some foods could not comply.** The FDA method assumes every product can be fixed. "
+                   f"That is unlikely for {', '.join(foods[:4]).lower()}.")
 st.caption("The range covers uncertainty in unit costs and counts. It does not cover the choices in the sidebar, "
            "which often matter more.")
 

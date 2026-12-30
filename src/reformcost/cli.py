@@ -36,9 +36,9 @@ def main() -> None:
     for rate in (0.03, 0.07):
         print(f"One-time and ongoing, per year over 10 years at {rate:.0%}: {result.annualized(rate)['median'] / 1e6:,.1f}")
     if policy.limits:
-        share, foods = products.rarely_met(policy.active_limits)
-        print(f"\nOver-limit products in foods where under 5% of products comply today: {share:.0%}"
-              + (f" ({', '.join(foods[:5])})" if foods else ""))
+        cannot, foods = result.counts["cannot"], products.hardest_foods(policy.active_limits)
+        print(f"\nOver-limit products that no recipe change could fix: {cannot:,.0f} ({cannot / result.counts['upcs']:.0%})"
+              + (f", mostly {', '.join(foods[:5])}" if cannot >= 1 and foods else ""))
     if args.other:
         both = overlap(policy, load_policy(args.other), args.baseline, args.dollars, args.method).set_index("case")
         both[["p5", "median", "p95"]] /= 1e6
