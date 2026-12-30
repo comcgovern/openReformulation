@@ -359,9 +359,18 @@ A new label costs about $14,000 on its own, but only $2,300 if it is folded into
 
 But some of those were probably part of a redesign planned for that year, and cost no more. So the model charges 0% to 60%, most likely 30%, as if they had 12 months. Moving the middle from 50% to 30% is a judgment. The rest have the whole period. This applies to every policy with more than a year to comply, and can be changed in the app for label rules.
 
+**A check against two other label rules.** Both had fixed deadlines, and in both most labels changed late. The samples are too small to set the number.
+
+- *Bioengineered food disclosure.* USDA [published the rule](https://www.govinfo.gov/content/pkg/FR-2018-12-21/html/2018-27283.htm) in December 2018, and it became mandatory on January 1, 2022. Dated package photos from [Open Food Facts](https://world.openfoodfacts.org) show when labels changed, using `scripts/label_timing_bioengineered.py`. A year before the deadline, about 24% of the labels that would change had done so (12% to 39%). An even pace would give 67%. By the method above, 41% to 81% waited, most likely 65%. But photos show what is on the shelf, which trails what is being printed. If the lag is six months, it is 22% to 75%, most likely 53%.
+- *EU food labels.* The rules were adopted in October 2011 and [applied from December 13, 2014](https://www.legislation.gov.uk/eur/2011/1169/article/55). In checks of 20 UK products, [4 complied in April 2014, 8 in July and 11 in the final report](https://www.gs1uk.org/insights/press-releases/171114-final-picture-of-fic-compliance-emerging). Some of the rest may have changed their label and still made a mistake. The report says brand owners "wish to minimise unwelcome wastage and are therefore giving themselves as much time as possible."
+
+The bioengineered figure rests on 8 labels among 162 products, and one volunteer took over half the photos. The way products were chosen was settled after a first look at the data. The share also counts labels that never needed the disclosure, or gave it by text message or a scan code, as not changed. That matters only if their number shifted over time.
+
+So late changes look typical, not a result of FDA moving its deadline. Neither check shows whether late labels cost more, so the setting stays at 0% to 60%. The EU quote is a reason to doubt it: waiting to use up old packaging saves money.
+
 **Three cautions:**
 
-- FDA moved the deadline. It was July 2018 until an extension was proposed in 2017. Some companies probably paused, so a fixed date might show less waiting.
+- FDA moved the deadline. It was July 2018 until an extension was proposed in 2017. Some companies probably paused, so a fixed date might show less waiting. The two checks above suggest it would not.
 - Small companies had an extra year, so some that look late were not.
 - A label changed in the last year may still have been part of a planned redesign, and then it cost no more. No data show which were.
 
@@ -628,5 +637,5 @@ The front-of-package *labeling* total was not reproduced exactly: $1.0B against 
 14. **The three levels of difficulty are RTI's.** They were written for swapping an ingredient. Using them for nutrient cuts is a stretch.
 15. **Some foods cannot meet a limit at any price.** The model treats every cut as possible. For cookies and candy, that is doubtful. The app and command line warn when a limit looks out of reach.
 16. **Matching by name makes mistakes.** About 1 in 12 products in a hand check was put in the wrong food type.
-17. **How many labels are done in a hurry is uncertain.** The top of the range comes from one US rule whose deadline moved. The rest is judgment. For the ultra-processed label, the one-time cost would be $1.8B if none waited and $3.8B if all did.
+17. **How many labels are done in a hurry is uncertain.** The top of the range comes from one US rule whose deadline moved. Two small checks of other rules agree that labels change late, but not that this costs more. The rest is judgment. For the ultra-processed label, the one-time cost would be $1.8B if none waited and $3.8B if all did.
 18. **Rushed recipe work is left out of the base estimate.** Companies finish recipe changes late, but no data show whether that costs more. If 60% of the work were rushed, the sodium scenario would cost $3.4B, not $2.0B.
