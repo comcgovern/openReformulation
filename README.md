@@ -24,8 +24,8 @@ Cost to industry, 2025 dollars. Brackets show the 5th to 95th percentile. These 
 |---|---|---|---|---|
 | H.R. 5027, proposed ban on nine dyes and titanium dioxide | $1.2B ($0.7B to $2.3B) | already used | $1.0B ($0.6B to $1.5B) | $11.4B ($7.0B to $16.9B) |
 | H.R. 10913, proposed ban on the preservatives BHA, BHT and TBHQ | $0.5B ($0.3B to $1.2B) | own count | $0.1B ($0B to $0.3B) | $2.9B ($1.7B to $4.7B) |
-| *Theoretical:* a ban on [added nitrite](docs/methodology.md#testing-the-model-on-nitrites) in cured meat. Celery powder still allowed | $0.4B ($0.2B to $0.8B) | own count | $0.4B ($0.2B to $0.7B) | $2.6B ($1.6B to $4.1B) |
-| *Theoretical:* the same, with celery powder and every other source banned too | $1.1B ($0.6B to $2.0B) | own count | $0.9B ($0.4B to $1.5B) | $11.4B ($6.7B to $17.8B) |
+| *Theoretical:* a ban on [added nitrite](docs/methodology.md#testing-the-model-on-nitrites) in cured meat. Celery powder still allowed | $0.4B ($0.2B to $0.8B) | own count | $0.4B ($0.2B to $0.7B) | $2.7B ($1.6B to $4.2B) |
+| *Theoretical:* the same, with celery powder and every other source banned too | $1.1B ($0.6B to $2.1B) | own count | $1.0B ($0.5B to $1.8B) | $11.6B ($6.8B to $18.0B) |
 | FDA's draft sodium targets, if every packaged product over the upper limit complied | $1.3B ($0.7B to $2.5B) | $2.0B ($1.0B to $3.8B) | $0.1B ($0B to $0.3B) | $11.6B ($6.8B to $17.9B) |
 | The same, if each food also met FDA's lower target for its average | $2.5B ($1.3B to $5.0B) | $3.9B ($2.0B to $7.5B) | $0.3B ($0.1B to $0.8B) | $25.0B ($14.8B to $38.7B) |
 | 2024 school meals rule, added sugars limits on yogurt and flavored milk | $16M ($8M to $30M) | own count | $9M ($3M to $18M) | $234M ($137M to $374M) |
@@ -73,7 +73,7 @@ How hard the change is matters as much as anything in those ranges. If swapping 
 
 For scale, products with these dyes had about $57.8 billion in US retail sales in 2025, according to an [industry-funded RTI report](https://candyusa.com/wordpress/wp-content/uploads/2026/07/Natural-Colorant-Roadmap_Digital.pdf).
 
-**No bill would ban nitrites in cured meat.** That case tests how the model handles food safety. The cost depends on whether celery powder, which supplies the same nitrite, would still be allowed. If not, some products might have no safe recipe. The model takes that as 1 in 10 for most cured meat, which is a judgment.
+**No bill would ban nitrites in cured meat.** That case tests how the model handles food safety. The cost depends on whether celery powder, which supplies the same nitrite, would still be allowed. If not, some products might have no safe recipe. The model takes that as 1 in 10 for most cured meat, which is a judgment. It leaves out lost demand, which USDA studies from the 1970s suggest could cost more than changing the recipes. It also leaves out meat sold to restaurants.
 
 **Meat is undercounted in some other cases.** FDA's count of products leaves out meat, which USDA regulates. That makes the sodium and ultra-processed estimates too low. As many as 40,000 products may be missing. The preservative ban may be low too. [Details](docs/methodology.md#fdas-count-leaves-out-meat)
 

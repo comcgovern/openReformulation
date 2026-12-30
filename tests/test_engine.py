@@ -901,6 +901,27 @@ def test_share_that_cannot_change_applies_only_where_it_should():
         ban.with_(product_groups=(no_sales,))
 
 
+def test_nitrite_products_are_sorted_by_what_they_are():
+    """The counts in both nitrite cases come from scripts/nitrite_count.py."""
+    spec = importlib.util.spec_from_file_location("nitrite_count", Path(__file__).parents[1] / "scripts" / "nitrite_count.py")
+    script = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(script)
+    rows = [  # name, USDA food group, ingredients, added nitrite, vegetable source, kind
+        ("smoked bacon", "Bacon, Sausages & Ribs", "pork, water, salt, sodium nitrite", True, False, "cured"),
+        ("uncured bacon", "Bacon, Sausages & Ribs", "pork, salt, celery powder. no nitrates or nitrites added", False, True, "cured"),
+        ("smoked sausage", "Cooked & Prepared", "pork, salt, spices, sodium nitrite", True, False, "cured"),
+        ("original steak strips", "Other Snacks", "beef, sugar, salt, sodium nitrite", True, False, "jerky"),
+        ("luncheon loaf", "Canned Meat", "pork, salt, sodium nitrite", True, False, "canned"),
+        ("pepperoni pizza", "Pizza", "crust, cheese, pepperoni (pork, sodium nitrite)", True, False, "contains"),
+        ("mild salsa", "Dips & Salsa", "tomatoes, onion, celery powder, salt", False, False, "contains"),
+        ("breaded chicken nuggets", "Frozen Patties and Burgers", "chicken, breading, celery powder", False, False, None),
+    ]
+    out = script.sort_products(pd.DataFrame([row[:3] for row in rows], columns=["name", "group", "ing"]))
+    for (name, *_, added, vegetable, kind), found in zip(rows, out.itertuples()):
+        assert (found.added, found.vegetable) == (added, vegetable), name
+        assert kind is None or found.kind == kind, name
+
+
 def test_closing_the_celery_route_costs_more():
     """A ban that also covers vegetable sources reaches more products, and each is harder to change."""
     added, any_source = (estimate(load_policy(f"nitrite_ban_{n}")) for n in ("added", "any_source"))
