@@ -5,7 +5,7 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from reformcost import Policy, estimate, load_policy, overlap, scale_limits, sensitivity, steps
+from reformcost import Policy, companies, estimate, load_policy, overlap, scale_limits, sensitivity, steps
 from reformcost.engine import READING_NAMES
 from reformcost.ingredients import SUBSTANCES
 from reformcost.params import load
@@ -54,6 +54,11 @@ def money(value: float) -> str:
 @st.cache_data(show_spinner="Running the model")
 def run(policy: Policy, baseline: str, method: str, year: int, changes: dict, counts: str = "fda"):
     return estimate(policy, baseline, year, method=method, step_changes=changes, product_counts=counts)
+
+
+@st.cache_data(show_spinner="Counting companies")
+def run_companies(policy: Policy, baseline: str, method: str, year: int, changes: dict, exempt_below: float):
+    return companies.count_over(run(policy, baseline, method, year, changes), exempt_below=exempt_below)
 
 
 @st.cache_data(show_spinner="Testing assumptions")
@@ -414,9 +419,34 @@ with company_size:
                    "increase. It and the cost per product include profit lost to competitors, which the one-time total leaves out. FDA's parent "
                    "department treats a cost above 3% of yearly revenue as significant for a small business.")
         st.caption("**For the smallest companies, one-time costs could weigh about twice as much.** Census data suggest they sell less than the model assumes. "
-                   "The model also gives every company the same label cost and the same ingredient prices. Small ones may pay more. "
+                   "The model also gives every company the same label cost and the same ingredient prices. "
                    "Under a state law, sales are national sales.")
         st.download_button("Download table (CSV)", sizes.to_csv(index=False), "cost_by_company_size.csv", "text/csv")
+
+        st.subheader("How many small companies would pay more than 3% of sales?")
+        if not companies.can_estimate(result):
+            st.write("Not available here. It needs the expanded method, and a policy that covers the whole US market.")
+        else:
+            exempt = st.number_input(r"Exempt products that sell less than (\$ a year)", min_value=0, step=50_000, key=f"exempt-{preset}",
+                                     help="FDA exempts low-volume products from nutrition labels: under 100,000 units a year, from companies "
+                                          "with fewer than 100 employees, if the package carries no nutrition information. Its "
+                                          "proposed Nutrition Info box would do the same. If a unit sells for $2.50, that is $250,000 a year.")
+            found = run_companies(policy, baseline, method, year, changes, float(exempt))
+            at_3 = found[found["level"] == 0.03].set_index("size").loc["All under $10M"]
+            st.write(f"About **{at_3['share']:.1%}** of food companies with under \\$10 million in sales, or **{at_3['number']:,.0f}** of "
+                     f"{at_3['companies']:,.0f}. The range is {at_3['p5']:.1%} to {at_3['p95']:.1%}. Of the small companies with an affected product, it is "
+                     f"**{at_3['share_of_affected']:.0%}** ({at_3['affected_p5']:.0%} to {at_3['affected_p95']:.0%}).")
+            st.write("FDA's parent department calls a rule significant if at least 5% of affected small companies pay more than 3% of revenue. "
+                     f"This one passes that mark in **{at_3['chance_substantial']:.0%}** of simulations.")
+            shown = found.assign(level=found["level"].map("Over {:.0%} of sales".format))
+            for column in ("share", "p5", "p95", "share_affected", "share_of_affected"):
+                shown[column] *= 100
+            names = {"size": "Company's yearly sales", "level": "Yearly cost", "share": "Share of companies (%)", "p5": "Low (%)", "p95": "High (%)",
+                     "number": "Companies", "share_affected": "Have an affected product (%)", "share_of_affected": "Share of those affected (%)"}
+            st.dataframe(shown[list(names)].rename(columns=names).style.format({"Companies": "{:,.0f}"} | {
+                c: "{:.1f}" for c in names.values() if "(%)" in c}), hide_index=True, width="stretch")
+            st.caption(f"This works through the product lists of {len(companies.company_table()):,} real small companies, whose size is estimated from public loan "
+                       "records. Costs are before any price increase.")
 
 with what_if:
     st.write("Each row changes one assumption. The dot is the median one-time cost and the line runs from the 5th to the "

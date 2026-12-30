@@ -161,14 +161,8 @@ def labeled_products(definition: str) -> pd.Series:
     return pd.Series([is_upf(t, off, definition) for t, off in zip(table["triggers"], table["let_off"])], index=table.index)
 
 
-@lru_cache(maxsize=8)
-def from_definition(definition: str, smallest: int = 20) -> pd.DataFrame:
-    """UPCs that need a label, by category, private label, kind of change and whether a change could work.
-
-    `can_change` is false for foods in which hardly any product avoids the label today, such as
-    cookies when sugar counts. `labeled` is the average share of labeled products among those
-    sold as the same food.
-    """
+def _over_definition(definition: str, smallest: int = 20) -> pd.DataFrame:
+    """One row per product that needs a label."""
     table = nutrient_table()
     hit = labeled_products(definition)
     food = _food(table)
@@ -184,8 +178,19 @@ def from_definition(definition: str, smallest: int = 20) -> pd.DataFrame:
     else:
         kinds = {t: change_needed(t, definition) for t in set(table["triggers"])}
         role = table["triggers"].map(kinds)
-    over = table.loc[hit, ["category", "private_label", "maker"]].assign(
+    return table.loc[hit, ["category", "private_label", "maker", "company"]].assign(
         role=role[hit], can_change=judged[hit] <= 1 - least, labeled=share[hit], pledged=False)
+
+
+@lru_cache(maxsize=8)
+def from_definition(definition: str) -> pd.DataFrame:
+    """UPCs that need a label, by category, private label, kind of change and whether a change could work.
+
+    `can_change` is false for foods in which hardly any product avoids the label today, such as
+    cookies when sugar counts. `labeled` is the average share of labeled products among those
+    sold as the same food.
+    """
+    table, over = nutrient_table(), _over_definition(definition)
     keys = ["category", "private_label", "role", "can_change", "pledged"]
     out = over.groupby(keys, as_index=False).agg(upcs=("labeled", "size"), labeled=("labeled", "mean")).merge(_count_makers(over, keys), on=keys)
     out["share_of_category"] = out["upcs"] / out["category"].map(table["category"].value_counts()).astype(float)
@@ -405,10 +410,9 @@ def from_limits(limits: Iterable[dict], substances: Iterable[str] = (), already_
     return _from_limits(json.dumps(list(limits), sort_keys=True), tuple(substances), tuple(already_banned), ban_role).copy()
 
 
-@lru_cache(maxsize=16)
-def _from_limits(limits_json: str, substances: tuple[str, ...], already_banned: tuple[str, ...], ban_role: str) -> pd.DataFrame:
+def _over_limits(limits: list[dict], substances: Iterable[str], already_banned: Iterable[str], ban_role: str) -> pd.DataFrame:
+    """One row per product over a limit or with a banned substance."""
     table = nutrient_table()
-    limits = json.loads(limits_json)
     level = _hardest_change(limits, table)
     over_limit = level > 0
     if targets := _targets(substances, already_banned):
@@ -418,8 +422,13 @@ def _from_limits(limits_json: str, substances: tuple[str, ...], already_banned: 
         pledged = banned & only_certified & table["dye_pledge"].to_numpy() & ~over_limit
     else:
         pledged = np.zeros(len(table), dtype=bool)
-    over = table.loc[level > 0, ["category", "private_label", "maker"]]
-    over = over.assign(role=np.array(ROLES)[level[level > 0] - 1], pledged=pledged[level > 0], needed=multiple_needed(limits)[level > 0])
+    over = table.loc[level > 0, ["category", "private_label", "maker", "company"]]
+    return over.assign(role=np.array(ROLES)[level[level > 0] - 1], pledged=pledged[level > 0], needed=multiple_needed(limits)[level > 0])
+
+
+@lru_cache(maxsize=16)
+def _from_limits(limits_json: str, substances: tuple[str, ...], already_banned: tuple[str, ...], ban_role: str) -> pd.DataFrame:
+    table, over = nutrient_table(), _over_limits(json.loads(limits_json), substances, already_banned, ban_role)
     keys = ["category", "private_label", "role", "pledged"]
     out = over.groupby(keys, as_index=False).agg(
         upcs=("needed", "size"), needed=("needed", lambda x: tuple(np.sort(x)))).merge(_count_makers(over, keys), on=keys)
@@ -427,3 +436,18 @@ def _from_limits(limits_json: str, substances: tuple[str, ...], already_banned: 
     universe = {c: v["upcs"] for c, v in load()["categories"]["values"].items()}
     out["upcs"] = out["share_of_category"] * out["category"].map(universe).astype(float)
     return out
+
+
+def affected_products(policy) -> pd.DataFrame:
+    """One row per product a policy touches, on the same rules as the counts: category, kind of change
+    and company, whether a pledge already covers it, and what decides if a recipe change can work.
+    """
+    if policy.definition:
+        over = _over_definition(policy.definition)
+    elif policy.limits:
+        over = _over_limits(list(policy.active_limits), policy.substances, policy.already_banned, policy.ban_role)
+    else:
+        over = _over_limits([], policy.substances, policy.already_banned, policy.ingredient_role)
+    if policy.ingredient_role != "by_cut":
+        over = over.assign(role=policy.ingredient_role)
+    return over

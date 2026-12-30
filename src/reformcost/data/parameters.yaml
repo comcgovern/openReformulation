@@ -96,6 +96,9 @@ sources:
   damodaran2026: {title: "Damodaran, Margins by Sector (US), January 2026, food processing", url: "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/margin.html"}
   susb2022: {title: "Census Bureau, Statistics of U.S. Businesses 2022, industry by enterprise receipts size (April 2025)", url: "https://www2.census.gov/programs-surveys/susb/tables/2022/us_6digitnaics_rcptsize_2022.xlsx"}
   fda2018labels: {title: "FDA, Regulatory Impact Analysis for the extension of compliance dates for the Nutrition Facts label rules (April 2018), footnote 2", url: "https://www.fda.gov/media/115514/download"}
+  ppp: {title: "Small Business Administration, Paycheck Protection Program loan data (September 2024 release)", url: "https://data.sba.gov/dataset/ppp-foia"}
+  hhs2003: {title: "HHS, Guidance on Proper Consideration of Small Entities in Rulemakings (2003)", url: "https://aspe.hhs.gov/sites/default/files/documents/dd6288d1b8db19ee8a1f37b3ce775003/guidance-proper-consideration-hhs-2003-rulemaking.pdf"}
+  sbafop: {title: "SBA Office of Advocacy, comment letter on Front-of-Package Nutrition Information (July 15, 2025)", url: "https://advocacy.sba.gov/wp-content/uploads/2025/07/Comment-Letter-FDA25-Front-of-Package-Labeling_Final.pdf"}
   model: {title: "This project", url: ""}
 
 deflator:
@@ -422,3 +425,14 @@ exit:
   separate_version: {low: 0.01, value: 0.05, high: 0.2, source: policynav, grade: D, note: "Extra stock, shorter runs and separate shipping. The high end is an industry-funded study, which applies the full 20% of sales that distribution usually costs. The rest is judgment."}
   # Share of products on sale today that leave the market each year regardless of the rule.
   annual_turnover: {value: 0.09, source: alm2024, grade: C, note: "Of products on sale in early 2006, 60% were gone by the end of 2015. That is about 9% a year. Covers household goods in general. Treating them as the lowest sellers is a simplification: the products that left sold about a seventh as much as those that stayed."}
+
+# Used by companies.py to count small companies whose cost passes a share of their sales.
+small_companies:
+  census_firms:
+    values: {0: 1538, 100: 3253, 500: 1946, 1000: 2365, 2500: 1354, 5000: 636, 7500: 369}
+    dollar_year: 2022
+    source: susb2022
+    grade: A
+    note: "Firms with employees by yearly sales, starting at the figure given in thousands of dollars. Food and soft drink makers without animal food, retail bakeries, meat packing, mills, and raw sugar and oil."
+  products_per_listed: {low: 1.0, value: 1.5, high: 2.0, source: model, grade: D, note: "How many products a company has for each one in USDA's file, which is voluntary. Small companies there have 6 on average. FDA's example of a small company has 10 (fop). FDA's count of products on the market is about twice the file's."}
+  sales_spread: {low: 1.1, value: 1.4, high: 1.7, source: hrw2016, grade: C, note: "Spread of sales among one company's products, as a log standard deviation. Table 4 of hrw2016 gives 1.29 for firms with 2 to 5 products and 1.56 with 11 to 20."}

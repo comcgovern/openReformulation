@@ -43,6 +43,15 @@ Counting pledged changes too, the dye ban costs $1.6B once and $1.5B a year, and
 
 The dye ban costs a similar share at every size because most of it is the price of natural colors, which the model takes to be the same for everyone. The one-time cost alone weighs about twice as much on small companies as on the largest. For the smallest, one-time costs could be about double what the model shows, because Census data suggest they sell less than it assumes. [Details](docs/methodology.md#cost-by-company-size)
 
+**Few small companies would pay more than 3% of sales a year, a mark used in federal reviews.** Of about 11,500 food companies with under $10 million in sales:
+
+| | Dye ban | Sodium targets | *Theoretical* ultra-processed label | FDA's Nutrition Info box |
+|---|---|---|---|---|
+| Share of small companies over 3% | 1.9% (0.2% to 3.4%) | 1.3% (0.1% to 3.5%) | 9% (4% to 15%) | 5% (0% to 10%) |
+| Share of *affected* small companies over 3% | 31% (3% to 52%) | 7% (0% to 17%) | 9% (4% to 15%) | 5% (0% to 10%) |
+
+Few small companies use synthetic dyes, but a ban would hit those that do hard. The label costs fall on companies under $1 million, and an exemption for products that sell little would remove nearly all of them. These counts rest on about 900 companies whose size was estimated from public loan records. [Details](docs/methodology.md#how-many-small-companies-would-pay-more-than-3-of-sales)
+
 **Most of the staff hours behind these costs are judgments.** They are laid out [step by step](docs/methodology.md#the-core-cost) so they can be challenged, and the app lets you replace them. Doubling every hour raises the dye ban's one-time cost by 25%.
 
 **The yearly costs rest on thin evidence.** For dyes, two competing color suppliers put natural colors at about 10 times the cost of synthetic ones. Over 10 years, yearly costs add up to more than the dye ban's one-time cost. The model expects them to fall about 20% over that time. For sugar, the cost comes from cereal makers in Chile, checked against US census data. For salt and saturated fat, it comes from ingredient prices. No price was found for a commercial firm fat low in saturated fat.
@@ -87,6 +96,7 @@ reformcost upf_label --sensitivity
 reformcost fda_nutrition_box_2025
 reformcost canada_front_label
 reformcost hr5027_food_dyes --with sodium_targets_2024    # two laws together
+reformcost hr5027_food_dyes --companies    # small companies over 1%, 3% and 5% of sales
 reformcost hr5027_food_dyes --steps    # hours and costs behind one recipe change
 ```
 

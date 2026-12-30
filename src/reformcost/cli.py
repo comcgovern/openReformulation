@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import argparse
 
-from . import products, steps
+from . import companies, products, steps
 from .engine import BASELINES, METHODS, estimate, load_policy, overlap, sensitivity
 
 
@@ -16,6 +16,9 @@ def main() -> None:
     parser.add_argument("--sensitivity", action="store_true")
     parser.add_argument("--steps", action="store_true", help="show the hours and costs behind one recipe change")
     parser.add_argument("--with", dest="other", metavar="POLICY", help="a second law, to see what the two cost together")
+    parser.add_argument("--companies", action="store_true", help="count small companies whose cost passes 1%%, 3%% and 5%% of sales")
+    parser.add_argument("--exempt-below", type=float, default=0.0, metavar="DOLLARS",
+                        help="with --companies, let off products that sell less than this a year")
     args = parser.parse_args()
 
     policy = load_policy(args.policy)
@@ -50,6 +53,16 @@ def main() -> None:
         print("By company size. Shares are percentages. Totals are in millions, amounts per product in thousands.")
         print("Shares of sales are for a company whose products are all affected, before any price increase.")
         print(table.round(1).to_string(index=False), "\n")
+    if args.companies and companies.can_estimate(result):
+        table = companies.count_over(result, exempt_below=args.exempt_below)
+        table[[c for c in table if "share" in c or c in ("level", "p5", "p95", "affected_p5", "affected_p95", "chance_substantial", "typical_cost")]] *= 100
+        print("Small companies whose yearly cost passes a level, as a percentage of sales. One-time costs are spread over 10 years at 3%.")
+        print("share: of all small food companies. share_of_affected: of those with an affected product. p5 and p95 give the range.")
+        print("typical_cost: yearly cost of the middle company with an affected product.")
+        print("chance_substantial: how often at least 5% of affected companies pass the level.")
+        print(table.round(1).assign(number=table["number"].round(-1)).to_string(index=False), "\n")
+    elif args.companies:
+        print("Companies cannot be counted for this policy. It needs the expanded method and a policy for the national market.\n")
     for rate in (0.03, 0.07):
         print(f"One-time and ongoing, per year over 10 years at {rate:.0%}: {result.annualized(rate)['median'] / 1e6:,.1f}")
     if policy.limits:

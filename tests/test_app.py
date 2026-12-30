@@ -66,3 +66,11 @@ def test_canada_controls():
     before = app.metric[0].value
     next(s for s in app.sidebar.slider if s.label.startswith("Labels done in a hurry")).set_range(100, 100).run()
     assert not app.exception and app.metric[0].value != before
+
+
+def test_small_company_count():
+    app = AppTest.from_file(APP, default_timeout=60).run()
+    said = next(m.value for m in app.markdown if "food companies with under" in m.value)
+    app.number_input(key=next(n.key for n in app.number_input if str(n.key).startswith("exempt-"))).set_value(250_000).run()
+    assert not app.exception
+    assert next(m.value for m in app.markdown if "food companies with under" in m.value) != said

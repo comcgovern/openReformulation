@@ -40,6 +40,7 @@ FIXABLE = {
 }
 PRODUCT_COUNTS = ("fda", "store")
 SIZE_NAMES = {"small": "Under $1M", "lower_medium": "$1M to $10M", "medium": "$10M to $500M", "large": "Over $500M"}
+KEPT_DRAWS = 1000  # draws of the cost of one product kept for companies.py
 LAST_YEAR = 12  # months before the deadline that count as late for label work
 # What a company can do with a product. Keys of Result.by_response.
 RESPONSES = {
@@ -215,6 +216,7 @@ class Result:
     # Draws for each size of company: the columns of `draws`, plus affected products, their sales a year, products
     # dropped and all products on the market. Added up over sizes, costs equal `draws`.
     size_draws: dict[str, pd.DataFrame] = field(default_factory=dict)
+    prices: dict[str, Any] = field(default_factory=dict, repr=False)  # what one product costs its owner, for companies.py
 
     def by_size(self, rate: float = 0.03, years: int = 10) -> pd.DataFrame:
         """Cost by size of company, in total and against the sales of the affected products.
@@ -552,6 +554,7 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
         breakeven, saveable = np.full(draws, np.nan), np.broadcast_to(upcs, draws)
         # Shares of affected products, and of their sales, by size of company and response.
         taken = {k: {only: np.full(draws, shares[k])} for k in shares}
+        offer = None
         sold = {k: {only: np.full(draws, shares[k] * relative[k] / sales_mix)} for k in shares}
         lost_share, label_loss, handled = 0.0, 0.0, np.zeros(draws, dtype=bool)
         yearly = np.zeros(draws)
@@ -592,6 +595,7 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
                     due["retired"] = (taken[k][only] - sum(x[0] for x in due.values()), sold[k][only] - sum(x[1] for x in due.values()))
                     taken[k], sold[k] = ({r: x[i] for r, x in due.items()} for i in (0, 1))
                 lost_share = slopes["leave"]
+                offer = {"fixed": fixed, "slopes": slopes, "retired": retired, "multiple": multiple}
                 if "label" in slopes:
                     # A company weighs a labeled product against an unlabeled one. Once most rivals carry the
                     # label too, a labeled product loses little compared with today: total sales of the food
@@ -607,6 +611,14 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
                                         for r, g in gaps.items()], axis=0) * upcs
                     if not can_change and "label" not in gaps:  # no amount of sales would save it
                         breakeven = saveable = np.zeros(draws)
+        if offer:
+            # What a product costs its owner under each response, beyond the fixed cost: once, as a share of
+            # what the product is worth, and yearly, as a share of its sales.
+            shipped = handling * market
+            offer["once"] = {"leave": lost_share, "label": label_loss}
+            offer["yearly"] = {"reformulate": yearly, "separate": market * yearly}
+            offer["steady"] = {"separate": shipped, "label": np.where(handled, shipped, 0.0)}
+            offer["recipe"] = {k: unit[k] * per_upc for k in shares}
         by_size = {}
         for k in shares:
             changed = taken[k].get("reformulate", 0) + taken[k].get("separate", 0)
@@ -632,8 +644,10 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
             part["sales"] = np.full(draws, np.nan)
         parts.append(part | {"group": name, "role": role, "upcs": upcs, "formulas": formulas, "alone_cost": formulas * average_unit,
                              "breakeven": breakeven, "saveable": saveable, "cannot": np.zeros(draws) if can_change else upcs,
-                             "taken": taken, "sold": sold, "by_size": by_size, "on_market": on_market})
+                             "taken": taken, "sold": sold, "by_size": by_size, "on_market": on_market,
+                             "offer": offer, "can_change": can_change})
 
+    check = np.zeros(draws)
     if policy.check_every_product:
         # A draw of its own, so that adding it leaves every other figure as it was.
         check = _triangular(np.random.default_rng([seed, 1]), tuple(inflate(load()["front_label"]["checking"][k],
@@ -706,7 +720,19 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
     counts = {k: float(np.median(sum((part[k] for part in parts), np.zeros(draws))))
               for k in ("upcs", "formulas", "dropped")}
     counts["cannot"] = float(np.mean(sum((part["cannot"] for part in parts), np.zeros(draws))))
-    return Result(policy, baseline, method, dollar_year, frame, by_group, by_role, by_response, counts, size_draws)
+    # What companies.py needs to work out costs one company at a time.
+    first = slice(0, KEPT_DRAWS)
+
+    def trimmed(x: Any) -> Any:
+        if isinstance(x, dict):
+            return {k: trimmed(v) for k, v in x.items() if k not in ("medium", "large")}
+        return np.array(x[first]) if isinstance(x, np.ndarray) and x.ndim else x
+
+    repeat = {(role, k): built.repeat_share(role, k) if policy.repeat_cost_share is None else np.full(draws, policy.repeat_cost_share)
+              for role in {part["role"] for part in parts} for k in ("small", "lower_medium")}
+    prices = trimmed({"offers": {(part["group"], part["role"], part["can_change"]): part["offer"] for part in parts if part["offer"]},
+                      "check": check, "followed": followed, "drift": drift, "family": n if "shared_work" in active else 1.0, "repeat": repeat})
+    return Result(policy, baseline, method, dollar_year, frame, by_group, by_role, by_response, counts, size_draws, prices)
 
 
 READING_NAMES = {

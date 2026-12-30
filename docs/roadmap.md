@@ -20,7 +20,7 @@ Last reviewed December 2026. Items marked **tested** were checked with data or a
 - **Front-of-package labels:** FDA's proposed box, and a theoretical label on ultra-processed foods. [How](methodology.md#front-of-package-labels)
 - **Label timing** measured from FDA's 2016 Nutrition Facts label. [How](methodology.md#when-companies-change-their-labels)
 - **Products that cannot meet a nutrient limit** counted, using what happened in four other countries. [How](methodology.md#products-that-cannot-meet-a-limit)
-- **Cost by company size,** as a share of sales. [How](methodology.md#cost-by-company-size)
+- **Cost by company size,** as a share of sales, and a count of small companies over 3%. [How](methodology.md#cost-by-company-size)
 - **A test against Canada's label rule.** [Results](methodology.md#testing-the-model-on-canada)
 
 ## Do first
@@ -73,9 +73,9 @@ The model can estimate a state law on its own. It does not subtract state laws f
 The model now [reports costs for four sizes of company](methodology.md#cost-by-company-size). It matches FDA's figure for small companies' share of sales, but Census data suggest the smallest sell far less than the model assumes. Their one-time costs could weigh about twice as much. What is left:
 
 - **Find sales per product for small food companies.** This would settle the gap between FDA and Census
-- **Count companies, not only products.** FDA's test asks how many small companies pay more than 3% of revenue. That needs to know how affected products cluster within a company, which USDA's file could show
+- **Decide whether to size companies by loan records.** The model now [counts small companies over 3% of sales](methodology.md#how-many-small-companies-would-pay-more-than-3-of-sales) this way. Using the same records for the totals would raise the dye ban by about 11%
 - **Find what small companies pay** for labels and ingredients compared with large ones. The model uses one price for all
-- **Show what a longer deadline or an exemption would save** small companies
+- **Show what a longer deadline would save** small companies. An exemption by product sales can now be tested
 
 ## What is flimsy
 
@@ -92,6 +92,7 @@ The model now [reports costs for four sizes of company](methodology.md#cost-by-c
 | Sales lost to an ultra-processed label | No study of real sales. Moves the one-time cost from $1.9B to $4.3B | A study of real purchases |
 | Which foods could avoid that label | A rule of thumb: at least 1 in 20 products does today | Food science evidence by food |
 | School product counts | Mostly judgments | Published district bids and state contracts |
+| Size of each brand owner | Ranked by number of products, which is only loosely tied to sales. Loan records suggest small companies use fewer dyes. Moves the dye estimate by about 11% | Loan or store records for more brand owners |
 | How much small companies sell | Matched to FDA's 5% of sales. Census says 2.7%. Moves the dye estimate by 8%, but could nearly double one-time costs as a share of sales for small ones | Store sales by size of company |
 | Chance of failure | A judgment: 25% extra work. In a [UK industry survey](https://www.fdf.org.uk/fdf/resources/publications/reports/operational-realities-of-healthier-product-innovation/), 69% of companies had a reformulated product fail to launch or be pulled | A failure rate per project |
 | Hours for each step | Mostly judgments. Half to twice the hours moves the dye estimate from -16% to +25% | Review by people who have run projects |
