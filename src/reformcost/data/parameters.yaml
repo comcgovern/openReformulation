@@ -56,13 +56,20 @@ sources:
   usgssalt: {title: "US Geological Survey, Mineral Commodity Summaries 2026, Salt", url: "https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-salt.pdf"}
   saltsub: {title: "FDA, Use of Salt Substitutes in Standardized Foods, Final Regulatory Impact Analysis", url: "https://www.fda.gov/media/195699/download"}
   fmap: {title: "USDA Economic Research Service, Food-at-Home Monthly Area Prices, 2012 to 2018, using data from Circana; consumer price index for food at home via FRED", url: "https://www.ers.usda.gov/data-products/food-at-home-monthly-area-prices"}
-  comtrade2025: {title: "UN Comtrade, US imports in 2025, dollars per kilogram (value ÷ net weight), HS 1108.20, 2905.44 and 2905.49", url: "https://comtradeplus.un.org/"}
+  comtrade2025: {title: "UN Comtrade, monthly US imports, October 2025 to September 2026, dollars per kilogram (value ÷ net weight), HS 1511.90, 1521.10, 2905.44 and 2940.00; Chile's imports of refined sugar (HS 1701.99), 2016 to 2018", url: "https://comtradeplus.un.org/"}
   erssugar: {title: "USDA Economic Research Service, Sugar and Sweeteners Yearbook, Tables 5 and 5a", url: "https://www.ers.usda.gov/data-products/sugar-and-sweeteners-yearbook-tables"}
-  ersoil: {title: "USDA Economic Research Service, Oil Crops Yearbook, Table 34d", url: "https://www.ers.usda.gov/data-products/oil-crops-yearbook"}
+  wasde2026: {title: "USDA, World Agricultural Supply and Demand Estimates, December 2026, soybean oil price for the year to September 2026", url: "https://www.usda.gov/oce/commodity/wasde/wasde1226.pdf"}
+  amstrim: {title: "USDA Agricultural Marketing Service, daily pork (LM_PK602) and boneless beef (LM_XB401) reports, averages weighted by pounds sold, December 2025 to November 2026", url: "https://mpr.datamart.ams.usda.gov/"}
+  fmmo: {title: "USDA Agricultural Marketing Service, Federal Milk Order Class and Component Prices, December 2, 2026", url: "https://www.ams.usda.gov/mnreports/dymclassprices.pdf"}
+  lyoner2008: {title: "Hadorn et al. (Agroscope, Switzerland), Inulin-induced fat reduction in lyoner sausages, 2008", url: "https://digicomst.ie/wp-content/uploads/2020/05/2008_03_27.pdf"}
+  oleogel2022: {title: "Pang et al., wax-based rice bran oil oleogels as a fat replacer in cookies, Gels, 2022", url: "https://doi.org/10.3390/gels9010013"}
+  census2022materials: {title: "US Census Bureau, 2022 Economic Census, Manufacturing: Materials Consumed by Kind (EC2231MATFUEL) and Summary Statistics (EC2231BASIC), NAICS 311230", url: "https://www2.census.gov/programs-surveys/economic-census/data/2022/sector31/"}
+  overseal2010: {title: "Food Manufacture, Showdown of the six (February 2010), with Overseal and Sensient on the cost of natural colors", url: "https://www.foodmanufacture.co.uk/Article/2010/02/05/Showdown-of-the-six/"}
+  paraje2023: {title: "Paraje et al., food and beverage prices after Chile's front-of-package labels, BMJ Global Health, 2023", url: "https://doi.org/10.1136/bmjgh-2022-011312"}
   hosoy: {title: "US Soybean Export Council, High Oleic Soybeans and Soybean Oil Sourcing Guide (August 2024), Table 1 and section XI", url: "https://ussec.org/wp-content/uploads/2025/08/HOSO-Sourcing-Guide-2025.pdf"}
   iza2021: {title: "Dickson, Gehrsitz and Kemp, Does a Spoonful of Sugar Levy Help the Calories Go Down? IZA Discussion Paper 14528 (2021)", url: "https://docs.iza.org/dp14528.pdf"}
   sensient2025: {title: "Sensient Technologies, Q2 2025 earnings call transcript (July 25, 2025)", url: "https://s202.q4cdn.com/397383768/files/doc_events/2025/Jul/25/SXT-Q2-2025-Call-Transcript.pdf"}
-  barahona: {title: "Barahona, Otero and Otero, Equilibrium Effects of Food Labeling Policies (working paper), section 5", url: "https://mpra.ub.uni-muenchen.de/114597/"}
+  barahona: {title: "Barahona, Otero and Otero, Equilibrium Effects of Food Labeling Policies, Econometrica, 2023, section 5.4 and online appendix", url: "https://www.cristobalotero.com/files/ECTA_labels.pdf"}
   ziraldo2024: {title: "Ziraldo et al., nutrient reformulation and price of Canadian packaged foods, Public Health Nutrition, 2024", url: "https://www.cambridge.org/core/journals/public-health-nutrition/article/investigating-reformulation-in-the-canadian-food-supply-between-2017-and-2020-and-its-impact-on-food-prices/AC7F77359B3D66851625E62AB4922C04"}
   sangani: {title: "Sangani, Cheapflation Cycles, NBER Working Paper 35235 (figures from the NBER Digest, August 2026)", url: "https://www.nber.org/digest/202608/when-input-prices-rise-cheaper-varieties-see-higher-inflation"}
   jaenke2017: {title: "Jaenke et al., Consumer acceptance of reformulated food products: salt-reduced foods, Critical Reviews in Food Science and Nutrition 57(16), 2017 (via PubMed)", url: "https://doi.org/10.1080/10408398.2015.1118009"}
@@ -242,7 +249,7 @@ ongoing:
   cost_share:
     source: barahona
     grade: D
-    note: "Used when a policy gives no figure of its own and is not a limit on nutrients. High end for major changes: replacing sugar in Chilean cereal added 5.4% of the average price. The center is lower because other evidence finds little change: recipe changes in 5,774 Canadian products had no significant link to price (ziraldo2024)."
+    note: "Used when a policy gives no figure of its own and is not a limit on nutrients. High end for major changes: avoiding Chile's labels added an estimated $0.28 a kilogram of cereal, 4.4% of the store price. That is 4.6% to 6.8% of what makers get, depending on how it is converted to US terms, and 5.5% is inside that range. The center is lower because other evidence finds little change: recipe changes in 5,774 Canadian products had no significant link to price (ziraldo2024)."
     low: {minor_nonfunctional: 0.0, minor_functional: 0.0, major: 0.0}
     value: {minor_nonfunctional: 0.002, minor_functional: 0.01, major: 0.02}
     high: {minor_nonfunctional: 0.01, minor_functional: 0.04, major: 0.055}
@@ -253,39 +260,56 @@ ongoing:
     sodium:
       salt_price: {value: 0.26, source: usgssalt, grade: A, note: "Dollars per kilogram. Vacuum and open pan salt, 2025 estimate, $260 a metric ton."}
       substitute_multiple: {low: 1.1, value: 7, high: 14.6, source: saltsub, grade: C, note: "Price of a salt substitute relative to salt. The low and high are from public comments FDA quotes. The center is about the middle of that range. Assumes an equal weight of substitute."}
+    # Dollars added for each kilogram of sugar removed. Prices are averages for December 2025 to November 2026.
     sugar:
-      price: {value: 1.02, source: erssugar, grade: A, note: "Average of bulk refined beet sugar (40.0 cents a pound) and bulk refined cane sugar (52.4 cents), 2025."}
-      # Something has to fill the space the sugar took.
-      replacement: {low: 1.10, value: 2.46, high: 3.64, source: comtrade2025, grade: C, note: "Average prices of US imports in 2025. Low: sorbitol. Center: other sugar alcohols, a group that includes erythritol and xylitol. High: inulin, a fiber. Import prices leave out duties and shipping, and new US duties on erythritol from China are steep. Allulose costs more, but only sellers' figures were found. Assumes an equal weight of replacement."}
+      price: {value: 1.07, source: erssugar, grade: A, note: "Average of bulk refined beet sugar (45.3 cents a pound, November missing) and bulk refined cane sugar (51.4 cents). It was $1.02 in 2025."}
+      added_cost: {low: 0.04, value: 2.8, high: 4.1, source: barahona, grade: C, note: "Low: sorbitol, $1.11 in US import data (comtrade2025). Center: Chile's cereal makers, an estimated $0.28 a kilogram of cereal for 82 grams of sugar, so $3.41 a kilogram of sugar. They paid $0.45 for sugar, so the replacement cost about $3.86, less the US price of sugar. High: the same, with the $3.86 raised 34% for US food inflation since 2018. The 82 grams is for products that cut sugar, while the $0.28 also covers some that cut only calories. For ingredients alone, maltitol gives 1.4: $2.51 is the price of US imports from China under the heading customs has used for it."}
+      # Another way to reach Chile's figure, used as a check. Product managers there said replacing sugar raised ingredient cost by more than 20%.
+      cereal_ingredient_share: {value: 0.235, source: census2022materials, grade: B, note: "Named food ingredients bought by US breakfast cereal makers in 2022, $2.58 billion, over sales of $10.98 billion. Another $2.27 billion of materials is not named, so the true share is higher."}
       sweetness_only: {categories: [Beverages], source: iza2021, grade: C, note: "Water fills the space in a drink, and sugar 'is typically a more expensive input cost than sweeteners'. The model counts no added cost, and no saving."}
+    # Dollars added for each kilogram of saturated fat removed. It depends on which fat comes out.
     saturated_fat:
-      # Added cost of a kilogram of lower-saturated oil.
-      oil_premium: {low: 0.0, value: 0.26, high: 0.44, source: ersoil, grade: C, note: "0, 12 and 20 cents a pound. Center: soybean oil in 2025 (49.1 cents) plus the middle of a 10 to 20 cent premium for high oleic (hosoy), less refined palm oil (52.0 cents). FDA's trans fat analysis (pho) used 0 to 20 cents for replacing one fat with another."}
-      oil_per_kg_removed: {value: 2.7, source: hosoy, grade: C, note: "Kilograms of oil to swap for each kilogram of saturated fat removed. Palm oil is about 49% saturated and high oleic soybean oil up to 12%, so 1 / (0.49 - 0.12). A liquid oil cannot do the job of a firm fat in chocolate or pastry, and the model does not price that."}
-    # Dollars per kilogram that makers receive, 2025. US average retail price in 2018 (total spending / total weight),
-    # raised 30.7% for the rise in the consumer price index for food at home (239.66 to 313.27), times 65% for makers.
+      added_cost:
+        oil: {low: 0.5, value: 1.4, high: 1.7, source: wasde2026, grade: C, note: "Another oil in place of palm oil. Takes 2.7 kilograms per kilogram of saturated fat (3 for plain soybean oil), because palm oil is 49% saturated and high oleic soybean oil up to 12% (hosoy). Palm oil landed at 56 cents a pound (comtrade2025). Low: plain soybean oil, 64.1 cents. Center and high: high oleic, 15 or 20 cents more (hosoy)."}
+        firm_fat: {low: 0.5, value: 2.3, high: 3.2, source: oleogel2022, grade: D, note: "The oil above, set firm with wax at $7.66 a kilogram (imports, comtrade2025). Low: no wax. Center: 6% wax, which made cookies close to shortening when it replaced 70% of it. High: 10% wax. Lab work, not yet a common commercial product. No price was found for a commercial firm fat low in saturated fat."}
+        meat: {low: 3.8, value: 6.1, high: 14.7, source: amstrim, grade: C, note: "Leaner meat in place of fat. Center: pork trimmings, 72% lean at 95 cents a pound and 42% lean at 64. High: 26% beef by the first meat named on labels in FoodData Central. For beef it is about $39: 90% lean at $4.19 a pound and 50% lean at $1.43. Low: a trial that replaced fat with inulin and water for 1.4% more in production cost (lyoner2008). In that trial inulin gives 3.8 to 7 and leaner meat 12."}
+        milk_fat: {low: 0.0, value: 0.0, high: 2.9, source: fmmo, grade: C, note: "Butterfat was $1.62 a pound, and nonfat milk solids $1.43, so taking out fat usually saves money. The model does not count the saving. High: all of the fat is replaced with milk protein, $2.48 a pound. Leaves out lower cheese yields."}
+      # Which fat has to come out. Categories with several take the plain average, which is judgment.
+      fat_in:
+        Bakery: [firm_fat]
+        Beverages: [oil]
+        Breakfast Cereal: [oil]
+        Confectionary/Dessert/Sweeteners and Sugars: [firm_fat]
+        Dairy: [milk_fat]
+        Dressings/Sauce/Seasoning/Savory and Sweet Spreads: [oil]
+        Main Dishes and Meals: [meat, milk_fat, firm_fat]
+        Packaged fruit/vegetable: [oil]
+        Processed fish/meat/egg: [meat]
+        Snacks and Soup: [oil, firm_fat]
+    # Dollars per kilogram that makers receive, December 2025 to November 2026. US average retail price in 2018 (total spending / total weight),
+    # raised 33.7% for the rise in the consumer price index for food at home (239.66 to 320.47), times 65% for makers.
     food_price:
       source: fmap
       grade: B
       note: "Groups were matched to the model's categories by hand, using the foods most likely to be over a sodium limit: cheese for dairy, canned vegetables for packaged produce, and frozen and refrigerated meals for main dishes. Shelf-stable meal kits were left out because their price looked too low. The 65% share is an assumption."
       value:
-        Bakery: 5.6
+        Bakery: 5.7
         Beverages: 1.3
-        Breakfast Cereal: 6.0
-        Confectionary/Dessert/Sweeteners and Sugars: 6.4
-        Dairy: 9.2
-        Dressings/Sauce/Seasoning/Savory and Sweet Spreads: 3.9
-        Main Dishes and Meals: 6.4
-        Packaged fruit/vegetable: 2.5
-        Processed fish/meat/egg: 8.7
-        Snacks and Soup: 7.0
+        Breakfast Cereal: 6.1
+        Confectionary/Dessert/Sweeteners and Sugars: 6.5
+        Dairy: 9.4
+        Dressings/Sauce/Seasoning/Savory and Sweet Spreads: 4.0
+        Main Dishes and Meals: 6.5
+        Packaged fruit/vegetable: 2.6
+        Processed fish/meat/egg: 8.9
+        Snacks and Soup: 7.2
     # Sweet and fatty foods are not the salty ones. Used in place of the prices above.
     food_price_changes:
       source: fmap
       grade: C
       note: "Same source and method. Baked goods, candy, savory snacks and canned fruit. The fattiest drinks are powders, priced as dry coffee and tea. Dairy is ice cream for sugar, and for fat a mix of ice cream, cheese and milk weighted by products over 4 grams a serving."
-      sugar: {Bakery: 7.8, Confectionary/Dessert/Sweeteners and Sugars: 10.6, Dairy: 3.6, Packaged fruit/vegetable: 3.3, Snacks and Soup: 9.1}
-      saturated_fat: {Bakery: 7.8, Beverages: 12.0, Confectionary/Dessert/Sweeteners and Sugars: 10.6, Dairy: 5.8, Packaged fruit/vegetable: 3.3, Snacks and Soup: 9.1}
+      sugar: {Bakery: 8.0, Confectionary/Dessert/Sweeteners and Sugars: 10.8, Dairy: 3.7, Packaged fruit/vegetable: 3.4, Snacks and Soup: 9.3}
+      saturated_fat: {Bakery: 8.0, Beverages: 12.3, Confectionary/Dessert/Sweeteners and Sugars: 10.8, Dairy: 5.9, Packaged fruit/vegetable: 3.4, Snacks and Soup: 9.3}
     other:
       source: pho
       grade: D

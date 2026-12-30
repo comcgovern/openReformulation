@@ -283,9 +283,9 @@ A new recipe can cost more to make every year. The model counts this as a share 
 | Sodium, easy cut | 0 | up to 0.04% | 0.2% to 0.3% | Worked out from salt removed, below |
 | Sodium, functional cut | 0 | 0.2% to 0.4% | 1.2% to 1.6% | Same |
 | Sodium, major cut | 0 | 0.5% to 1.2% | 2.6% to 4.2% | Same |
-| Added sugars, major cut | 0 to 0.4% | 0.3% to 6.6% | 2% to 13.5% | Worked out from sugar removed, below. For a limit of 10 grams a serving |
-| Saturated fat, major cut | 0 | 0.5% to 0.9% | 2.4% to 3.1% | Same, for a limit of 4 grams a serving |
-| School yogurt | 0 | 3% | 12% | High end from USDA's price gap. Ingredient prices alone would give about 1% to 2% |
+| Added sugars, major cut | 0 to 0.2% | 0.3% to 12% | 2% to 20% | Worked out from sugar removed, below. For a limit of 10 grams a serving |
+| Saturated fat, major cut | 0 to 1.9% | 0.3% to 3.3% | 3% to 9.3% | Same, for a limit of 4 grams a serving |
+| School yogurt | 0 | 3% | 12% | High end from USDA's price gap. The sugar cost below would give about 2% to 4% |
 | School milk | 0 | 1% | 3% | Judgment |
 
 **Dyes.** No public price series for natural colors was found. Two routes give similar answers.
@@ -294,11 +294,15 @@ A new recipe can cost more to make every year. The model counts this as a share 
 
 *From FDA's records.* FDA must certify every batch of synthetic dye. It certified [15.0 million pounds](https://www.fda.gov/industry/color-certification-reports/report-certification-color-additives-4th-quarter-fiscal-year-2025-july-1-september-30) of these dyes in fiscal year 2025, and [13.5 million](https://www.fda.gov/industry/color-certification-reports/report-certification-color-additives-4th-quarter-fiscal-year-2026-july-1-september-30) in 2026. A [supplier](https://www.binmei-color.com/insight/why-replacing-synthetic-food-dyes-is-so-challenging-is-cost-in-use-the-real-barrier/) puts bulk prices at $5 to $40 a kilogram. At $20 and a ratio of 10, the 2025 total gives an added cost of $1.2 billion, or 3.3% of what makers earn on dyed products. At $40 it is 6.5%, and at $5 it is 0.8%.
 
-Another supplier, Vivify, gives only a maximum: natural colors "can cost up to 15 times more" ([trade press, August 2026](https://www.foodingredientsfirst.com/news/us-brands-weigh-higher-costs-with-consumer-expectations-in-the-fdc-dye-shift.html)). That fits an average near 10 but does not confirm it.
+Another supplier, Vivify, gives only a maximum: natural colors "can cost up to 15 times more" ([trade press, August 2026](https://www.foodingredientsfirst.com/news/us-brands-weigh-higher-costs-with-consumer-expectations-in-the-fdc-dye-shift.html)). That fits an average near 10.
 
-A search in December 2026 found no better second source. An [engineering firm](https://www.haskell.com/insights/the-real-cost-of-moving-from-artificial-to-natural-flavors-and-colors/) says natural colors and flavors cost "two to five times as much" as raw materials. That is before counting the larger amounts they need, and it names no source, so the model does not use it.
+A rival supplier now backs the ratio. In 2010 Overseal, a British color maker, told [Food Manufacture](https://www.foodmanufacture.co.uk/Article/2010/02/05/Showdown-of-the-six/) that "we usually work on a 10-fold difference in cost-in-use compared with synthetic colours." In the same article Sensient's UK arm said "12 or 20 times higher." So two competitors, 16 years apart, both land near 10. Both sell natural colors, and no food company has published its own figure.
 
-The second route is not fully independent, because the ratio of 10 still comes from Sensient. Some certified dye also goes into drugs, cosmetics and restaurant food. And a company selling the replacement has a reason to talk up demand. So the range stays wide.
+Overseal also said this means "an increase of a few pence on a case of finished product." That sounds like less than 1% of a case's price, below the model's low end of 1.5%. It is one remark about British food in 2010, so it was not used, but it is a reason to think the center could be too high.
+
+An [engineering firm](https://www.haskell.com/insights/the-real-cost-of-moving-from-artificial-to-natural-flavors-and-colors/) says natural colors and flavors cost "two to five times as much" as raw materials. That is before counting the larger amounts they need, and it names no source, so the model does not use it.
+
+What is still uncertain is how much synthetic dye costs food makers in the first place. Some certified dye also goes into drugs, cosmetics and restaurant food. So the range stays wide.
 
 **Sodium.** The model works this out for each limit:
 
@@ -307,37 +311,59 @@ The second route is not fully independent, because the ratio of 10 still comes f
 - *Salt removed* comes from product labels. For FDA's draft targets, a functional cut takes out 2 to 6 grams of salt per kilogram of food, depending on the category, and a major one 11 to 24.
 - *Salt* sells for about [$260 a metric ton](https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-salt.pdf), or 26 cents a kilogram.
 - *Substitutes* cost "between 1.1 to 14.6 times that of regular salt," according to comments [FDA quotes](https://www.fda.gov/media/195699/download). The model uses 7 as the center.
-- *Food price* is what makers receive per kilogram in each category, from $2.50 for packaged produce to $9.20 for cheese. It comes from [USDA prices](https://www.ers.usda.gov/data-products/food-at-home-monthly-area-prices) for 2018, raised 31% for food inflation, times 65%, the share that reaches the maker. The cost is a bigger share of the price of cheap, salty foods, so sauces and canned vegetables are hit hardest.
+- *Food price* is what makers receive per kilogram in each category, from $2.60 for packaged produce to $9.40 for cheese. It comes from [USDA prices](https://www.ers.usda.gov/data-products/food-at-home-monthly-area-prices) for 2018, raised 34% for food inflation, times 65%, the share that reaches the maker. The cost is a bigger share of the price of cheap, salty foods, so sauces and canned vegetables are hit hardest.
 - *The allowance* covers flavor boosters, shorter shelf life and lower yields. It is mostly judgment, and it is larger than the cost of the substitute itself. The high end for a functional cut is 1%, a figure FDA tested in its [trans fat analysis](https://www.fda.gov/media/170845/download) for lost value from changed products.
 
 An earlier version used a flat 0.5%, up to 2%, by judgment. That was too high. The new figures cut the yearly cost of the sodium scenario from about $0.6 billion to $0.3 billion.
 
-**Sugar and saturated fat.** These now work the same way as sodium. A limit on several nutrients adds up the cost of each.
+**Sugar and saturated fat.** These work the same way as sodium. A limit on several nutrients adds up the cost of each.
 
-    added cost = weight removed × (price of what replaces it − price of what is removed) ÷ food price, plus the same allowance
+    added cost = weight removed × added cost per kilogram removed ÷ food price, plus the same allowance
 
-| | Low | Center | High |
+Prices are averages for about the 12 months to November 2026.
+
+| Added cost for each kilogram removed | Low | Center | High |
 |---|---|---|---|
-| What replaces a kilogram of sugar | $1.10, sorbitol | $2.46, other sugar alcohols | $3.64, inulin (a fiber) |
-| Added cost of a kilogram of lower-saturated oil | $0 | $0.26 | $0.44 |
+| Sugar | $0.04 | $2.80 | $4.10 |
+| Saturated fat: oils | $0.50 | $1.40 | $1.70 |
+| Saturated fat: firm fats, as in cookies and candy | $0.50 | $2.30 | $3.20 |
+| Saturated fat: meat | $3.80 | $6.10 | $14.70 |
+| Saturated fat: milk | $0 | $0 | $2.90 |
 
-- *Sugar* cost makers $1.02 a kilogram in 2025, the average of [USDA's prices](https://www.ers.usda.gov/data-products/sugar-and-sweeteners-yearbook-tables) for bulk beet and cane sugar.
-- *Sugar replacements* are average prices of US imports in 2025, from [UN Comtrade](https://comtradeplus.un.org/). They leave out duties and shipping, so buyers paid more. Allulose costs more still, but only sellers' figures were found.
+*Sugar.* The center comes from Chile, where cereal makers changed recipes to avoid warning labels.
+
+- An [economic study](https://www.cristobalotero.com/files/ECTA_labels.pdf) (Barahona, Otero and Otero, 2023, section 5.4) estimates the added cost at "2.8¢ per 100 grams, which is equivalent to 4.4% of the average price of cereal." Products that cut sugar took out 82 grams a kilogram. That is $3.41 for each kilogram of sugar.
+- Sugar cost $0.45 a kilogram in Chile, going by [its imports](https://comtradeplus.un.org/). So the replacement cost about $3.86. US makers save more by dropping sugar, because it costs them [$1.07](https://www.ers.usda.gov/data-products/sugar-and-sweeteners-yearbook-tables). That leaves $2.80.
+- The high end raises the $3.86 by 34%, the rise in US food prices since 2018. The low end is sorbitol, a cheap sugar alcohol, at $1.11.
+- Ingredient prices alone give about $1.40. That uses maltitol, which 47% of the changed cereals in Chile added, at the import price of $2.51 for its customs group. It leaves out strong sweeteners, flavors and processing.
 - *Drinks* are different. Water fills the space, and a study of the UK sugar tax notes that sugar "is typically a more expensive input cost than sweeteners" ([Dickson and others, 2021](https://docs.iza.org/dp14528.pdf)). The model counts no ingredient cost and no saving.
-- *Oil.* The center is high oleic soybean oil in place of palm oil: 12 cents more a pound. It combines [USDA prices](https://www.ers.usda.gov/data-products/oil-crops-yearbook) with a premium of "$.10 to $.20 per pound" from the [soybean industry](https://ussec.org/wp-content/uploads/2025/08/HOSO-Sourcing-Guide-2025.pdf). FDA's [trans fat analysis](https://www.fda.gov/media/170845/download) used "between 0 and 20 cents per pound" for replacing one fat with another. Taking out a kilogram of saturated fat means swapping about 2.7 kilograms of oil.
+
+*A check on sugar.* The study's [appendix](https://www.cristobalotero.com/files/ECTA_labels_app.pdf) reports that product managers said replacing sugar "raises the cost of cereal ingredients by more than 20%." In the [2022 US census of manufacturers](https://www2.census.gov/programs-surveys/economic-census/data/2022/sector31/), named food ingredients were 23.5% of cereal makers' sales. Together that is at least 4.7% of sales. For the same cut the model gives 4.0%, with a high of 7.5%.
+
+*Evidence that points lower.* These are estimates from a model of the market and from interviews, not from company books. Two studies of prices found no rise after recipes changed: [Paraje and others](https://doi.org/10.1136/bmjgh-2022-011312) in Chile, and [Ziraldo and others](https://www.cambridge.org/core/journals/public-health-nutrition/article/investigating-reformulation-in-the-canadian-food-supply-between-2017-and-2020-and-its-impact-on-food-prices/AC7F77359B3D66851625E62AB4922C04) for 5,774 Canadian products. Companies may have absorbed the cost, or it may have been small.
+
+*Saturated fat* depends on which fat comes out.
+
+- **Oils.** The center is high oleic soybean oil in place of palm oil. Soybean oil averaged [64.1 cents a pound](https://www.usda.gov/oce/commodity/wasde/wasde1226.pdf) in the year to September 2026, and high oleic costs "$.10 to $.20 per pound" more, according to the [soybean industry](https://ussec.org/wp-content/uploads/2025/08/HOSO-Sourcing-Guide-2025.pdf). Imported palm oil averaged 56 cents. Removing a kilogram of saturated fat means swapping about 2.7 kilograms of oil.
+- **Firm fats.** A liquid oil cannot hold up a cookie or a coating. Wax can set it. In [one study](https://doi.org/10.3390/gels9010013), oil with 6% rice bran wax replaced 70% of the shortening in cookies with similar results. The wax adds about 36 cents a kilogram of fat. This works in the lab but is not yet a common product. No price was found for one that is.
+- **Meat.** The center is leaner pork. [USDA prices](https://mpr.datamart.ams.usda.gov/) put trimmings that are 72% lean at 95 cents a pound, and 42% lean at 64 cents. Beef costs far more: $4.19 for 90% lean and $1.43 for 50%. The high end mixes in 26% beef.
+- **Milk.** Butterfat sold for [$1.62 a pound](https://www.ams.usda.gov/mnreports/dymclassprices.pdf) and nonfat milk solids for $1.43. So taking fat out of milk or ice cream usually saves money. The model does not count the saving. The high end replaces all the fat with milk protein, at $2.48.
+- **Meals** take the plain average of meat, milk and firm fat. **Snacks and soups** average oil and firm fat. Both are judgment.
+
+*A check on meat.* A [Swiss government trial](https://digicomst.ie/wp-content/uploads/2020/05/2008_03_27.pdf) cut the fat in sausages by 43% to 52%. Production cost rose 1.4% to 2.6% with inulin, a fiber, and 4.8% with leaner meat. That works out to $3.80 to $7 and $12 for each kilogram of saturated fat. The model's center, from US meat prices, falls in the inulin range. The trial made one batch of each recipe.
+
+*Chocolate.* An earlier version said the model might understate its cost. The bigger problem is a different one. For the fat in milk chocolate, [US rules](https://www.law.cornell.edu/cfr/text/21/163.130) allow cocoa butter and milk fat, not other oils. So a maker who swaps the fat loses the name, and many chocolates cannot meet a tight limit at all. The model handles that [separately](#products-that-cannot-meet-a-limit). For those that do change, it uses the firm fat figure, which is a stand-in.
 
 What this means for a limit at 20% of the daily value per serving, on all packaged foods except those that are mostly sugar or fat:
 
-| Limit | Added cost for a major change, by category | Yearly cost, all foods | With the old flat shares |
+| Limit | Added cost for a major change, by category | Yearly cost, all foods | Before this update |
 |---|---|---|---|
-| Added sugars, 10 grams | 0.3% for drinks, 1.3% to 6.6% for the rest | $2.0B ($0.7B to $4.1B) | $2.1B |
-| Saturated fat, 4 grams | 0.5% to 0.9% | $0.7B ($0.2B to $1.5B) | $1.6B |
+| Added sugars, 10 grams | 0.3% for drinks, 2.2% to 12% for the rest | $3.0B ($0.9B to $5.7B) | $2.0B |
+| Saturated fat, 4 grams | 0.3% for dairy, 1.1% to 3.3% for the rest | $1.1B ($0.4B to $2.4B) | $0.7B |
 
-**A test against Chile.** Cereal makers there took out 82 grams of sugar per kilogram, and it added 5.4% of the average price ([Barahona, Otero and Otero](https://mpra.ub.uni-muenchen.de/114597/), section 5.4). For the same cut, the model gives 2.2% at the center and 5.6% at the high end. So the one direct measurement sits near the top of the range. A [study of 5,774 Canadian products](https://www.cambridge.org/core/journals/public-health-nutrition/article/investigating-reformulation-in-the-canadian-food-supply-between-2017-and-2020-and-its-impact-on-food-prices/AC7F77359B3D66851625E62AB4922C04) points the other way. It found no significant overall link between nutrient changes and price. If Chile is the better guide, the model's center for sugar is too low by more than half.
+**Oil prices matter.** Soybean oil jumped in 2026 as more went into fuel. With 2025 prices, the cost of swapping oils would be about half as large. USDA expects 68 cents for the year to September 2027, so the gap may stay wide.
 
-**What is missing for fat.** A liquid oil cannot do the job of a firm fat in chocolate, pastry or cheese. No public price was found for what can, so the figures for those foods may be too low. Taking cream or butter out can also save money, and the model does not count that.
-
-**Everything else.** Bans with no figure of their own, and labels that lead companies to change recipes, still use flat shares. A ban combined with a nutrient limit does too. For a major change the share is 2%, and up to 5.5% from Chile.
+**Everything else.** Bans with no figure of their own, and labels that lead companies to change recipes, still use flat shares. A ban combined with a nutrient limit does too. For a major change the share is 2%, and up to 5.5%. Chile's 28 cents a kilogram is 4.6% to 6.8% of what cereal makers get, depending on how it is converted.
 
 **Costs change over time.** The model lets the yearly cost move in a straight line for ten years after a rule takes effect. The likely change is a 20% fall, within a range from a 40% fall to a 20% rise.
 
@@ -883,7 +909,7 @@ The center of 0.5 sits inside this spread, toward the low end. It was not change
 6. **School products are not in any open database.** The number of processors outside the milk commitment, their products, most of their sales inputs and the share over the limit are mostly judgments.
 7. **The cost of cutting sugar is uncertain.** Yogurt is treated as a major reformulation and milk as a functional one. The model still says 29% of pledged processors' products over the limit are not worth fixing, though they hold only 1% of sales. Those companies pledged to fix them all. If yogurt and milk were both functional, the estimate would fall from $16M to about $12M.
 8. **How companies respond is partly guesswork.** The share of sales kept after dropping a product comes from peanut butter, and schools may differ: a dairy that stops selling flavored milk can sell plain milk. The cost of a separate state version is a judgment. The model does not cover smaller servings, or adding an allergen on purpose so it can be declared.
-9. **Yearly costs rest on thin evidence.** One supplier's price ratio for dyes and one cereal study for major changes. For sodium, sugar and fat, ingredient prices are public, but which replacement companies would use is judgment, and so is the allowance for flavor and shelf life. For sugar, the one direct measurement is more than twice the model's center.
+9. **Yearly costs rest on thin evidence.** For dyes, two suppliers agree on the price ratio, but how much synthetic dye costs food makers is less sure. For sugar, the center is one economic estimate for cereal in Chile, used for every food. Census data and managers' statements support it, and two studies of prices point lower. For fat, prices are public, but which replacement companies would use is judgment. No price was found for a commercial firm fat low in saturated fat. The allowance for flavor and shelf life is also judgment.
 10. **Restaurants and other food service are not counted,** except for school yogurt and milk.
 11. **Only the first round is modeled.** The model does not cover price changes, shifts in what people buy, or health benefits.
 12. **The ultra-processed label rests on two guesses:** how much less a labeled product sells, and how many products could avoid the label. Ingredient lists also do not say why an ingredient was added, which is what the draft definition turns on.

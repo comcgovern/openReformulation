@@ -177,9 +177,27 @@ def test_independent_dye_cost_from_certified_pounds(dollars_per_kg):
 
 
 def test_sugar_cost_against_chile():
-    """Chile's cereal makers took out 82 grams of sugar a kilogram. It added 5.4% of the average price (barahona, section 5.4)."""
-    ingredient = products._extra_per_gram("sugar", "Breakfast Cereal") * 82
-    other = [load()["ongoing"]["nutrients"]["other"][end]["major"] for end in ("low", "value", "high")]
-    low, central, high = ingredient + other
-    assert low < 0.054 < high
-    assert central < 0.054  # Canadian prices showed no significant link, so the center sits between the two
+    """Chile's cereal makers took out 82 grams of sugar a kilogram (barahona, section 5.4).
+
+    The paper puts the added cost at $0.28 a kilogram, 4.4% of the store price. Product managers said
+    replacements raise ingredient cost by more than 20%. The first helps set the model's center. The second does not.
+    """
+    p = load()["ongoing"]["nutrients"]
+    low, central, high = products._extra_per_gram("sugar", "Breakfast Cereal") * 82
+    maker_price = p["food_price"]["value"]["Breakfast Cereal"]
+    assert low < 0.28 / maker_price < high
+    assert central < 0.28 / maker_price  # Chile pays less for sugar, so replacing it adds more there
+    from_managers = 0.20 * p["sugar"]["cereal_ingredient_share"]["value"]
+    assert central < from_managers < high
+
+
+def test_meat_fat_cost_against_a_trial():
+    """A Swiss trial cut the fat in sausage from 190 grams a kilogram (lyoner2008). About 37% of pork fat is saturated.
+
+    Inulin added 1.4% to 2.6% to production cost and leaner meat 4.8%. The model's center comes from US meat
+    prices, not from the trial.
+    """
+    low, central, high = products._extra_per_gram("saturated_fat", "Processed fish/meat/egg")
+    inulin, lean_meat = 0.026 / ((190 - 101) * 0.37), 0.048 / ((190 - 92) * 0.37)
+    assert low < central < inulin and lean_meat < high
+

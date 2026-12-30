@@ -14,7 +14,7 @@ formulas_per_family: 4.75
 # colors at about 10 times the cost of the synthetic color they replace, or 8 to 10 (sensient2025),
 # and says it sells $110 million a year of synthetic food colors. Ten times that is about $1 billion
 # more, or 2.6% of the $38 billion that makers earn on dyed products (nca2026), from one supplier
-# alone. Its market share is not public. At half the market the figure would be 5.3%.
+# alone. A rival, Overseal, also uses 10 times (overseal2010). Sensient's market share is not public. At half the market the figure would be 5.3%.
 # A second route agrees. FDA certified 15.0 million pounds of FD&C dye in fiscal year 2025 (fdacert).
 # At $20 a kilogram, mid-range for bulk prices of $5 to $40, the added cost is 3.3%. At $40, 6.5%.
 ongoing_cost_share: [0.015, 0.035, 0.07]
@@ -31,7 +31,7 @@ file_mix: true
 retail_sales_per_upc:
   Confectionary/Dessert/Sweeteners and Sugars: 930000
   default: 1600000
-sources: [hr5027, nca2026, sensient2025, sensient2026, fdacert, pho, oews2025, osufic, fsanz2026, canada2022, rcm2015, alm2024, fdf2026, fdc, fop, gras, tracker]
+sources: [hr5027, nca2026, sensient2025, overseal2010, sensient2026, fdacert, pho, oews2025, osufic, fsanz2026, canada2022, rcm2015, alm2024, fdf2026, fdc, fop, gras, tracker]
 notes:
   - "The bill as written takes effect January 1, 2027. That is not a realistic compliance date, so the scenario assumes 24 months from enactment."
   - "Product counts and sales per product are set to match 2025 retail scanner data published in an industry-funded RTI report."

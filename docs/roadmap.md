@@ -56,9 +56,9 @@ The model now [estimates how many](methodology.md#products-that-cannot-meet-a-li
 
 ### 3. Yearly costs rest on thin evidence
 
-- **Find a second source for the price ratio of natural to synthetic colors.** Both routes to the dye figure use Sensient's 10 to 1. The others found are a maximum, 15 to 1, and an unsourced 2 to 5 that leaves out the larger amounts needed
-- **Find a second measurement for sugar.** Sugar and fat are now [worked out from ingredient prices](methodology.md#yearly-costs). The only direct measurement, from Chilean cereal, is more than twice the model's center
-- **Price firm fats** for chocolate, pastry and cheese. The model assumes a liquid oil can replace saturated fat
+- **Find what synthetic dye costs food makers.** Two rival suppliers now agree that natural colors cost about 10 times as much. What they are multiplied by is less certain
+- **Find a measurement for sugar outside cereal.** The center now follows [Chile's cereal makers](methodology.md#yearly-costs), and US census data give a similar figure. No measured cost was found for baked goods, candy or yogurt
+- **Find the price of a commercial firm fat** that is low in saturated fat. The model uses oil set with wax, which works in the lab. Lower yields from low-fat cheese are not counted either
 - **Extend this to labels.** Companies that change recipes to escape a label still get a flat share
 - **Find what equipment costs.** No public figure was found in federal analyses, a UK industry survey or RTI's reports
 - **Check the allowance for flavor and shelf life** in low-sodium foods, which is judgment and larger than the cost of the substitute

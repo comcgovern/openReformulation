@@ -19,7 +19,7 @@ file_mix: true
 retail_sales_per_upc:
   Confectionary/Dessert/Sweeteners and Sugars: 930000
   default: 1600000
-sources: [wv2354, wvcourt, census2025, removals, policynav, nca2026, sensient2025, fdacert, oews2025, osufic, fsanz2026, canada2022, alm2024, fdc, fop, gras, tracker]
+sources: [wv2354, wvcourt, census2025, removals, policynav, nca2026, sensient2025, overseal2010, fdacert, oews2025, osufic, fsanz2026, canada2022, alm2024, fdc, fop, gras, tracker]
 notes:
   - "Every company decides alone. In practice large stores may refuse to carry a product they cannot sell in every state, which would push more companies to reformulate."
   - "The model looks at one law at a time. Several states with the same rule add up to a bigger market, which makes reformulating worthwhile for more products. Raise the share of sales covered to see this."

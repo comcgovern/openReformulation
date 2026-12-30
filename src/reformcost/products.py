@@ -300,11 +300,12 @@ def _extra_per_gram(kind: str, category: str) -> np.ndarray:
     if kind == "sodium":
         extra = [SALT_PER_SODIUM * p[kind]["salt_price"]["value"] * (p[kind]["substitute_multiple"][k] - 1) for k in ends]
     elif kind == "saturated_fat":
-        extra = [p[kind]["oil_per_kg_removed"]["value"] * p[kind]["oil_premium"][k] for k in ends]
+        fats = [p[kind]["added_cost"][fat] for fat in p[kind]["fat_in"][category]]
+        extra = [sum(fat[k] for fat in fats) / len(fats) for k in ends]
     elif category in p["sugar"]["sweetness_only"]["categories"]:
         extra = [0.0, 0.0, 0.0]
     else:
-        extra = [p["sugar"]["replacement"][k] - p["sugar"]["price"]["value"] for k in ends]
+        extra = [p["sugar"]["added_cost"][k] for k in ends]
     price = p["food_price_changes"].get(kind, {}).get(category, p["food_price"]["value"][category])
     return np.array(extra) / 1000 / price
 

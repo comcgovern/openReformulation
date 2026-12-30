@@ -34,7 +34,7 @@ Counting pledged changes too, the dye ban costs $1.4B once and $1.3B a year, and
 
 **Most of the staff hours behind these costs are judgments.** They are laid out [step by step](docs/methodology.md#the-core-cost) so they can be challenged, and the app lets you replace them. Doubling every hour raises the dye ban's one-time cost by 25%.
 
-**The yearly costs rest on thin evidence.** For dyes, two estimates agree, but both use one color supplier's price ratio. They still matter: over 10 years they add up to more than the dye ban's one-time cost. The model expects them to fall about 20% over ten years. For limits on salt, sugar and saturated fat, the cost now comes from ingredient prices. The one direct measurement for sugar, from Chile, is more than twice the model's center.
+**The yearly costs rest on thin evidence.** For dyes, two competing color suppliers put natural colors at about 10 times the cost of synthetic ones. Over 10 years, yearly costs add up to more than the dye ban's one-time cost. The model expects them to fall about 20% over that time. For sugar, the cost comes from cereal makers in Chile, checked against US census data. For salt and saturated fat, it comes from ingredient prices. No price was found for a commercial firm fat low in saturated fat.
 
 **The number of products on the market is uncertain,** so the table shows two counts. FDA counts about 322,000 packaged foods. Store data from 2025 point to about 641,000. The second may be too high here: for synthetic dyes, stores sold fewer affected products than even FDA's count implies. The dye bans are already matched to store sales, and the school rule has its own count. [Details](docs/methodology.md#how-many-products-there-are)
 

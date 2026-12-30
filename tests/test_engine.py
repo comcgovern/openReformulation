@@ -478,17 +478,23 @@ def by_hand(kind, category, grams, end="value"):
 
 def test_nutrient_costs_by_hand():
     # 4 grams of salt from a kilogram of cheese, replaced at 7 times the price of salt
-    assert by_hand("sodium", "Dairy", 4 / 2.54) == pytest.approx(0.004 * 0.26 * 6 / 9.2)
+    assert by_hand("sodium", "Dairy", 4 / 2.54) == pytest.approx(0.004 * 0.26 * 6 / 9.4)
     # The same cut is a bigger share of the price of a cheaper food.
     assert by_hand("sodium", "Packaged fruit/vegetable", 1) > by_hand("sodium", "Dairy", 1)
-    assert by_hand("sugar", "Bakery", 100) == pytest.approx(0.1 * (2.46 - 1.02) / 7.8)
-    assert by_hand("saturated_fat", "Bakery", 40) == pytest.approx(0.04 * 2.7 * 0.26 / 7.8)
+    assert by_hand("sugar", "Bakery", 100) == pytest.approx(0.1 * 2.8 / 8.0)
+    assert by_hand("saturated_fat", "Bakery", 40) == pytest.approx(0.04 * 2.3 / 8.0)
+    # Meals hold meat fat, milk fat and firm fat, in equal parts.
+    assert by_hand("saturated_fat", "Main Dishes and Meals", 40) == pytest.approx(0.04 * (6.1 + 0 + 2.3) / 3 / 6.5)
     assert by_hand("sugar", "Beverages", 100, "high") == 0
     p, categories = load()["ongoing"]["nutrients"], set(load()["categories"]["values"])
     assert set(p["food_price"]["value"]) == categories
     for kind in ("sugar", "saturated_fat"):
         assert set(p["food_price_changes"][kind]) <= categories
-    assert p["sugar"]["replacement"]["low"] >= p["sugar"]["price"]["value"]
+    fat = p["saturated_fat"]
+    assert set(fat["fat_in"]) == categories
+    assert {f for fats in fat["fat_in"].values() for f in fats} == set(fat["added_cost"])
+    for cost in (p["sugar"]["added_cost"], *fat["added_cost"].values()):
+        assert 0 <= cost["low"] <= cost["value"] <= cost["high"]
     assert p["sodium"]["substitute_multiple"]["low"] >= 1
 
 
