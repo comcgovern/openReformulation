@@ -129,7 +129,7 @@ def estimate_allergen(policy, dollar_year: int, draws: int, seed: int, method: s
     role = policy.ingredient_role
 
     def recipe(category: str, size: str) -> np.ndarray:
-        cost = sum(built.cost(role, size).values()) * costs.category_index(category) * costs.deadline_multiplier(months, size)
+        cost = sum(built.cost(role, size).values()) * costs.category_index(category) * costs.deadline_multiplier(months, size, policy.deadline_cost_share)
         return per_upc * cost * (1 + (family - 1) * built.repeat_share(role, size)) / family * folded_in
 
     parts = []

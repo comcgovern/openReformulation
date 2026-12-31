@@ -158,9 +158,11 @@ A trial on a real production line costs a company in two ways. The food made may
 
 | Workers at the plant | Food made in an hour | Ingredients, packaging and energy | Margin after the crew's pay | One 8-hour shift: materials only | Materials and margin |
 |---|---|---|---|---|---|
-| 20 to 99 | $1,070 | $720 | $300 | $5,800 | $8,100 |
-| 100 to 499 | $2,980 | $1,870 | $940 | $15,000 | $22,500 |
-| 500 or more | $7,790 | $4,870 | $2,430 | $38,900 | $58,300 |
+| 20 to 99 | $640 | $370 | $220 | $3,000 | $4,700 |
+| 100 to 499 | $2,590 | $1,530 | $900 | $12,200 | $19,500 |
+| 500 or more | $6,390 | $3,500 | $2,470 | $28,000 | $47,700 |
+
+This covers sweets, fruit and vegetables, frozen meals, dairy, seafood, bakery, snacks and sauces. Slaughterhouses, mills and animal feed are left out, because they handle far more material an hour. An earlier version included them and ran 20% to 95% higher for materials. Drinks are left out because Census counts breweries with them. Bakeries are lower than the table, and dairies higher.
 
 At 66 hours a week every figure is 29% higher, and at 103 hours it is 17% lower. The crew's pay is left out because the model counts staff hours separately. Companies with $10 million to $500 million in sales mostly run plants like the first two rows. Bigger companies run plants like the last two.
 
@@ -170,8 +172,8 @@ At 66 hours a week every figure is 29% higher, and at 103 hours it is 17% lower.
 
 | Company sales | Two full shifts | The model's bought-in cost for a major change |
 |---|---|---|
-| $10 million to $500 million | $12,000 to $45,000 | $35,000 ($10,000 to $120,000) |
-| Over $500 million | $30,000 to $117,000 | $70,000 |
+| $10 million to $500 million | $6,000 to $39,000 | $35,000 ($10,000 to $120,000) |
+| Over $500 million | $24,000 to $95,000 | $70,000 |
 
 The model's figures also include a pilot run, at $5,000 to $15,000. So they fit about two shifts, and they were kept. The figure for large companies would be low if their trials run in their biggest plants.
 
@@ -179,7 +181,12 @@ The model's figures also include a pilot run, at $5,000 to $15,000. So they fit 
 
 **Why not use the well-known figures?** Surveys of managers give far higher numbers, such as an [average of $169,889 an hour](https://www.foodengineeringmag.com/articles/103472-how-much-is-food-manufacturing-downtime-costing-you) across all industries. The average food plant makes about $8,800 of food an hour on all its lines together. Those surveys describe sudden breakdowns, and probably lean toward big plants. A trial is planned, and stops one line.
 
-One plant's own accounts are closer. A [2014 thesis](https://krex.k-state.edu/server/api/core/bitstreams/e5b6ae15-fc6a-45c5-806c-508c8ce67da8/content) put a three-hour cleaning between products at $2,152 on a filling line running at capacity. Of that, $1,741 was lost margin, or about $580 an hour.
+Two figures from the food industry are closer:
+
+- A trade journal quotes a processing expert who says testing a drink in a production plant ["may cost $20,000 or more per day"](https://www.bevindustry.com/articles/91707-lab-test-trials-save-beverage-makers-time-money), for one or two batches
+- The UK food regulator's [2009 salt analysis](https://www.legislation.gov.uk/ukia/2009/86/pdfs/ukia_20090086_en.pdf) lists £20,000 for a factory run, as the "opportunity cost of not running the factory." That is about $47,000 today. The site was down in December 2026, so this was read only in a search excerpt
+
+These roughly fit the model's figure for a major change if it takes one run. If it takes two, the model's central figure is low, though still inside its range.
 
 #### How often projects fail
 
@@ -240,7 +247,7 @@ The 2014 column is a medium firm. Some tests were optional extras in 2002, so pa
 
 **RTI assumptions that were kept, with doubts:**
 
-- *Deadline multipliers.* No better evidence was found, and FDA has recorded industry calling 12 months "reasonable" for one ingredient (see [below](#when-companies-change-their-recipes)). They apply to every cost, including ones a deadline should not affect.
+- *Deadline multipliers.* These are still RTI's. The evidence for them is mixed, and leans toward a smaller cost (see [below](#what-a-short-deadline-costs)).
 - *Ingredient role set by weight.* RTI calls anything over 2% of a recipe a major ingredient. That was written for swapping ingredients, not for using less of one. The school meals case departs from it for milk.
 - *No overlap with planned changes.* RTI's experts said reformulation "rarely can be coordinated" with planned work. Its 2002 model assumed some could be.
 - *Low, medium and high complexity.* FDA's category averages already reflect this. RTI also rates foods with a federal standard of identity, such as yogurt, as simple because they have "limited ability for reformulation." Fewer options could just as easily make a change harder, so the model does not use the lower yogurt cost.
@@ -727,9 +734,37 @@ RTI's rush cost matters more here. It charges 1.75 to 3 times as much for recipe
 | Sodium targets | $1.5B | $2.1B | $2.4B |
 | 2024 school meals rule | $14M | $15M | $15M |
 
-**What would settle it.** Start dates for real projects, or costs for the same change at different speeds. Neither was found. USDA's file cannot help. Many of its records still listed partially hydrogenated oils years after the deadline, and too few records are updated after 2023 to follow Red 3, whose deadline is January 2027.
+**What would settle it.** Start dates for real projects, or actual costs for the same change at different speeds. Neither was found. USDA's file cannot help. Many of its records still listed partially hydrogenated oils years after the deadline, and too few records are updated after 2023 to follow Red 3, whose deadline is January 2027.
 
 **Why labels are treated differently.** A late label costs about $12,000 more, which a company might accept to use up old stock. Rushing a recipe costs far more. This is a judgment.
+
+### What a short deadline costs
+
+RTI's panel of food industry experts [set these factors](https://downloads.regulations.gov/FDA-2012-N-1210-0882/content.pdf) in 2014. Costs rise for "overtime labor, additional staffing, and rush charges with vendors and suppliers," and for discarded ingredients and packaging. The report gives no data behind them.
+
+**Older research agrees with RTI.** Studies of industrial projects in the 1970s and 1980s found that finishing 1% sooner [cost 1% to 2% more](https://marriott.byu.edu/upload/event/event_368/_doc/Hawk.%20Cost%20of%20Accelerating%20Tech%20Transfer.pdf). RTI's factors work out to 0.8% to 1.2%, at the low end. But most of those studies asked managers to guess, had few projects, and none was about food.
+
+**Newer and more direct evidence points lower.**
+
+- *A much larger study.* It covered [459 real oil and gas projects](https://ebslgwp.hhs.se/heccah/abs/heccah1283.htm). For about 88% of them, going faster would have cut costs. Delays cost money too. Oil projects are far from recipe work, and these companies chose their own schedules
+- *The one real rushed food case found.* A large company [changed 187 product lines](https://www.fda.gov/media/170845/download) in under a year for $134,000 each, about $200,000 today. The model's cost with no rush, for a large company and an even mix of easy and functional changes, is about $190,000. With RTI's factor of 3 it would be about $570,000. This is one company, reported secondhand
+
+**FDA once gave a different reason.** A 2013 FDA memo put the one-time cost of replacing partially hydrogenated oils at [$2.7 billion with one year, $2.3 billion with two and $1.3 billion with three](https://food.ec.europa.eu/system/files/2019-04/fs_labelling-nutrition_transfats_is-study-report.pdf) (page 389 of an EU study; the memo itself is no longer online). That is about twice as much at one year as at three. But the reason it gave was that more time lets companies combine the work with changes already planned. It did not mention rushing. These were estimates, not actual costs. The model counts combined work [separately](#recipe-changes-already-planned), so using this ratio as well would count it twice.
+
+**The factors apply to every step.** Deciding what to do and keeping records should not cost more in a hurry, but they are only 4% to 9% of the cost. Leaving them out would barely matter.
+
+**Decision.** RTI's factors stay as the base, because nothing better gives numbers for food at each deadline. The "What changes the answer" tab now shows no extra cost and twice RTI's extra cost:
+
+| | Months | No extra cost | RTI's factors | Twice the extra |
+|---|---|---|---|---|
+| Dye ban | 24 | $1.15B | $1.25B | $1.33B |
+| Dye ban, if due in a year | 12 | $1.18B | $1.82B | $2.19B |
+| Preservative ban | 24 | $464M | $533M | $592M |
+| Nitrite ban, any source | 24 | $1.47B | $1.56B | $1.63B |
+| 2024 school meals rule | 14 | $10M | $14M | $17M |
+| 2026 school meals proposal | 31 | $227M | $238M | $246M |
+
+The sodium targets do not change, because they allow three years. So the factors matter little at two years or more, and a great deal at one. **An estimate for a law with a one-year deadline is much less certain than its range shows.** The range does not include doubt about these factors.
 
 ## Front-of-package labels
 
@@ -1164,7 +1199,7 @@ FDA's sesame figure is a yearly average for paperwork, not a full cost estimate.
 ### What it leaves out
 
 - **Recalls.** The economists counted 115 for sesame from 2012 to September 2024, 46% of them in 2023. They could cost more than anything here.
-- **Lost production** during longer cleaning, and new production lines. One [plant's accounts](https://krex.k-state.edu/server/api/core/bitstreams/e5b6ae15-fc6a-45c5-806c-508c8ce67da8/content) put a three-hour cleaning at $2,152 in 2014, on a line running at capacity. One more a week would cost about $112,000 a year, far more than FDA's $1,300 to $7,000. As with the check above, that suggests most bakers avoided extra stops.
+- **Lost production** during longer cleaning, and new production lines. By the [same Census method](#lost-production), one more three-hour cleaning a week would cost a busy bakery line about $18,000 a year in lost margin at a plant with 20 to 99 workers, and $111,000 at one with 100 to 499. FDA's figure is $1,300 to $7,000 for the whole plant. As with the check above, that suggests most bakers avoided extra stops.
 - **Farms, grain elevators and mills.** [Millers](https://namamillers.org/wp-content/uploads/2026/06/4-20-26-NAMA-Comments-FDA-Gluten-RFI.pdf) say treating gluten as an allergen would add costs all along the chain, but give no amount. FDA [asked for information](https://www.govinfo.gov/content/pkg/FR-2026-01-22/html/2026-01121.htm) on this in January 2026.
 - **Oats.** A law that covered them would cost more, since they are often mixed with barley or wheat in the field.
 - **Taking the allergen out.** That happened to 7% of bakery products with sesame, but the model has them change the label instead.

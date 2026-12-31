@@ -270,6 +270,23 @@ def test_rushing_everything_matches_a_12_month_deadline_per_recipe():
     assert rushed == pytest.approx(short)
 
 
+def test_share_of_the_deadline_cost():
+    dyes = load_policy("hr5027_food_dyes")  # 24 months, which RTI calls short only for large companies
+    none, full, twice = (estimate(dyes.with_(deadline_cost_share=s)).draws["total"].median() for s in (0, 1, 2))
+    assert none < full < twice
+    a, b = (estimate(dyes.with_(deadline_cost_share=s), method="fda").draws["total"] for s in (0, 1))
+    assert (a == b).all()
+    assert costs.deadline_multiplier(12, "medium", 0) == 1 and costs.deadline_multiplier(12, "medium", 0.5) == 1.625
+    with pytest.raises(ValueError):
+        dyes.with_(deadline_cost_share=-0.1)
+
+
+def test_only_short_deadlines_show_the_deadline_cases(dyes):
+    label = "Short deadlines add no cost"
+    assert label in set(sensitivity(dyes)["case"])
+    assert label not in set(sensitivity(dyes.with_(compliance_months=36))["case"])
+
+
 def test_rushed_share_leaves_fdas_method_and_short_deadlines_alone():
     dyes = load_policy("hr5027_food_dyes")
     for policy, method in ((dyes, "fda"), (dyes.with_(compliance_months=12), "expanded")):

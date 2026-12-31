@@ -49,7 +49,7 @@ Prices and pay come from public sources. Most of the hours do not, because no pu
 - **Find how long plant trials take.** An hour on a line is now [priced from Census data](methodology.md#lost-production), and the model's figure fits about two shifts. No study says how many shifts a recipe change needs. Doubling the cost of trials adds 4% to 10%
 - Find the 2025 FoodSouth report behind Australia's figures, and the survey behind Canada's. Neither was found online
 - Search public comments on past FDA and USDA rules, and company filings, for costs companies reported themselves
-- Review deadline multipliers. They still come from RTI and apply to every step, including ones a deadline should not affect
+- **Find what a rushed recipe change really costs.** RTI's deadline factors were [reviewed and kept](methodology.md#what-a-short-deadline-costs), but the evidence leans lower. With a one-year deadline they add about half to the dye estimate. Next: decide whether the range should include this doubt
 
 ### 2. Some products cannot meet a limit
 
@@ -109,7 +109,7 @@ The model now [reports costs for four sizes of company](methodology.md#cost-by-c
 | How many products have dyes | About 40,000 in 2025, [worked out four ways](methodology.md#how-many-products-have-dyes) that range from 37,000 to 44,000. Moves the dye estimate by about 10% either way | A printed total, or store data for 2026 |
 | How much small companies sell | Matched to FDA's 5% of sales. Census says 2.7%. Moves the dye estimate by 7%, but could nearly double one-time costs as a share of sales for small ones | Store sales by size of company |
 | Chance of failure | 25% extra work, which matches a [Belgian survey](methodology.md#how-often-projects-fail) of all innovation projects at food companies. Moves the dye estimate from $1.07B with none to $1.37B if it could reach 200% | A failure rate for recipe changes, and how much a failed one costs |
-| What allergen controls cost | FDA's figure for a plant leaves out lost production, and how many products share a line is a guess. Moves the sesame estimate from $46M to $76M | What longer cleaning costs at more than [one plant](methodology.md#lost-production), or a survey of plants after 2023 |
+| What allergen controls cost | FDA's figure for a plant leaves out lost production, and how many products share a line is a guess. Moves the sesame estimate from $46M to $76M | What longer cleaning costs at real plants, or a survey of plants after 2023 |
 | Hours to check a product for an allergen | A judgment, from 15 minutes to 2 hours. Moves the sesame estimate from $41M to $78M | Accounts from companies that checked spices and flavors for sesame |
 | Hours for each step | Mostly judgments. Half to twice the hours moves the dye estimate from -15% to +23% | Review by people who have run projects |
 

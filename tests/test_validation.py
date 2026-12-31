@@ -117,7 +117,7 @@ def test_major_change_covers_about_two_shifts_on_the_line():
 
     Low: only materials are lost, at the smaller plants a company of that size runs. High: the margin too, at the bigger ones.
     """
-    shift = {"medium": (5_783, 22_468), "large": (14_988, 58_348)}
+    shift = {"medium": (2_960, 19_464), "large": (12_236, 47_692)}
     for size, (low, high) in shift.items():
         bought = steps.table("major", size, redo=False).set_index("step").loc["plant", "bought"]
         assert 2 * low < bought < 2 * high + 15_000  # up to $15,000 for a pilot run

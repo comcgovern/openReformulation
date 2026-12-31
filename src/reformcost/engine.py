@@ -130,6 +130,9 @@ class Policy:
     # Share of recipe work rushed into the last year, at the 12-month deadline cost. Zero by default: recipes do
     # change late, but nothing shows that the work started late or cost more. Expanded method only.
     rushed_recipe_share: float = 0.0
+    # How much of RTI's extra cost for a short deadline to charge: 1 is all of it, 0 none, 2 twice as much.
+    # Research on faster projects points both ways. Expanded method only.
+    deadline_cost_share: float = 1.0
     # A new major allergen. Reaches products that share equipment with it as well as those that contain it, so it has
     # its own module, allergen.py. `avoided_by` is [low, central, high] share of sales that go to people who
     # avoid it. `products` gives, by category, the share of products that need a new label (`relabel`) and the
@@ -165,6 +168,8 @@ class Policy:
             raise ValueError("late_label_share must be low <= central <= high, between 0 and 1")
         if not 0 <= self.rushed_recipe_share <= 1:
             raise ValueError("rushed_recipe_share must be between 0 and 1")
+        if self.deadline_cost_share < 0:
+            raise ValueError("deadline_cost_share cannot be negative")
         if (self.products_on_market is not None or self.market_size != 1) and not self.definition:
             raise ValueError("products_on_market and market_size need a definition")
         if not (self.products_on_market is None or self.products_on_market > 0) or self.market_size <= 0:
@@ -565,16 +570,17 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
     changes_a_year = _triangular(rng, _bounds(routine["per_year"]), draws)
     combined_saving = _triangular(rng, _bounds(routine["saving"]), draws)
     time_given = policy.months_by_group
+    deadline_share = policy.deadline_cost_share if method == "expanded" else 1.0
 
     def unit_cost(role: str, category: str, size: str, given: int) -> np.ndarray:
         """Average cost per recipe in a product family, before any product is dropped, with `given` months to comply."""
         if "step_costs" in active:
             cost = (sum(built.cost(role, size).values()) * costs.category_index(category)
-                    * costs.deadline_multiplier(given, size))
+                    * costs.deadline_multiplier(given, size, deadline_share))
         else:
-            cost = costs.reformulation_cost(role, given, dollar_year, category, size) * rti_error
+            cost = costs.reformulation_cost(role, given, dollar_year, category, size, deadline_share) * rti_error
         if method == "expanded" and given > LAST_YEAR:
-            on_time, rushed = (costs.deadline_multiplier(months, size) for months in (given, LAST_YEAR))
+            on_time, rushed = (costs.deadline_multiplier(months, size, deadline_share) for months in (given, LAST_YEAR))
             cost = cost * (1 + policy.rushed_recipe_share * (rushed / on_time - 1))
         if "shared_work" in active and n > 1:
             repeat = policy.repeat_cost_share
@@ -874,6 +880,15 @@ def _label_cases(policy: Policy, options: dict) -> dict[str, tuple[Policy, dict]
     return cases
 
 
+def _deadline_cases(policy: Policy) -> dict[str, Policy]:
+    """Other views of what a short deadline adds, for laws short enough to matter."""
+    soonest = min([policy.compliance_months, *policy.months_by_group.values()])
+    if costs.deadline_multiplier(soonest, "large") == 1:
+        return {}
+    return {"Short deadlines add no cost": policy.with_(deadline_cost_share=0.0),
+            "Short deadlines add twice as much": policy.with_(deadline_cost_share=2.0)}
+
+
 def sensitivity(policy: Policy, baseline: str = "incremental", dollar_year: int = 2025,
                 method: str = "expanded", step_changes: dict | None = None) -> pd.DataFrame:
     """One-time and yearly cost when one assumption at a time is changed.
@@ -887,7 +902,7 @@ def sensitivity(policy: Policy, baseline: str = "incremental", dollar_year: int 
         cases[f"Method: {'fda' if method == 'expanded' else 'expanded'}"] = (policy, base | {"method": "fda" if method == "expanded" else "expanded"})
         cases |= {f"Compliance period: {m} months": (policy.with_(compliance_months=m), base) for m in (12, 24, 36, 48) if m != policy.compliance_months}
         if method == "expanded":
-            cases |= {label: (case, base) for label, case in allergen.cases(policy).items()}
+            cases |= {label: (case, base) for label, case in (_deadline_cases(policy) | allergen.cases(policy)).items()}
             cases["Every company leaves labels to the last year"] = (policy.with_(late_label_share=(1.0, 1.0, 1.0)), base)
         cases["Count of products from store data"] = (policy, base | {"product_counts": "store"})
         return _run_cases(cases, dollar_year)
@@ -903,6 +918,7 @@ def sensitivity(policy: Policy, baseline: str = "incremental", dollar_year: int 
         if months != policy.compliance_months and months >= policy.shortest_deadline:
             cases[f"Compliance period: {months} months"] = (policy.with_(compliance_months=months), base)
     if method == "expanded":
+        cases |= {label: (case, base) for label, case in _deadline_cases(policy).items()}
         has_sales = not policy.product_groups or any("annual_sales" in g for g in policy.product_groups)
         for key, label in ADJUSTMENTS.items():
             if (key == "shared_work" and policy.family_size == 1) or (key in ("product_exit", "rivals", "turnover", "ongoing", "responses") and not has_sales) or (
