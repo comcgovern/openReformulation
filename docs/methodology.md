@@ -71,7 +71,7 @@ Everything rests on the cost of changing one recipe. The expanded method builds 
 | Develop the recipe | 80, 250, 1,000 | $76 | none | Development prices at [Oregon State](https://foodsci.oregonstate.edu/foodsci/food-industry-services), turned into hours |
 | Shelf-life, safety and lab tests | 20, 80, 500 | $70 | $2,500, $8,000, $40,000 | A [vendor's price guide](https://labs.addjoi.com/guide/beverage-formulation-cost/). Hours are judgment |
 | Taste tests | 5, 20, 60 | $88 | $0, $10,000, $45,000 | Oregon State prices. Hours are judgment |
-| Plant trials | 24, 100, 1,200 | $61 | $5,000, $15,000, $50,000 | Oregon State prices and the vendor's guide. Hours are judgment |
+| Plant trials | 24, 100, 1,200 | $61 | $5,000, $15,000, $50,000 | Oregon State prices and the vendor's guide, [checked against Census plant data](#lost-production). Hours are judgment |
 | Update records | 2, 16, 160 | $67 | none | [FDA](https://www.govinfo.gov/content/pkg/FR-2019-04-19/html/2019-07929.htm) estimated 1 hour per product to keep records for new nutrition labels |
 
 The likely values add up to about $98,000, including the extra rounds described below. The model's median is higher, $137,000, because each step can overshoot by more than it can fall short. Easy and major changes have their own hours and prices. The app lets you change any of them, and `reformcost <policy> --steps` prints them.
@@ -149,6 +149,37 @@ Some health studies use far lower figures. An Australian [study of salt limits](
 | Nitrite ban, any source | $1.6B | $1.9B |
 
 The school cases may be low. Most school recipes cost about $250,000 to $300,000 each in the model, near the bottom of the school manufacturer's range. RTI's figures for a major change are about four times the model's.
+
+#### Lost production
+
+A trial on a real production line costs a company in two ways. The food made may have to be thrown away, and the line is not making food to sell. The model's plant trial step is meant to cover both.
+
+**What an hour is worth.** `scripts/line_hour.py` works it out from [Census counts of food plants](https://www2.census.gov/programs-surveys/economic-census/data/2022/sector00/EC2200SIZEEMPEST.zip) in 2022. It assumes 3 to 18 lines a plant, which is [FDA's expert estimate](https://www.fda.gov/media/94731/download), and 85 hours a week. Census finds [66 to 103 hours](https://www2.census.gov/programs-surveys/qpc/tables/2026/2026-qtr-table-final-q3.xlsx) for most food groups. In 2025 dollars, for one line:
+
+| Workers at the plant | Food made in an hour | Ingredients, packaging and energy | Margin after the crew's pay | One 8-hour shift: materials only | Materials and margin |
+|---|---|---|---|---|---|
+| 20 to 99 | $1,070 | $720 | $300 | $5,800 | $8,100 |
+| 100 to 499 | $2,980 | $1,870 | $940 | $15,000 | $22,500 |
+| 500 or more | $7,790 | $4,870 | $2,430 | $38,900 | $58,300 |
+
+At 66 hours a week every figure is 29% higher, and at 103 hours it is 17% lower. The crew's pay is left out because the model counts staff hours separately. Companies with $10 million to $500 million in sales mostly run plants like the first two rows. Bigger companies run plants like the last two.
+
+**The margin is often not lost.** It is lost only if the line would have been busy. In Census's survey for the third quarter of 2026, 58% of food plants that gave a reason for running below capacity named [too few orders](https://www2.census.gov/programs-surveys/qpc/tables/2026/2026-qtr-table-final-q3.xlsx). Those plants can probably fit many trials into idle time.
+
+**How long trials take is the weak point.** No study was found. A trade journal says a trial means [running the line "at full operating conditions"](https://www.ift.org/food-technology-magazine/formulating-for-new-product-scale-up), and that the food "may not be sellable". One consultant says to [budget for at least two trials](https://zane.marketing/reformulation-downstream-consequences-india/). Two full shifts would cost:
+
+| Company sales | Two full shifts | The model's bought-in cost for a major change |
+|---|---|---|
+| $10 million to $500 million | $12,000 to $45,000 | $35,000 ($10,000 to $120,000) |
+| Over $500 million | $30,000 to $117,000 | $70,000 |
+
+The model's figures also include a pilot run, at $5,000 to $15,000. So they fit about two shifts, and they were kept. The figure for large companies would be low if their trials run in their biggest plants.
+
+**If the bought-in cost of trials were twice as high,** the dye estimate would rise from $1.25 billion to $1.37 billion, the sodium estimate from $1.49 billion to $1.63 billion, and the 2026 school meals estimate from $238 million to $248 million.
+
+**Why not use the well-known figures?** Surveys of managers give far higher numbers, such as an [average of $169,889 an hour](https://www.foodengineeringmag.com/articles/103472-how-much-is-food-manufacturing-downtime-costing-you) across all industries. The average food plant makes about $8,800 of food an hour on all its lines together. Those surveys describe sudden breakdowns, and probably lean toward big plants. A trial is planned, and stops one line.
+
+One plant's own accounts are closer. A [2014 thesis](https://krex.k-state.edu/server/api/core/bitstreams/e5b6ae15-fc6a-45c5-806c-508c8ce67da8/content) put a three-hour cleaning between products at $2,152 on a filling line running at capacity. Of that, $1,741 was lost margin, or about $580 an hour.
 
 #### How often projects fail
 
@@ -1133,7 +1164,7 @@ FDA's sesame figure is a yearly average for paperwork, not a full cost estimate.
 ### What it leaves out
 
 - **Recalls.** The economists counted 115 for sesame from 2012 to September 2024, 46% of them in 2023. They could cost more than anything here.
-- **Lost production** during longer cleaning, and new production lines. Only vendors publish figures.
+- **Lost production** during longer cleaning, and new production lines. One [plant's accounts](https://krex.k-state.edu/server/api/core/bitstreams/e5b6ae15-fc6a-45c5-806c-508c8ce67da8/content) put a three-hour cleaning at $2,152 in 2014, on a line running at capacity. One more a week would cost about $112,000 a year, far more than FDA's $1,300 to $7,000. As with the check above, that suggests most bakers avoided extra stops.
 - **Farms, grain elevators and mills.** [Millers](https://namamillers.org/wp-content/uploads/2026/06/4-20-26-NAMA-Comments-FDA-Gluten-RFI.pdf) say treating gluten as an allergen would add costs all along the chain, but give no amount. FDA [asked for information](https://www.govinfo.gov/content/pkg/FR-2026-01-22/html/2026-01121.htm) on this in January 2026.
 - **Oats.** A law that covered them would cost more, since they are often mixed with barley or wheat in the field.
 - **Taking the allergen out.** That happened to 7% of bakery products with sesame, but the model has them change the label instead.

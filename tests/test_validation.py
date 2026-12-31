@@ -112,6 +112,17 @@ def test_major_change_against_outside_figures(built):
     assert np.median(medium) < snacks[0] < snacks[1] < np.percentile(large, 95)
 
 
+def test_major_change_covers_about_two_shifts_on_the_line():
+    """Two 8-hour shifts, 2025 dollars, from Census plant data (scripts/line_hour.py).
+
+    Low: only materials are lost, at the smaller plants a company of that size runs. High: the margin too, at the bigger ones.
+    """
+    shift = {"medium": (5_783, 22_468), "large": (14_988, 58_348)}
+    for size, (low, high) in shift.items():
+        bought = steps.table("major", size, redo=False).set_index("step").loc["plant", "bought"]
+        assert 2 * low < bought < 2 * high + 15_000  # up to $15,000 for a pilot run
+
+
 def test_extra_rounds_match_dropped_projects():
     """Belgian food, drink and tobacco companies dropped 14% of innovation projects and finished 57% (2010 to 2014)."""
     assert load()["steps"]["redo"]["value"] == pytest.approx(0.14 / 0.57, abs=0.01)

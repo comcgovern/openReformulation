@@ -152,6 +152,7 @@ sources:
   fdasesame: {title: "FDA, burden estimate for sesame labeling, 89 Federal Register 25634 (April 11, 2024)", url: "https://www.govinfo.gov/content/pkg/FR-2024-04-11/html/2024-07663.htm"}
   fdagluten2026: {title: "FDA, Request for Information on gluten labeling and cross-contact, 91 Federal Register 2781 (January 22, 2026)", url: "https://www.govinfo.gov/content/pkg/FR-2026-01-22/html/2026-01121.htm"}
   namagluten2026: {title: "North American Millers' Association, comment on FDA's gluten request (April 20, 2026)", url: "https://namamillers.org/wp-content/uploads/2026/06/4-20-26-NAMA-Comments-FDA-Gluten-RFI.pdf"}
+  census2022plants: {title: "Census Bureau, 2022 Economic Census, food plants by number of employees (EC2200SIZEEMPEST). See scripts/line_hour.py", url: "https://www2.census.gov/programs-surveys/economic-census/data/2022/sector00/EC2200SIZEEMPEST.zip"}
   pchf2015: {title: "FDA, Preventive Controls for Human Food, Final Regulatory Impact Analysis (2015), Table 27", url: "https://www.fda.gov/media/94731/download"}
   jackson2008: {title: "Jackson et al., Cleaning and Other Control and Validation Strategies To Prevent Allergen Cross-Contact in Food-Processing Operations, Journal of Food Protection 71(2), 2008", url: "https://www.charm.com/wp-content/uploads/2018/06/EX-0191.pdf"}
   choices2025: {title: "Kalaitzandonakes, Ridley and Endres, Unintended Consequences of Allergen Food Labeling, Choices, 2025", url: "https://www.choicesmagazine.org/choices-magazine/submitted-articles/unintended-consequences-of-allergen-food-labeling"}
@@ -293,7 +294,7 @@ steps:
     plant:
       source: osufic
       grade: C
-      note: "Pilot runs, plant trials and scale-up, including lost product and line time. Oregon State charges $5,000 to $15,000 for a pilot run and $8,000 to $35,000 or more for several days. A vendor (joi) puts a first run at a contract plant at $10,000 to $50,000. Lost production on a company's own line can cost more. Staff hours are judgment."
+      note: "Pilot runs, plant trials and scale-up, including lost product and line time. Oregon State charges $5,000 to $15,000 for a pilot run and $8,000 to $35,000 or more for several days. A vendor (joi) puts a first run at a contract plant at $10,000 to $50,000. Census plant data (census2022plants) put an 8-hour shift on one line at about $6,000 to $22,000 at medium plants, so the major change fits a pilot run and about two shifts. How many shifts a change needs is judgment, and so are staff hours."
       staff: {production: 0.6, scientist: 0.4}
       hours: {minor_nonfunctional: [8, 24, 160], minor_functional: [24, 100, 1200], major: [60, 250, 2400]}
       bought: {minor_nonfunctional: [500, 3000, 15000], minor_functional: [5000, 15000, 50000], major: [10000, 35000, 120000]}
