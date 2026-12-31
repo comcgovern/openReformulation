@@ -99,7 +99,7 @@ All in 2025 US dollars, without a deadline rush.
 | Australia and New Zealand infant formula, 2026 | $135,000 | $125,000 ($59,000 to $260,000) | $324,000 |
 | UK retail trade group, 2009 | $59,000 | $125,000 ($59,000 to $260,000) | $324,000 |
 
-**This is a check, not proof.** No hour or price was adjusted to match these figures. But they were known when the hours were chosen, and the Australian ones helped set the scaling by firm size. The list also has no figure for a major change, so the model's $323,000 for a medium firm and $727,000 for a large one have no outside check. RTI's figures for a major change are about four times as high.
+**This is a check, not proof.** No hour or price was adjusted to match these figures. But they were known when the hours were chosen, and the Australian ones helped set the scaling by firm size. The list covers easy and functional changes. [Major changes](#major-changes) are checked separately below.
 
 The model may be too low for the biggest projects. In the UK survey, some large firms reported £1 million to £5 million a project, which is near or above the top of the range here.
 
@@ -119,6 +119,34 @@ Where the figures come from:
 RTI's own [2002 model](https://www.foodrisk.org/files/reformulating_cost_FR.pdf) put a functional change at $85,719, or about $153,000 today.
 
 Company figures may leave out staff time. Companies giving figures to a regulator also have a reason to report high costs, not low ones.
+
+#### Major changes
+
+A major change replaces a main ingredient or makes a large cut in sugar. The model's median is $323,000 for a medium firm ($154,000 to $709,000) and $727,000 for a large one ($308,000 to $1.7M). These are the outside figures found, in 2025 US dollars:
+
+| Source | Published figure | Against the model |
+|---|---|---|
+| [Cost study](https://www.foodstandards.gov.au/sites/default/files/food-standards-code/proposals/Documents/P293%20Health%20Claims%20FAR%20Attach%2011%20FINAL.pdf) for Australia's food regulator, 2008, a "large reformulation" | $150,000 to $180,000 | About half the medium firm's median |
+| [School food manufacturer](https://rollcall.com/2026/03/18/defining-ultraprocessed-could-spur-research-school-lunch-rules/), 2026, passing on figures it heard | $250,000 to more than $1M | Covers both medians |
+| Advocacy group, [quoted by USDA](https://www.govinfo.gov/content/pkg/FR-2024-04-25/html/2024-08098.htm) in its 2024 school meals rule | As much as $790,000 | Near the large firm's median |
+| US [snack trade group](https://downloads.regulations.gov/FDA-2014-D-0055-0429/attachment_1.pdf) to FDA on sodium, 2016 | $660,000 to $920,000 | Near the large firm's median, two to three times the medium firm's |
+| [UK industry survey](https://www.fdf.org.uk/fdf/resources/publications/reports/operational-realities-of-healthier-product-innovation/), 2026, some large firms | $1.3M to $6.6M | Mostly above the large firm's range |
+
+**The model sits between the cost study and the industry's own figures.** The hours and prices were not changed, because the evidence points both ways and none of it is a record of what projects cost:
+
+- *The cost study is itemized but old.* It allows A$142,920 to develop and test a new recipe for a product selling A$5 million a year. Two ways of converting that give the range above. It also lists A$388,000 for marketing, most of it advertising, which is left out here. With that and a few smaller items, the total would be $590,000 to $690,000. The model already uses this study for the time spent deciding how to respond, so the check is not fully independent.
+- *The industry figures are statements, not accounts.* They come from groups with a reason to report high costs. Most do not say what is included, and "as much as" gives a maximum. The snack group was passing on another trade group's estimate, which counts packaging and consumer research. Its letter blocks automated reading, so that figure was read in search results. It is about salt, and the model counts salt cuts of up to 40% as functional changes, at $137,000 for a medium firm. Against that, the gap is wider.
+- *Large projects can cost much more.* A UK biscuit maker spent [£6 million](https://www.talkingretail.com/products-news/crisps-snacks/united-biscuits-reduces-saturated-fat-by-50-on-three-mcvities-ranges-09-12-2008/) to halve the saturated fat in three products in 2008, including advertising. The UK survey describes a £13 million factory investment to change one snack brand. This cost leaves out advertising and equipment.
+
+**If major changes cost twice as much,** the totals would rise by about a fifth. Labels and most lost profit stay the same, and companies would drop more products instead of changing them:
+
+| Case | Now | Major changes at twice the cost |
+|---|---|---|
+| 2026 school meals proposal | $238M | $282M |
+| 2024 school yogurt and milk limits | $14M | $17M |
+| Nitrite ban, any source | $1.6B | $1.9B |
+
+The school cases may be low. Most school recipes cost about $250,000 to $300,000 each in the model, near the bottom of the school manufacturer's range. RTI's figures for a major change are about four times the model's.
 
 #### Why RTI's costs are high
 
@@ -1144,7 +1172,7 @@ An earlier version of this table was too low, because it missed foods such as wh
 
 So the model assumes that 5% of grain products (up to 15%) could not be changed. That share is a judgment. At 30%, the total would be $243M: less recipe work, but more lost profit.
 
-### Fried foods are replaced### Fried foods are replaced, not reformulated
+### Fried foods are replaced, not reformulated
 
 A baked nugget and a fried one are different products, and schools can already buy grilled chicken. So the model assumes that 90% of fried foods (80% to 95%) are replaced by other foods, not made another way. Three facts support this:
 

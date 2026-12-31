@@ -44,7 +44,7 @@ Last reviewed December 2026. Items marked **tested** were checked with data or a
 Prices and pay come from public sources. Most of the hours do not, because no public source breaks a project down that way.
 
 - **Get the hours checked.** Publish the step table and invite people who have run reformulation projects to correct it. A [one-page version](check-our-hours.md) is ready
-- **Check the cost of major changes.** No outside figure covers them, and they drive the school meals estimate
+- **Find what a major change really cost.** The model now has [five outside figures](methodology.md#major-changes). A cost study is about half the model's, and most industry statements are two to three times as high. None is a record of a real project. Doubling the cost raises the school meals estimate by 19%
 - **Find how often projects fail.** The model adds 25% extra work for this, which is a guess. It accounts for about a sixth of the total
 - **Price lost production** when a plant line stops for a trial
 - Find the 2025 FoodSouth report behind Australia's figures, and the survey behind Canada's. Neither was found online

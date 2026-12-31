@@ -101,6 +101,17 @@ def test_step_costs_against_reported_costs(built, source):
         assert low < reported < high
 
 
+def test_major_change_against_outside_figures(built):
+    """Outside figures for a major change, in 2025 US dollars. None was used to set the major-change hours or prices,
+    except that the Australian study informed the time spent deciding. It is below the model, and the industry's are above."""
+    medium, large = (sum(built.cost("major", size).values()) for size in ("medium", "large"))
+    study = 142_920 / 1.195 * 122.362 / 81.943  # A$ in 2007, at that year's exchange rate, then US prices
+    snacks = [x * 122.362 / 93.227 for x in (500_000, 700_000)]  # trade group, 2016
+    assert np.percentile(medium, 5) < study < np.median(medium)
+    assert 250_000 < np.median(medium) < np.median(large) < 1_000_000  # school food manufacturer, 2026
+    assert np.median(medium) < snacks[0] < snacks[1] < np.percentile(large, 95)
+
+
 def test_step_costs_split_like_the_uk_survey(built):
     """A 2026 UK survey: indirect costs, mainly staff time, are "around half the total cost"."""
     table = steps.table("minor_functional")
