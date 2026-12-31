@@ -86,6 +86,7 @@ class Policy:
     # Optional `sales_kept_on_exit`, [low, central, high]: see exit in parameters.yaml.
     # Optional `cannot_change`, [low, central, high]: the share of the group's products that no recipe change
     # can bring into line, for example because the food would not be safe. They are dropped. Needs `annual_sales`.
+    # Optional `lost_to_industry`, [low, central, high]: see exit in parameters.yaml. Low where buyers must buy something else.
     # Optional `replaced: true` says that is because a version that complies would be a different product, such as grilled
     # chicken for nuggets. The app then offers to assume the food could be changed after all.
     # Optional `months_earlier`: how long before the policy's own deadline this group must comply, for rules that phase in.
@@ -174,7 +175,7 @@ class Policy:
                 (self.limits or self.definition) and self.ingredient_role == BY_CUT):
             raise ValueError(f"ingredient_role must be one of {costs.ROLES}, or {BY_CUT!r} with limits or a definition")
         shares = [("ongoing_cost_share", self.ongoing_cost_share), ("label_sales_loss", self.label_sales_loss)]
-        shares += [(key, g.get(key)) for g in self.product_groups for key in ("ongoing_cost_share", "sales_kept_on_exit", "cannot_change")]
+        shares += [(key, g.get(key)) for g in self.product_groups for key in ("ongoing_cost_share", "sales_kept_on_exit", "cannot_change", "lost_to_industry")]
         for key, share in shares:
             if share is not None and not (len(share) == 3 and 0 <= share[0] <= share[1] <= share[2] < 1):
                 raise ValueError(f"{key} must be [low, central, high], from 0 up to 1")
@@ -623,9 +624,15 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
     if "rivals" in active:
         leaves_industry = uncertain("lost_to_industry", np.random.default_rng([seed, 4]))
 
+    everywhere = leaves_industry
+    own_lost = {g["name"]: g["lost_to_industry"] for g in policy.product_groups if g.get("lost_to_industry")}
+
     parts = []
     for name, category, role, size, private, upcs, formulas, sales, own_share, own_kept, can_change, labeled, makers, sold_by in _groups(
             policy, baseline, dollar_year, rng, draws, followed, product_counts, store_gap, "technical_limits" in active, seed):
+        leaves_industry = everywhere
+        if name in own_lost and "rivals" in active:  # the same draw, so that products lose more or less together
+            leaves_industry = costs.triangular_ppf(np.random.default_rng([seed, 4]).uniform(size=draws), own_lost[name])
         # Cost per formula at each firm size, smallest first.
         on_market = {size: 1.0} if size else costs.size_shares(split_medium="firm_sizes" in active)
         shares = measured = on_market

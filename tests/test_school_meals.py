@@ -90,3 +90,15 @@ def test_no_product_is_in_two_groups(rule):
     groups = {g["name"]: g for g in rule.product_groups}
     counts = [next(iter(groups[n]["formulas"].values()))[1] for n in (SUGAR, GRAIN)]
     assert sum(counts) <= 913
+
+
+def test_schools_must_buy_something_else(rule):
+    """A group's own share of sales lost to the industry moves profit between companies. It changes nothing else."""
+    general = tuple({k: v for k, v in g.items() if k != "lost_to_industry"} for g in rule.product_groups)
+    own, usual = (estimate(p, draws=3000).draws for p in (rule, rule.with_(product_groups=general)))
+    assert own["lost_products"].median() < 0.6 * usual["lost_products"].median()
+    assert own["reformulation"].equals(usual["reformulation"]) and own["ongoing"].equals(usual["ongoing"])
+    both = [d["lost_products"] + d["won_by_rivals"] for d in (own, usual)]
+    assert (abs(both[0] - both[1]) < 1).all()
+    with pytest.raises(ValueError, match="lost_to_industry"):
+        rule.with_(product_groups=(rule.product_groups[0] | {"lost_to_industry": [0.5, 0.1, 0.3]},))

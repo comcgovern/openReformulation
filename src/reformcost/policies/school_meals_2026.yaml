@@ -11,12 +11,18 @@ ingredient_role: major
 # A product that breaks several limits is in one group only, the one that says what must change most, and is changed once.
 # `annual_sales` is what schools spend on these foods, not what the products earn elsewhere. A factor named in both lists
 # gets the same draw in both.
+#
+# Whole grain. `ongoing_cost_share`: USDA pays about the same for whole wheat and white flour, and 29% more for pasta that is
+# half whole grain (usdafoods). The center adds a little for gluten and waste. The high end is a third to a half of the pasta gap.
+# `cannot_change`: stores sell 100% whole grain versions of every kind of grain food checked except croissants, but few of them (fdc).
+# `lost_to_industry`: schools must still serve a meal, so other food makers win most of the sales that a company loses. Judgment.
 product_groups:
   - name: Grain foods over the sugar limit
     category: Bakery
     months_earlier: 12
-    # High end: half of USDA's price gap between refined and 100% whole grain foods (schoolsria), plus sugar. See docs.
-    ongoing_cost_share: [0.0, 0.05, 0.2]
+    ongoing_cost_share: [0.0, 0.025, 0.12]  # whole grain, as below, plus replacing sugar
+    cannot_change: [0.0, 0.05, 0.15]
+    lost_to_industry: [0.0, 0.1, 0.3]
     recipes_per_product: [0.65, 0.7, 0.8]  # 0.70 in the product file, 0.79 in USDA's analysis (schoolsria)
     formulas:
       "Grain foods for schools at 10 g added sugars or more, USDA product file": [281, 281, 281]
@@ -26,7 +32,9 @@ product_groups:
       "Rise in school spending since then, as consumer prices": [1.2, 1.47, 1.7]
   - name: Other grain foods with refined flour
     category: Bakery
-    ongoing_cost_share: [0.0, 0.04, 0.22]
+    ongoing_cost_share: [0.0, 0.015, 0.1]
+    cannot_change: [0.0, 0.05, 0.15]
+    lost_to_industry: [0.0, 0.1, 0.3]
     recipes_per_product: [0.65, 0.77, 0.85]
     formulas:
       "Other grain foods for schools with refined grain, USDA product file": [564, 564, 564]
@@ -37,7 +45,9 @@ product_groups:
   - name: Pizza, burritos, sandwiches and other meals with refined flour
     category: Main Dishes and Meals
     # Flour is a smaller part of what these cost, about a third as much as for bread. Judgment.
-    ongoing_cost_share: [0.0, 0.015, 0.07]
+    ongoing_cost_share: [0.0, 0.005, 0.03]
+    cannot_change: [0.0, 0.05, 0.15]
+    lost_to_industry: [0.0, 0.1, 0.3]
     recipes_per_product: [0.7, 0.78, 0.85]
     formulas:
       "School main dishes with grain, not breaded (cnlabels, USDA product file)": [748, 1000, 1370]
@@ -56,8 +66,10 @@ product_groups:
     ongoing_cost_share: [0.0, 0.03, 0.10]
     recipes_per_product: [0.6, 0.7, 0.85]
     cannot_change: [0.8, 0.9, 0.95]
-    # Companies with 71% of these labels also sell chicken or turkey unbreaded.
-    sales_kept_on_exit: [0.3, 0.6, 0.85]
+    # Companies with 71% of these labels also sell chicken or turkey unbreaded. But in New York City's schools, only 5% of the
+    # roasted and grilled chicken bought in 2020 to 2025 came from the makers of the breaded chicken (nycfood).
+    sales_kept_on_exit: [0.05, 0.35, 0.7]
+    lost_to_industry: [0.0, 0.1, 0.3]
     formulas:
       "School products with these foods (cnlabels, scaled up)": [499, 552, 587]
       "Share partly fried": [0.69, 0.9, 1.0]
@@ -72,7 +84,8 @@ product_groups:
     recipes_per_product: [0.6, 0.7, 0.85]
     cannot_change: [0.8, 0.9, 0.95]
     # Companies with all of these labels also sell beef or pork unbreaded.
-    sales_kept_on_exit: [0.4, 0.7, 0.95]
+    sales_kept_on_exit: [0.1, 0.5, 0.9]
+    lost_to_industry: [0.0, 0.1, 0.3]
     formulas:
       "School products with these foods (cnlabels, scaled up)": [67, 74, 79]
       "Share partly fried": [0.69, 0.9, 1.0]
@@ -87,7 +100,8 @@ product_groups:
     recipes_per_product: [0.6, 0.7, 0.85]
     cannot_change: [0.8, 0.9, 0.95]
     # None of the four companies has a label for unbreaded fish, though plain fish may not need one.
-    sales_kept_on_exit: [0.1, 0.3, 0.6]
+    sales_kept_on_exit: [0.0, 0.2, 0.5]
+    lost_to_industry: [0.0, 0.1, 0.3]
     formulas:
       "School products with these foods (cnlabels, scaled up)": [121, 134, 142]
       "Share partly fried": [0.69, 0.9, 1.0]
@@ -102,7 +116,8 @@ product_groups:
     recipes_per_product: [0.6, 0.7, 0.85]
     cannot_change: [0.8, 0.9, 0.95]
     # There is no close substitute, but schools must serve another main dish, often from the same companies.
-    sales_kept_on_exit: [0.1, 0.4, 0.7]
+    sales_kept_on_exit: [0.05, 0.3, 0.6]
+    lost_to_industry: [0.0, 0.1, 0.3]
     formulas:
       "School products with these foods (cnlabels, scaled up)": [36, 40, 42]
       "Share partly fried": [0.69, 0.9, 1.0]
@@ -117,6 +132,7 @@ product_groups:
     cannot_change: [0.8, 0.9, 0.95]
     # Schools would buy other potatoes, often from the same few companies. Judgment.
     sales_kept_on_exit: [0.1, 0.4, 0.7]
+    lost_to_industry: [0.0, 0.1, 0.3]
     formulas:
       "Fried potato and vegetable products sold to schools (judgment)": [50, 150, 300]
     annual_sales:
