@@ -6,7 +6,7 @@ from reformcost import Policy, estimate, load_policy
 from reformcost.params import load
 
 SUGAR, GRAIN = "Grain foods over the sugar limit", "Other grain foods with refined flour"
-FRIED = "Breaded chicken, fish and corn dogs"
+FRIED = "Breaded chicken and turkey"
 
 
 @pytest.fixture(scope="module")
@@ -65,8 +65,24 @@ def test_independent_usda_reformulation_cost():
 
 def test_most_sales_survive_where_a_recipe_change_works(rule):
     table = estimate(rule, draws=3000).by_group.set_index("group")
-    assert (table.loc[[SUGAR, GRAIN, FRIED], "share_of_sales_dropped"] < 0.25).all()
+    assert (table.loc[[SUGAR, GRAIN], "share_of_sales_dropped"] < 0.25).all()
     assert (table.loc[["Fried chips", "Ice cream and other frozen desserts"], "share_of_sales_dropped"] > 0.5).all()
+
+
+def test_fried_foods_are_replaced_not_reformulated(rule):
+    """The cost is lost profit, so it falls as companies win back more sales. It becomes recipe work if the food can change."""
+    foods = tuple(g for g in rule.product_groups if g.get("replaced"))
+    assert len(foods) == 5 and FRIED in {g["name"] for g in foods}
+
+    def draws(**more):
+        groups = tuple({k: v for k, v in (g | more).items() if v is not None} for g in foods)
+        return estimate(rule.with_(product_groups=groups), draws=3000).draws.median()
+
+    base, changed = draws(), draws(cannot_change=None)
+    assert base["lost_products"] > 5 * base["reformulation"]
+    assert changed["reformulation"] > changed["lost_products"]
+    kept = [draws(sales_kept_on_exit=[k] * 3)["total"] for k in (0.25, 0.5, 0.8)]
+    assert kept == sorted(kept, reverse=True)
 
 
 def test_no_product_is_in_two_groups(rule):

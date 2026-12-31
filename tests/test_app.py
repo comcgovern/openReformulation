@@ -105,3 +105,11 @@ def test_no_escaped_dollars_in_tables():
     app.sidebar.selectbox[0].select_index(2).run()
     counts = [d.value for d in app.dataframe if "Each year after" in d.value]
     assert counts and all(c["One-time cost"].str.startswith("$").all() for c in counts)
+
+
+def test_fried_foods_can_be_set_to_change():
+    app = AppTest.from_file(APP, default_timeout=60).run()
+    app.sidebar.selectbox[0].select_index(12).run()
+    before = app.metric[0].value
+    next(c for c in app.sidebar.checkbox if c.label == "Fried foods could be made another way").check().run()
+    assert not app.exception and app.metric[0].value != before

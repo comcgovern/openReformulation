@@ -159,6 +159,12 @@ with st.sidebar:
         groups = [g["name"] for g in policy.product_groups]
         kept = st.multiselect("Foods to include", groups, default=groups, key=f"groups-{preset}") or groups
         policy = policy.with_(product_groups=tuple(g for g in policy.product_groups if g["name"] in kept))
+    if any(g.get("replaced") for g in policy.product_groups) and st.checkbox(
+            "Fried foods could be made another way", key=f"replaced-{preset}",
+            help="The scenario assumes schools buy other foods instead, such as grilled chicken for nuggets. Check this if companies "
+                 "could sell a version that is not fried. They then change the recipe where it is worth it. New equipment is not included."):
+        policy = policy.with_(product_groups=tuple({k: v for k, v in g.items() if k != "cannot_change"} if g.get("replaced") else g
+                                                   for g in policy.product_groups))
     months = st.slider("Months to comply", 6, 60, policy.compliance_months, key=f"months-{preset}",
                        help="Costs rise as the deadline gets shorter: from 36 months for large firms and 24 months for others.")
     sooner = sorted({g["months_earlier"] for g in policy.product_groups if g.get("months_earlier")})
@@ -359,7 +365,7 @@ if policy.limits:
 if any(g.get("cannot_change") for g in policy.product_groups):
     if method == "expanded":
         cannot = result.counts["cannot"]
-        st.warning(f"**Some foods could not comply.** The scenario assumes no safe or allowed recipe exists for about {cannot:,.0f} products, "
+        st.warning(f"**Some foods could not comply.** The scenario assumes no recipe change would work for about {cannot:,.0f} products, "
                    f"{cannot / result.counts['upcs']:.0%} of those affected. They would leave the market the law covers. That share is a judgment, "
                    "and no study was found that measures it.")
     else:

@@ -1100,26 +1100,50 @@ USDA [proposed new school food rules](https://www.govinfo.gov/content/pkg/FR-202
 | All grains 100% whole (half of them by July 2027) | July 2029 |
 | No buying fried or partly fried foods, including foods "partially fried (not fully cooked) to set their coating" | July 2029 |
 
-**Result: $251M once ($134M to $467M), then $168M a year ($50M to $367M).** By FDA's method, the one-time cost would be $3.9B.
+**Result: $277M once ($143M to $523M), then $139M a year ($40M to $308M).** By FDA's method, the one-time cost would be $3.9B.
 
 | Foods | Products affected | One-time | Each year after | School sales dropped |
 |---|---|---|---|---|
 | Pizza, burritos, sandwiches and other meals with refined flour | 920 | $67M | $26M | 8% |
 | Other grain foods with refined flour | 850 | $66M | $86M | 8% |
-| Breaded chicken, fish and corn dogs | 690 | $44M | $29M | 7% |
+| Breaded chicken and turkey | 470 | $39M | $2M | 91% |
 | Grain foods over the sugar limit, most of which also have refined flour | 420 | $29M | $22M | 17% |
-| French fries, tater tots and other fried vegetables | 200 | $22M | $5M | 55% |
+| French fries, tater tots and other fried vegetables | 200 | $28M | $1M | 90% |
+| Corn dogs and egg rolls | 30 | $10M | under $1M | 89% |
 | Ice cream and other frozen desserts | 140 | $8M | under $1M | 73% |
+| Breaded fish | 110 | $8M | under $1M | 91% |
 | Fried chips | 90 | $6M | under $1M | 81% |
+| Breaded beef and pork | 60 | $3M | under $1M | 92% |
 | Yogurt with sugar substitutes | 20 | $2M | $1M | 4% |
 
-Companies would stop selling about 60% of affected products to schools, but those hold only 17% of affected sales.
+Companies would stop selling about 65% of affected products to schools. Those hold 35% of affected sales, most of it fried food.
+
+### Fried foods are replaced, not reformulated
+
+A baked nugget and a fried one are different products, and schools can already buy grilled chicken. So the model assumes that 90% of fried foods (80% to 95%) are replaced by other foods, not made another way. Three facts support this:
+
+- USDA's [impact analysis](https://downloads.regulations.gov/FNA-2026-0859-0002/content.pdf) assumes it. Its cost table has a line for "Grilled chicken in place of nuggets." It gives no cost for reformulating fried foods
+- No product on USDA's [list of school main dishes](https://www.fna.usda.gov/sites/default/files/resource-files/cnl-verificationreport-dec.xlsx) is named as both breaded and baked
+- Many makers already sell the unfried food. Companies with 71% of the breaded chicken and turkey labels also have labels for unbreaded chicken or turkey. For beef and pork it is all of them
+
+The cost is then lost profit, and it depends on how much of the business the same companies keep. No study was found that measures this. The shares are judgments, guided by who already sells the alternative:
+
+| Food | Share of those sales kept | Why |
+|---|---|---|
+| Breaded beef and pork | 70% (40% to 95%) | Every maker also sells it unbreaded |
+| Breaded chicken and turkey | 60% (30% to 85%) | Makers with 71% of labels do |
+| Corn dogs and egg rolls, fries | 40% (10% to 70%) | No close substitute, though schools must serve something |
+| Breaded fish | 30% (10% to 60%) | None of the four makers has a label for unbreaded fish, though plain fish may not need one |
+
+This choice matters. If companies kept 25% of sales of all these foods, the whole rule would cost $327M once. At 80% it would cost $224M. The true cost to the whole industry could be lower still, because schools would spend much of the same money on other foods.
+
+**Would plants convert instead?** If a version that is not fried were possible, the model's cost would fall to $227M once and rise to $170M a year, before any new equipment. The breaded foods on USDA's list come from 54 plants. Converting would leave their owners better off only if new equipment cost less than about $3M a plant ($1M to $7M). No public cost for it was found. The app has a checkbox for this case.
 
 ### Each product is changed once
 
-Many products break more than one limit. Of the 281 grain foods over the sugar limit in USDA's file, 256 also have refined grain. Most breaded chicken has refined flour in the breading. The model puts each product in one group and charges it for one recipe change. Charging separately for each limit would raise the total from $251M to $313M.
+Many products break more than one limit. Of the 281 grain foods over the sugar limit in USDA's file, 256 also have refined grain. The model puts each product in one group and charges it for one recipe change. Charging those 256 separately for each limit would raise the total from $277M to $299M.
 
-Each group has its own deadline, counted from the day of the proposal. Companies may wait for a final rule. If every deadline came a year sooner, the one-time cost would be $303M.
+Each group has its own deadline, counted from the day of the proposal. Companies may wait for a final rule. If every deadline came a year sooner, the one-time cost would be $316M.
 
 ### How many school products
 
@@ -1139,7 +1163,7 @@ A [USDA study](https://fna-bwbufwdzbabpezgc.z01.azurefd.us/sites/default/files/S
 ### Yearly costs
 
 - **Whole grain.** USDA prices 100% whole grain foods 6.4 cents an ounce higher than refined ones, from [store prices](https://downloads.regulations.gov/FNA-2026-0859-0002/content.pdf). Most school grains must already be at least half whole, so about half that gap remains, or 3.2 cents. In the purchase study, schools paid about 14 cents an ounce for grain foods in today's money. That makes the high end 22%. A gap in store prices is not the same as a cost to make, so the most likely figure is lower, at 4%. It is a judgment, based on a [small study](https://schoolnutrition.org/journal/fall-2013-healthier-us-schools-challenge-lunches-are-more-nutritious-than-lunches-brought-from-home/) of ten reformulated school products. Five cost the same or less, and the rest up to 3.5 cents a serving more
-- **Fried foods.** USDA found that schools paid about 6 cents more a serving for grilled chicken than for nuggets in 2014-15, and the same for fries as for other vegetables. The model uses 3% of sales, up to 10%. The high end is a judgment
+- **Fried foods.** This applies only to the few that are changed. USDA found that schools paid about 6 cents more a serving for grilled chicken than for nuggets in 2014-15, and the same for fries as for other vegetables. The model uses 3% of sales, up to 10%. The high end is a judgment
 
 ### Against USDA's estimate
 
@@ -1149,7 +1173,7 @@ USDA's [impact analysis](https://downloads.regulations.gov/FNA-2026-0859-0002/co
 |---|---|---|
 | USDA's 58.7 grain recipes, with three years to change them | $12M ($3M to $27M) | $17M ($8M to $37M) |
 | All grain foods and meals with grain, sugar and whole grain limits | $180M in its high case | $164M ($86M to $317M) |
-| Everything else | Not estimated | $85M |
+| Everything else, mostly lost profit on fried foods | Not estimated | about $110M |
 
 The first row is the fairest test, because both use the same count. USDA's cost per recipe, $206,150, comes from an older FDA model in 2002 dollars. The model's figure is about 37% higher, and the ranges overlap. Under FDA's more recent method, those recipes would cost $77M. The close match in the second row is partly luck: this model counts far more products and drops most of them.
 
@@ -1159,8 +1183,8 @@ USDA's main figure, about $1.5 billion a year, is mostly food and labor costs to
 
 ### What it leaves out
 
-- **Replacing fryers.** No public cost for new ovens was found. The 723 labeled products come from 54 plants, so each $1M a plant spends would add up to $54M. This could be the largest gap
-- **Whole-cut meat.** USDA asks whether partly fried whole cuts should stay allowed. By name, about 17% of the breaded products are not patties, nuggets or other formed pieces. Exempting them would lower the cost by about $7M
+- **New capacity.** Makers of grilled and roasted foods may need to expand. USDA puts the chicken affected at about 0.9% of what US plants process further, so this looks small for chicken
+- **Whole-cut meat.** USDA asks whether partly fried whole cuts should stay allowed. By name, about 17% of the breaded products are not patties, nuggets or other formed pieces. Exempting them would lower the cost by about $11M
 - **Foods schools would buy less of,** such as juice and sugar-free drinks, and larger portions of meat. These move sales between companies but call for few new recipes
 - **Smaller servings.** A company could meet a limit by selling one pastry instead of two
 - **Day care and summer programs,** which follow some of the same rules and buy many foods in stores
@@ -1443,7 +1467,7 @@ Every company counts as affected by the ultra-processed label, because each must
 4. **Counts may be out of date.** FoodData Central is voluntary and lags the market. Dye use has been falling as companies act on pledges and state laws.
 5. **State laws are not in the baseline.** The model can estimate a state law, but does not subtract existing ones from a federal law's cost. Several states restrict certain dyes. Counting those laws would lower the cost added by a federal ban, but some are in court. A federal judge has [halted enforcement](https://nationalaglawcenter.org/preliminary-injunction-halts-enforcement-of-west-virginias-food-dye-ban/) of West Virginia's statewide ban.
 6. **The share of products dropped is uncertain.** It depends on what a product is worth to its owner, which is mostly judgment, and on how uneven sales are. The share of *sales* dropped is steadier.
-7. **School cases rest on partial lists and old sales.** For the 2024 rule, the number of milk processors outside the commitment, their products and the share over the limit are mostly judgments, because [USDA's lists of school products](#how-many-school-products) include few yogurts and little milk. For the 2026 proposal, sales by food are from 2009-10, and the cost of replacing fryers is missing.
+7. **School cases rest on partial lists and old sales.** For the 2024 rule, the number of milk processors outside the commitment, their products and the share over the limit are mostly judgments, because [USDA's lists of school products](#how-many-school-products) include few yogurts and little milk. For the 2026 proposal, sales by food are from 2009-10, and what companies would keep selling once fried foods are banned is a judgment.
 8. **The cost of cutting sugar is uncertain.** Yogurt is treated as a major reformulation and milk as a functional one. The model still says 29% of pledged processors' products over the limit are not worth fixing, though they hold only 1% of sales. Those companies pledged to fix them all. If yogurt and milk were both functional, the estimate would fall from $16M to about $12M.
 9. **How companies respond is partly guesswork.** The share of sales kept after dropping a product comes from peanut butter, and schools may differ: a dairy that stops selling flavored milk can sell plain milk. The cost of a separate state version is a judgment. The model does not cover smaller servings. For allergen laws, how many companies add the allergen on purpose was set to match what happened with sesame.
 10. **Yearly costs rest on thin evidence.** For dyes, two suppliers agree on the price ratio, but how much synthetic dye costs food makers is less sure. For sugar, the center is one economic estimate for cereal in Chile, used for every food. Census data and managers' statements support it, and two studies of prices point lower. For fat, prices are public, but which replacement companies would use is judgment. No price was found for a commercial firm fat low in saturated fat. The allowance for flavor and shelf life is also judgment.

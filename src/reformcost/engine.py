@@ -86,6 +86,8 @@ class Policy:
     # Optional `sales_kept_on_exit`, [low, central, high]: see exit in parameters.yaml.
     # Optional `cannot_change`, [low, central, high]: the share of the group's products that no recipe change
     # can bring into line, for example because the food would not be safe. They are dropped. Needs `annual_sales`.
+    # Optional `replaced: true` says that is because a version that complies would be a different product, such as grilled
+    # chicken for nuggets. The app then offers to assume the food could be changed after all.
     # Optional `months_earlier`: how long before the policy's own deadline this group must comply, for rules that phase in.
     # Optional `annual_sales`: factors that multiply to the affected products' yearly
     # sales in the regulated market. Needed for the expanded method's product exit.

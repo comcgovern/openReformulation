@@ -103,7 +103,7 @@ The model now [reports costs for four sizes of company](methodology.md#cost-by-c
 | Sales lost to an ultra-processed label | No study of real sales. Moves the one-time cost from $2.1B to $3.9B | A study of real purchases |
 | Which foods could avoid that label | A rule of thumb: at least 1 in 20 products does today | Food science evidence by food |
 | School products | For milk, fries, chips and frozen desserts, mostly judgments. Sales by food are from 2009-10 | Published district bids and state contracts, or a newer USDA purchase study |
-| Cost of replacing a fryer line | Left out. 54 plants make the breaded school products on USDA's list, so $1M each would add $54M to the school meals estimate | A plant's or equipment maker's published price |
+| What replaces fried school foods, and who sells it | Judgments. If companies kept 25% of those sales, the school meals proposal would cost $327M once. At 80%, $224M | Purchases by a district that stopped buying pre-fried foods |
 | Size of each brand owner | Ranked by number of products, which is only loosely tied to sales. Dyes are corrected with loan records, which moved the estimate by 7%. Other laws are not | Loan or store records for more brand owners |
 | How many products have dyes | About 40,000 in 2025, [worked out four ways](methodology.md#how-many-products-have-dyes) that range from 37,000 to 44,000. Moves the dye estimate by about 10% either way | A printed total, or store data for 2026 |
 | How much small companies sell | Matched to FDA's 5% of sales. Census says 2.7%. Moves the dye estimate by 7%, but could nearly double one-time costs as a share of sales for small ones | Store sales by size of company |

@@ -46,23 +46,75 @@ product_groups:
       "School spending on these foods in 2009-10, dollars (sfps)": [8.0e+8, 8.3e+8, 9.0e+8]
       "Share with refined grain": [0.83, 0.9, 0.95]
       "Rise in school spending since then, as consumer prices": [1.2, 1.47, 1.7]
-  - name: Breaded chicken, fish and corn dogs
+  # Fried foods are replaced, not reformulated: grilled chicken in place of nuggets, as USDA assumes (schoolsria). No label on
+  # USDA's list names a breaded product as baked. The shares that could be changed, and the sales companies keep because schools
+  # buy their other foods instead, are judgments. The second is guided by who already sells the same meat unbreaded (cnlabels).
+  # For the few that are changed: schools pay about 6 cents more a serving for grilled chicken than for nuggets (schoolsria).
+  - name: Breaded chicken and turkey
     category: Processed fish/meat/egg
-    # Schools pay about 6 cents more a serving for grilled chicken than for nuggets (schoolsria). High end is judgment.
+    replaced: true
     ongoing_cost_share: [0.0, 0.03, 0.10]
     recipes_per_product: [0.6, 0.7, 0.85]
+    cannot_change: [0.8, 0.9, 0.95]
+    # Companies with 71% of these labels also sell chicken or turkey unbreaded.
+    sales_kept_on_exit: [0.3, 0.6, 0.85]
     formulas:
-      "Breaded or fried school main dishes (cnlabels, USDA product file)": [723, 800, 850]
+      "School products with these foods (cnlabels, scaled up)": [499, 552, 587]
       "Share partly fried": [0.69, 0.9, 1.0]
     annual_sales:
-      "School spending on these foods in 2009-10, dollars (sfps)": [6.0e+8, 6.3e+8, 6.6e+8]
+      "School spending on these foods in 2009-10, dollars (sfps)": [4.24e+8, 4.5e+8, 4.83e+8]
+      "Share partly fried": [0.69, 0.9, 1.0]
+      "Rise in school spending since then, as consumer prices": [1.2, 1.47, 1.7]
+  - name: Breaded beef and pork
+    category: Processed fish/meat/egg
+    replaced: true
+    ongoing_cost_share: [0.0, 0.03, 0.10]
+    recipes_per_product: [0.6, 0.7, 0.85]
+    cannot_change: [0.8, 0.9, 0.95]
+    # Companies with all of these labels also sell beef or pork unbreaded.
+    sales_kept_on_exit: [0.4, 0.7, 0.95]
+    formulas:
+      "School products with these foods (cnlabels, scaled up)": [67, 74, 79]
+      "Share partly fried": [0.69, 0.9, 1.0]
+    annual_sales:
+      "School spending on these foods in 2009-10, dollars (sfps)": [4.0e+7, 4.0e+7, 4.0e+7]
+      "Share partly fried": [0.69, 0.9, 1.0]
+      "Rise in school spending since then, as consumer prices": [1.2, 1.47, 1.7]
+  - name: Breaded fish
+    category: Processed fish/meat/egg
+    replaced: true
+    ongoing_cost_share: [0.0, 0.03, 0.10]
+    recipes_per_product: [0.6, 0.7, 0.85]
+    cannot_change: [0.8, 0.9, 0.95]
+    # None of the four companies has a label for unbreaded fish, though plain fish may not need one.
+    sales_kept_on_exit: [0.1, 0.3, 0.6]
+    formulas:
+      "School products with these foods (cnlabels, scaled up)": [121, 134, 142]
+      "Share partly fried": [0.69, 0.9, 1.0]
+    annual_sales:
+      "School spending on these foods in 2009-10, dollars (sfps)": [5.2e+7, 5.2e+7, 5.2e+7]
+      "Share partly fried": [0.69, 0.9, 1.0]
+      "Rise in school spending since then, as consumer prices": [1.2, 1.47, 1.7]
+  - name: Corn dogs and egg rolls
+    category: Processed fish/meat/egg
+    replaced: true
+    ongoing_cost_share: [0.0, 0.03, 0.10]
+    recipes_per_product: [0.6, 0.7, 0.85]
+    cannot_change: [0.8, 0.9, 0.95]
+    # There is no close substitute, but schools must serve another main dish, often from the same companies.
+    sales_kept_on_exit: [0.1, 0.4, 0.7]
+    formulas:
+      "School products with these foods (cnlabels, scaled up)": [36, 40, 42]
+      "Share partly fried": [0.69, 0.9, 1.0]
+    annual_sales:
+      "School spending on these foods in 2009-10, dollars (sfps)": [8.2e+7, 8.2e+7, 8.2e+7]
       "Share partly fried": [0.69, 0.9, 1.0]
       "Rise in school spending since then, as consumer prices": [1.2, 1.47, 1.7]
   - name: French fries, tater tots and other fried vegetables
     category: Packaged fruit/vegetable
     ongoing_cost_share: [0.0, 0.03, 0.10]  # judgment, as for breaded foods
-    # Setting a fry in oil is how it is made. An oven-baked potato is a different product. Judgment.
-    cannot_change: [0.25, 0.5, 0.75]
+    replaced: true
+    cannot_change: [0.8, 0.9, 0.95]
     # Schools would buy other potatoes, often from the same few companies. Judgment.
     sales_kept_on_exit: [0.1, 0.4, 0.7]
     formulas:
@@ -109,7 +161,8 @@ product_groups:
 sources: [schools2026, schoolsria, sfps, cnlabels, sna2013, fdc, fns2024, oews2025, osufic, fsanz2026, canada2022, rcm2015, alm2024, fop, gras]
 notes:
   - "A proposal, not a law. Months are counted from the day it was proposed. Companies may wait for a final rule, which would leave less time."
-  - "New ovens or other equipment to replace fryers are not included, because no public cost was found. The 723 labeled breaded and fried products come from 54 plants, so each $1 million a plant spends would add up to $54 million."
+  - "Fried foods are assumed to be replaced by other foods, not made another way. Their cost is lost profit, which depends on how much of the business the same companies keep. Those shares are judgments."
+  - "If food makers need new equipment to sell schools more grilled or roasted food, or to bread food without frying, that cost is not included."
   - "Counts of grain foods and main dishes come from USDA's product file and its list of Child Nutrition labels. Counts of fries, chips and frozen desserts are judgments."
   - "School spending by type of food is from 2009-10, raised by the change in consumer prices. What schools buy has changed since."
   - "Juice, meat portions, weekly sugar limits and sugar-free drinks are left out. They change what schools buy, and give few companies a reason to change a recipe."

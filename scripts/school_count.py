@@ -35,6 +35,11 @@ REFINED = (r"enriched|\bwheat flour|\bdurum flour|semolina|white rice|bleached|\
 BREADED = (r"bread(?:ed|ing)|batter|\bfried|crispy|crunchy|tempura|nugget|corn ?dog|fritter|taquito|egg ?roll|popcorn|"
            r"chicken fries")
 NOT_BREADED = r"un-?breaded|grill|garlic bread|french bread|flatbread|wrapped precook|pancake"
+# Later entries win, so a chicken corn dog counts as a corn dog.
+BREADED_KINDS = {"Beef and pork": r"\bbeef|\bpork|\bham\b", "Fish": "fish|pollock|cod|haddock|salmon|tilapia|shrimp",
+                 "Corn dogs and egg rolls": r"corn ?dog|egg ?roll|taquito"}
+PLAIN_MEATS = {"Chicken, turkey and other": "chicken|turkey", "Beef and pork": r"\bbeef|\bpork|\bham\b",
+               "Fish": BREADED_KINDS["Fish"], "Corn dogs and egg rolls": "chicken|turkey|beef|pork"}
 KINDS = {"Muffins": "muffin", "Cookies, brownies and cakes": "cookie|brownie|cake", "Toaster pastries": "toaster|pop-?tart",
          "Sweet rolls, pastries and doughnuts": "cinnamon|danish|donut|bun.*glaz|breakfast bun|honey bun|churro|croissant|pastr|strudel|cinn",
          "Pancakes, waffles and French toast": "pancake|french toast|waffle", "Bars and granola": r"\bbars?\b|granola",
@@ -109,6 +114,17 @@ def labels(path: str, t: pd.DataFrame) -> None:
         plants = v.loc[rows, find("Est")].astype(str).str.split(r"[,;\n]").explode().str.strip().nunique()
         print(f"  {label}: {rows.sum():,} from {maker[rows].nunique()} companies and {plants} plants, "
               f"{len(same) / rows.sum():.2f} distinct names per label")
+    # Breaded foods by kind, and whether the same company also has a label for the same meat with no breading or grain.
+    makers, plain = maker.map(short), ~fried & ~grain
+    kind = pd.Series("Chicken, turkey and other", index=v.index)
+    for label, words in BREADED_KINDS.items():
+        kind[name.str.contains(words)] = label
+    print("\nBreaded or fried, by kind:")
+    for label in kind[fried].unique():
+        meat = name.str.contains(PLAIN_MEATS[label])
+        same = makers[fried & (kind == label)].isin(set(makers[plain & meat]))
+        print(f"  {label}: {len(same):,} labels from {makers[same.index].nunique()} companies. "
+              f"Held by companies that also sell that meat unbreaded: {same.mean():.0%}")
     listed = {short(x) for x in t["brand_owner"].dropna()}
     print(f"Share of labels held by companies that list school products in USDA's file: {maker.map(short).isin(listed).mean():.0%}")
 
