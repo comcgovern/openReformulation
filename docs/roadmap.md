@@ -24,6 +24,7 @@ Last reviewed December 2026. Items marked **tested** were checked with data or a
 - **General settings for any ban** tested on eight ingredients that are not dyes, and sales per product corrected. [How](methodology.md#settings-for-any-ban)
 - **A preservative ban,** the first with a mix of easy and hard changes. [Results](methodology.md#testing-the-model-on-preservatives)
 - **A ban on nitrites in cured meat,** the first case about food safety. It is theoretical. Some products can now be set as impossible to make safely. [Results](methodology.md#testing-the-model-on-nitrites)
+- **Foods with meat,** which FDA's count leaves out, added to the count of products. Meat sold to restaurants and store delis added to the nitrite cases. [How](methodology.md#fdas-count-leaves-out-meat)
 - **A test against Canada's label rule.** [Results](methodology.md#testing-the-model-on-canada)
 
 ## Do first
@@ -52,10 +53,10 @@ Prices and pay come from public sources. Most of the hours do not, because no pu
 
 The model now [estimates how many](methodology.md#products-that-cannot-meet-a-limit), from how many similar products meet the limit today and what happened in Chile, Mexico, South Africa and the UK. FDA's draft sodium limits stay mostly within reach. Profit that competitors win is now left out of the total and shown separately. Tighter ones cost much more. What is left:
 
-- **Find what shoppers do when a law removes products.** The split between competitors and the industry comes from studies of empty shelves. A Dutch study of a store that cut its range suggests less is lost when most rivals stay. The share should also rise when most of a food goes. For sodium limits 20% below FDA's draft, it moves the estimate from $2.6B to $5.6B
+- **Find what shoppers do when a law removes products.** The split between competitors and the industry comes from studies of empty shelves. A Dutch study of a store that cut its range suggests less is lost when most rivals stay. The share should also rise when most of a food goes. For sodium limits 20% below FDA's draft, it moves the estimate from $2.9B to $6.3B
 - **Test the multiple on more strict laws.** Only South Africa's ban on sale and the UK's tax gave a strong reason to change. The rule misses by 29 points on a typical food, barely better than a flat share. A study that follows the same products over time would help
 - Find how far saturated fat can fall. Chile gives little to go on
-- **Find how many cured meats could be made safely without nitrite.** The model uses judgments. Going from none to half moves the one-time cost of a full ban from $0.9B to $1.9B. In France, 14% of newer dry sausages and 29% of newer cooked hams list no added nitrite
+- **Find how many cured meats could be made safely without nitrite.** The model uses judgments. Going from none to half moves the one-time cost of a full ban from $1.1B to $2.9B. In France, 14% of newer dry sausages and 29% of newer cooked hams list no added nitrite
 - Find safe minimums for salt by food
 - Use the same rule for front-of-package labels, which now rule out a recipe change only where fewer than 1 in 20 products avoid the label
 
@@ -89,14 +90,15 @@ The model now [reports costs for four sizes of company](methodology.md#cost-by-c
 | How uneven sales are | From household goods in 2006 to 2015. Moves the ban and limit results by about 30% to 60% either way | Food-only sales data |
 | Work shared across similar products | A judgment. Moves the dye estimate by about a fifth either way | Company or consultant accounts of real projects |
 | Kind of ingredient change | Three levels, chosen by the user, or a mix. The shares in a mix are a judgment. Moves the dye estimate from $0.5B to $1.9B. [Evidence](methodology.md#how-hard-a-change-is) | A checklist: does it affect texture, safety, shelf life, taste or color? |
-| Product counts | Store data suggest 641,000 packaged foods, not 322,000. That would raise the ultra-processed label from $2.3B to $4.0B. For dyes and eight other ingredients, though, FDA's count came closer | Shares of store products affected by each kind of rule |
-| Meat | [FDA's count leaves it out](methodology.md#fdas-count-leaves-out-meat). As many as 40,000 products may be missing from the sodium and ultra-processed estimates, and some from the preservative ban | Adding USDA-regulated products to the count, by type of food |
-| Yearly cost of curing without nitrite | Pieced together from a few prices. From 3% to 18% of sales. Moves the yearly cost of a full ban from $0.9B to $1.4B | Bulk prices for celery powder and other replacements, and how much more food is thrown out |
+| Product counts | Store data suggest 660,000 packaged foods, not 362,000. That would raise the ultra-processed label from $2.5B to $4.1B. For dyes and eight other ingredients, though, the lower count came closer | Shares of store products affected by each kind of rule |
+| Foods with meat | [FDA's count leaves them out](methodology.md#fdas-count-leaves-out-meat). The model adds 40,000, from 28,000 to 68,000 | A recent store count without fresh meat |
+| Cured meat sold to restaurants | [Sales are pieced together](methodology.md#restaurants-and-store-delis), from $5B to $11B. The number of products is a judgment, from 2,200 to 8,800 | A distributor's or trade group's count of products |
+| Yearly cost of curing without nitrite | Pieced together from a few prices. From 3% to 18% of sales. At 6% or 12.5% for cured meat, a full ban costs $1.3B or $2.5B a year | Bulk prices for celery powder and other replacements, and how much more food is thrown out |
 | Sales per product, for laws without their own store data | Typical error of about 40% for eight ingredients. How much store data miss is a guess: 15%, from 0% to 33% | Store sales for more ingredients |
 | How companies respond to state laws | Depends on the cost of a separate version, which is a judgment | Accounts from companies that sell state versions |
 | Sales kept after dropping a product | From peanut butter. Moves the dye estimate by 16% to 19% either way | The same study for other foods |
 | Profit that competitors win | From studies of empty shelves. Moves the dye estimate by about 10% either way, and tight limits far more | Sales after a product was banned or recalled |
-| Sales lost to an ultra-processed label | No study of real sales. Moves the one-time cost from $1.8B to $3.5B | A study of real purchases |
+| Sales lost to an ultra-processed label | No study of real sales. Moves the one-time cost from $2.1B to $3.9B | A study of real purchases |
 | Which foods could avoid that label | A rule of thumb: at least 1 in 20 products does today | Food science evidence by food |
 | School product counts | Mostly judgments | Published district bids and state contracts |
 | Size of each brand owner | Ranked by number of products, which is only loosely tied to sales. Dyes are corrected with loan records, which moved the estimate by 7%. Other laws are not | Loan or store records for more brand owners |
@@ -120,7 +122,7 @@ The reported ranges cover some of these, but not the kind of change, the count o
 2. **What reformulation actually cost, after the fact.** Trans fat, UK salt and sugar targets, Chile, Mexico and Canada are the best places to look. A review of 28 rules, many of them on pollution and worker safety, found total costs were [overestimated for 14 and underestimated for 3](https://econpapers.repec.org/RePEc:wly:jpamgt:v:19:y:2000:i:2:p:297-322).
 3. **Food safety.** Salt, sugar and preservatives keep food safe. Removing them can require new safety testing, shorter shelf life or refrigeration. The [nitrite case](methodology.md#testing-the-model-on-nitrites) now counts this roughly. Sodium does not yet.
 4. **Lost sales when taste changes.** [One study](https://www.ftc.gov/system/files/ftc_gov/pdf/lee-product-reformulation-a-suitable-substitute.pdf) found little change in sales after most recipe changes, but companies chose those changes. Evidence on forced ones is missing. For nitrite in bacon, USDA's [1970s studies](methodology.md#what-older-studies-found) put hog farmers' lost sales at about $3B in today's dollars.
-5. **Restaurants, cafeterias and store bakeries,** which RTI leaves out. No cost per recipe was found. For cured meat, factories ship more than twice what the model counts.
+5. **Restaurants, cafeterias and store bakeries,** which RTI leaves out. No cost per recipe was found. Only the nitrite cases count meat made for restaurants.
 6. **Imports and ingredient suppliers.** Suppliers of a banned ingredient lose sales, and sellers of its replacement gain.
 7. **Shortages when a whole industry changes at once,** in ingredients, laboratories and staff. One comment on the trans fat ban said replacement oils would need [at least three years](https://www.govinfo.gov/content/pkg/FR-2015-06-17/html/2015-14883.htm) to scale up.
 

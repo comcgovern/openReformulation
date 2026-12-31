@@ -3,6 +3,7 @@ import numpy as np
 import pytest
 
 from reformcost import Policy, costs, estimate, load_policy, products, sensitivity
+from reformcost.costs import products_on_market
 from reformcost.params import load
 from reformcost.upf import READINGS, change_needed, could_be_healthy, find_triggers, is_upf, single_ingredient
 
@@ -73,9 +74,11 @@ def test_share_covered_is_near_outside_estimates():
     assert shares["additives"] < shares["spices_exempt"] < shares["as_written"] < 0.85
 
 
-def test_counts_scale_to_fda_total():
+def test_counts_scale_to_the_total():
     table = products.from_definition("every_product")
-    assert table["upcs"].sum() == pytest.approx(sum(v["upcs"] for v in load()["categories"]["values"].values()))
+    assert table["upcs"].sum() == pytest.approx(322_326 + 40_000)
+    assert table["meat_upcs"].sum() == pytest.approx(40_000)
+    assert products.from_definition("every_product", covers_meat=False)["upcs"].sum() == pytest.approx(322_326)
     assert not table["can_change"].any()
     drafted = products.from_definition("as_written")
     assert drafted["labeled"].between(0, 1).all()
@@ -98,12 +101,12 @@ def test_total_adds_up(upf):
     d = result.draws
     assert np.allclose(d["total"], d[["reformulation", "labeling", "checking", "lost_products"]].sum(axis=1))
     assert result.by_response["share_of_products"].sum() == pytest.approx(1)
-    assert result.counts["upcs"] <= sum(v["upcs"] for v in load()["categories"]["values"].values())
+    assert result.counts["upcs"] <= sum(products_on_market().values())
 
 
 def test_checking_covers_products_without_a_label(upf):
     with_, without = estimate(upf), estimate(upf.with_(check_every_product=False))
-    everything = sum(v["upcs"] for v in load()["categories"]["values"].values())
+    everything = sum(products_on_market().values())
     assert with_.draws["checking"].mean() == pytest.approx(everything * np.mean([376, 1500, 3084]), rel=0.02)
     assert np.allclose(with_.draws["total"] - with_.draws["checking"], without.draws["total"])
 

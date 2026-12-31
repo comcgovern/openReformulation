@@ -12,6 +12,7 @@ still in the wrong group. It prints counts only, with no product or company name
 """
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 
@@ -39,6 +40,7 @@ MIXED = (r"kit|lunch|snack ?(?:tray|pack|box)|cheese|cracker|sandwich|pizza|soup
          r"|patties|pinwheel")
 MIXED_GROUP = r"Soup|Chili|Pizza|Subs|Entrees|Crackers|Tea|Meals"
 MIXED_INGREDIENTS = r"enriched (?:wheat )?flour|cultured (?:pasteurized )?(?:part-skim |skim )?milk|pasteurized (?:cultured )?milk"
+BULK = 4  # pounds. Bigger packs of cured meat are for restaurants, schools and other kitchens.
 TYPES = {  # for the share of each food that uses nitrite. The first match wins.
     "Jerky and meat sticks": JERKY,
     "Bacon": r"\bbacon\b",
@@ -51,7 +53,8 @@ TYPES = {  # for the share of each food that uses nitrite. The first match wins.
 def load(folder: str) -> pd.DataFrame:
     import polars as pl  # only needed to read the files
 
-    columns = ["fdc_id", "gtin_upc", "brand_owner", "ingredients", "branded_food_category", "available_date", "market_country"]
+    columns = ["fdc_id", "gtin_upc", "brand_owner", "ingredients", "branded_food_category", "available_date", "market_country",
+               "package_weight"]
     names = pl.read_csv(Path(folder) / "food.csv", infer_schema=False, columns=["fdc_id", "description"])
     return (
         pl.read_csv(Path(folder) / "branded_food.csv", infer_schema=False, columns=columns)
@@ -64,6 +67,15 @@ def load(folder: str) -> pd.DataFrame:
                       ing=pl.col("ingredients").str.to_lowercase(), group=pl.col("branded_food_category").fill_null(""))
         .sort("fdc_id").to_pandas()
     )
+
+
+def pounds(weight: str | None) -> float:
+    """Weight of a package in pounds, from text such as "15 LBR" or "16 oz/454 g". NaN if it cannot be read."""
+    found = re.match(r"\s*(\d+(?:\.\d+)?)\s*([a-z]+)", str(weight or "").lower())
+    if not found:
+        return float("nan")
+    unit = next((per for start, per in (("oz", 1 / 16), ("onz", 1 / 16), ("lb", 1), ("kg", 2.2046), ("g", 1 / 453.6)) if found[2].startswith(start)), None)
+    return float(found[1]) * unit if unit else float("nan")
 
 
 def sort_products(t: pd.DataFrame) -> pd.DataFrame:
@@ -96,8 +108,10 @@ def main(folder: str) -> None:
     t = sort_products(load(folder))
     for title, hit in (("Added nitrite", t["added"]), ("Any source", t["added"] | t["vegetable"])):
         some = t[hit].assign(company=lambda d: d["brand_owner"].fillna("").map(company_name), formula=lambda d: d["ing"].map(formula_key))
+        big = some[some["kind"].eq("cured") & (some["package_weight"].map(pounds) >= BULK)]
         family = some.drop_duplicates(["company", "group", "formula"]).groupby(["company", "group"]).size().mean()
         print(f"{title}: {some.groupby('kind').size().to_dict()}, {family:.1f} recipes per company and food group")
+        print(f"  Cured meat in packs of {BULK} pounds or more: {len(big)}, with {big.drop_duplicates(['company', 'formula']).shape[0] / len(big):.2f} recipes per product")
     left, rows = t["meat"].copy(), {}
     for food, words in TYPES.items():
         these = left & t["name"].str.contains(words)

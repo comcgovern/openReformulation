@@ -101,27 +101,33 @@ def label_cost(kind: str, dollar_year: int, front: bool = False) -> tuple[float,
     return tuple(inflate(p[k], p["dollar_year"], dollar_year) for k in ("low", "value", "high"))
 
 
+def products_on_market(meat: bool = True) -> dict[str, float]:
+    """Products on the US market in each category: FDA's count, plus the meat foods that it leaves out."""
+    more = load()["meat_foods"]["products"]
+    return {c: v["upcs"] + (more.get(c, 0) if meat else 0) for c, v in load()["categories"]["values"].items()}
+
+
 def sales_per_upc(category: str, dollar_year: int, retail: float | None = None) -> float:
     """Average annual manufacturer sales of one product.
 
     `retail` is yearly retail sales per product where known. Otherwise store sales in the
-    group of categories are divided by FDA's count of products. Store data miss some
+    group of categories are divided by the count of products. Store data miss some
     sales, so the engine then raises the result by `store_gap`.
     """
     p = load()["exit"]
     if retail is None:
-        upcs = {c: v["upcs"] for c, v in load()["categories"]["values"].items()}
+        upcs = products_on_market()
         group = next(g for g in p["retail_sales"]["groups"] if category in g["categories"])
         retail = group["sales"] * 1e6 / sum(upcs[c] for c in group["categories"])
     return inflate(retail * p["manufacturer_share"]["value"], p["retail_sales"]["dollar_year"], dollar_year)
 
 
 def store_count_ratio(category: str) -> float:
-    """Products with store sales in 2025, as a multiple of FDA's count."""
-    values = load()["categories"]["values"]
+    """Products with store sales in 2025, as a multiple of the count from FDA and USDA."""
+    upcs = products_on_market()
     for group in load()["store_counts"]["groups"]:
         if category in group["categories"]:
-            return group["products"] / sum(values[c]["upcs"] for c in group["categories"])
+            return group["products"] / sum(upcs[c] for c in group["categories"])
     return 1.0
 
 

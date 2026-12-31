@@ -13,7 +13,7 @@ already_banned: [red_3]
 market_share: 0.0052
 # The next three are taken from the H.R. 5027 scenario, which covers nearly the same products.
 ongoing_cost_share: [0.015, 0.035, 0.07]
-count_adjustment: [0.70, 0.79, 0.86]
+count_adjustment: [0.68, 0.77, 0.84]
 file_mix: true
 retail_sales_per_upc:
   Confectionary/Dessert/Sweeteners and Sugars: 930000

@@ -35,10 +35,10 @@ def main() -> None:
         print("label_shift is profit labeled products lose over their lives, mostly to unlabeled rivals. It is not in the total.\n")
     if not policy.has_own_counts:
         print("By count of products on the market, one-time cost:")
-        for label, counts in (("FDA's count (used above)", "fda"), ("Store data, 2025", "store")):
+        for label, counts in ((f"FDA's count{' plus meat foods' if policy.covers_meat else ''} (used above)", "fda"), ("Store data, 2025", "store")):
             found = estimate(policy, args.baseline, args.dollars, method=args.method, product_counts=counts)
             cost = found.summary().loc["total"] / 1e6
-            print(f"  {label:26}{found.counts['upcs']:>9,.0f} affected   {cost['median']:>8,.0f}   ({cost['p5']:,.0f} to {cost['p95']:,.0f})")
+            print(f"  {label:43}{found.counts['upcs']:>9,.0f} affected   {cost['median']:>8,.0f}   ({cost['p5']:,.0f} to {cost['p95']:,.0f})")
         print()
     table = result.by_group.copy()
     table[["reformulation", "labeling", "checking", "lost_products", "won_by_rivals", "total", "ongoing", "sales_per_product", "breakeven_sales"]] /= 1e6

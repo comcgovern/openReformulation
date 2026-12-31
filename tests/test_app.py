@@ -36,10 +36,21 @@ def test_step_editor_shows_only_with_the_expanded_method():
 
 def test_warning_option_adds_a_response():
     app = AppTest.from_file(APP, default_timeout=30).run()
-    app.sidebar.checkbox[0].check().run()
+    next(c for c in app.sidebar.checkbox if c.label == "Companies may add a warning instead").check().run()
     assert not app.exception
     assert [s.label for s in app.sidebar.slider] == [
         "Months to comply", "Recipe work rushed into the last year (%)", "Sales lost to the warning (%)"]
+
+
+def test_meat_switch_changes_the_count():
+    app = AppTest.from_file(APP, default_timeout=60).run()
+    scenarios = app.sidebar.selectbox[0]
+    scenarios.select(next(s for s in scenarios.options if "10913" in s)).run()
+    affected = lambda: next(m.value for m in app.metric if m.label == "Products affected")
+    before = affected()
+    next(c for c in app.sidebar.checkbox if c.label.startswith("Covers meat")).uncheck().run()
+    assert not app.exception
+    assert int(affected().replace(",", "")) < int(before.replace(",", ""))
 
 
 def test_second_law_shows_the_overlap():

@@ -81,6 +81,8 @@ class Policy:
     # name, category, optional size, baseline ("incremental" or "voluntary") and
     # `formulas`: named factors, each [low, central, high], multiplied together.
     # Optional `role` replaces ingredient_role for that group.
+    # Optional `recipes_per_product`, [low, central, high], replaces the general figure, for example where one recipe
+    # is sold in many pack sizes. `formulas` then multiplies up to products, not recipes.
     # Optional `sales_kept_on_exit`, [low, central, high]: see exit in parameters.yaml.
     # Optional `cannot_change`, [low, central, high]: the share of the group's products that no recipe change
     # can bring into line, for example because the food would not be safe. They are dropped. Needs `annual_sales`.
@@ -125,6 +127,8 @@ class Policy:
     # change late, but nothing shows that the work started late or cost more. Expanded method only.
     rushed_recipe_share: float = 0.0
     label_change: bool = True
+    # Whether the law reaches foods with meat or poultry in them, which USDA regulates and FDA's count leaves out.
+    covers_meat: bool = True
     # Recipes a company changes together: similar products under the same rule, which share some of the work.
     # None works it out from USDA's file for bans and limits. It is 1, no sharing, for anything else.
     formulas_per_family: float | None = None
@@ -166,6 +170,9 @@ class Policy:
         for group in self.product_groups:
             if group.get("role", self.ingredient_role) not in costs.ROLES:
                 raise ValueError(f"role must be one of {costs.ROLES}")
+            recipes = group.get("recipes_per_product")
+            if recipes is not None and not (len(recipes) == 3 and 0 < recipes[0] <= recipes[1] <= recipes[2] <= 1):
+                raise ValueError("recipes_per_product must be [low, central, high], above 0 and up to 1")
             if group.get("cannot_change") and "annual_sales" not in group:
                 raise ValueError("cannot_change needs annual_sales, since those products are dropped")
         if not 0 <= self.equipment_per_recipe < float("inf"):
@@ -203,7 +210,7 @@ class Policy:
         """Products on this market for each product on the US market."""
         if self.products_on_market is None:
             return 1.0
-        return self.products_on_market / sum(v["upcs"] for v in load()["categories"]["values"].values())
+        return self.products_on_market / sum(costs.products_on_market(self.covers_meat).values())
 
     @property
     def has_own_counts(self) -> bool:
@@ -347,7 +354,7 @@ def _bounds(p: dict[str, float]) -> tuple[float, float, float]:
 
 def _groups(policy: Policy, baseline: str, dollar_year: int, rng: np.random.Generator, n: int,
             followed: np.ndarray | None = None, product_counts: str = "fda", store_gap: float | np.ndarray = 1.0,
-            technical_limits: bool = False):
+            technical_limits: bool = False, meat_seed: int = 0):
     """Yield (name, category, role, size, private-label share, UPCs, formulas, mean sales per UPC,
     yearly cost share, sales kept on exit, whether a recipe change could work, share of rival products labeled).
 
@@ -364,9 +371,13 @@ def _groups(policy: Policy, baseline: str, dollar_year: int, rng: np.random.Gene
             factors = group["formulas"] | group.get("annual_sales", {})
             drawn = {name: _triangular(rng, tuple(bounds), n) for name, bounds in factors.items()}
             formulas = np.prod([drawn[name] for name in group["formulas"]], axis=0)
+            recipes = per_upc
+            if "recipes_per_product" in group:
+                recipes = _triangular(rng, tuple(group["recipes_per_product"]), n)
+                formulas = formulas * recipes
             sales = None
             if "annual_sales" in group:
-                sales = np.prod([drawn[name] for name in group["annual_sales"]], axis=0) / (formulas / per_upc)
+                sales = np.prod([drawn[name] for name in group["annual_sales"]], axis=0) / (formulas / recipes)
             private = group.get("private_label_share", p["labeling"]["private_label_share"]["value"])
             cannot = np.zeros(n)
             if technical_limits and group.get("cannot_change"):
@@ -375,44 +386,53 @@ def _groups(policy: Policy, baseline: str, dollar_year: int, rng: np.random.Gene
             for can, part in ((True, 1 - cannot), (False, np.maximum(cannot, 1e-9))):
                 if can or cannot.any():
                     yield (group["name"], group["category"], group.get("role", policy.ingredient_role), group.get("size"),
-                           private, formulas * part / per_upc, formulas * part, sales, group.get("ongoing_cost_share"),
+                           private, formulas * part / recipes, formulas * part, sales, group.get("ongoing_cost_share"),
                            group.get("sales_kept_on_exit"), can, 0.0, None, None)
         return
     ban = policy.substances and not policy.limits
     share = _triangular(rng, policy.count_adjustment or _bounds(p["ban_count_uncertainty" if ban else "prevalence_uncertainty"]), n)
     if policy.definition:
-        table = products.from_definition(policy.definition)
-        table = table.assign(upcs=table["upcs"] * policy.count_scale)
+        table = products.from_definition(policy.definition, policy.covers_meat)
+        table = table.assign(upcs=table["upcs"] * policy.count_scale, meat_upcs=table["meat_upcs"] * policy.count_scale)
         if policy.ingredient_role != BY_CUT:
             table = table.assign(role=policy.ingredient_role)
     elif policy.limits:
-        table = products.from_limits(policy.active_limits, policy.substances, policy.already_banned, policy.ban_role)
+        table = products.from_limits(policy.active_limits, policy.substances, policy.already_banned, policy.ban_role, policy.covers_meat)
         if policy.ingredient_role != BY_CUT:
             table = table.assign(role=policy.ingredient_role)
     else:
-        table = products.from_ingredients(policy.substances, policy.already_banned, file_mix=policy.file_mix)
+        table = products.from_ingredients(policy.substances, policy.already_banned, file_mix=policy.file_mix,
+                                          covers_meat=policy.covers_meat)
         table = table.assign(role=policy.ingredient_role)
         if policy.role_mix:
-            columns = ["upcs", "share_of_category", *products.EXPANDED_SIZES]
+            columns = ["upcs", "meat_upcs", "share_of_category", *products.EXPANDED_SIZES]
             table = pd.concat([table.assign(role=role, **{c: table[c] * part for c in columns})
                                for role, part in policy.role_mix.items() if part > 0], ignore_index=True)
     everyone = table
     if baseline == "incremental":  # there are no pledge data for nutrients
         table = table[~table["pledged"]]
     in_category = table.groupby("category")["share_of_category"].sum()
+    # How many meat foods there are is less certain than the rest. A draw of its own, so that adding it leaves every
+    # other figure as it was. Counts set from store data already include meat, and Health Canada's covers all food.
+    meat, fda, every = np.ones(n), costs.products_on_market(meat=False), costs.products_on_market()
+    if policy.covers_meat and not policy.retail_sales_per_upc and policy.products_on_market is None:
+        count = p["meat_foods"]["count"]
+        meat = _triangular(np.random.default_rng([meat_seed, 9]), _bounds(count), n) / count["value"]
     if not policy.definition:
         table = table.assign(can_change=True, labeled=table["category"].map(in_category).astype(float))
     for (category, role, can_change), rows in table.groupby(["category", "role", "can_change"]):
         upcs = rows["upcs"].sum()
         private = rows.loc[rows["private_label"], "upcs"].sum() / upcs
+        in_meat = rows["meat_upcs"].sum() / upcs
         retail = None
         if policy.retail_sales_per_upc:
             retail = policy.retail_sales_per_upc.get(category, policy.retail_sales_per_upc["default"])
         sales = np.full(n, costs.sales_per_upc(category, dollar_year, retail) * policy.market_size / policy.count_scale)
         if retail is None:
-            sales = sales * store_gap
+            # Total sales are known better than the count, so more meat foods means that each sells less.
+            sales = sales * store_gap * every[category] / (fda[category] + (every[category] - fda[category]) * meat)
         # No more products can be affected than there are.
-        upcs = upcs * (np.minimum(share, 1 / in_category[category]) if policy.definition else share)
+        upcs = upcs * (np.minimum(share, 1 / in_category[category]) if policy.definition else share) * (1 - in_meat + in_meat * meat)
         labeled = np.average(rows["labeled"], weights=rows["upcs"])
         makers = products.maker_mix(rows, costs.size_shares(split_medium=True))
         # Store sales per affected product already reflect who makes them, pledged products included.
@@ -464,7 +484,7 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
     fixed holds an uncertain input at one value, to test how much it matters: {"loss_multiple": 0.25}.
     See FIXABLE for the names.
 
-    product_counts="fda" uses FDA's count of products on the market. "store" uses a count from 2025
+    product_counts="fda" uses FDA's count of products on the market, plus USDA's for meat. "store" uses a count from 2025
     store data, about twice as high, with the same total sales and the same share of products
     affected. Policies with their own counts accept only "fda" (see has_own_counts).
 
@@ -579,7 +599,7 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
 
     parts = []
     for name, category, role, size, private, upcs, formulas, sales, own_share, own_kept, can_change, labeled, makers, sold_by in _groups(
-            policy, baseline, dollar_year, rng, draws, followed, product_counts, store_gap, "technical_limits" in active):
+            policy, baseline, dollar_year, rng, draws, followed, product_counts, store_gap, "technical_limits" in active, seed):
         # Cost per formula at each firm size, smallest first.
         on_market = {size: 1.0} if size else costs.size_shares(split_medium="firm_sizes" in active)
         shares = measured = on_market
@@ -709,7 +729,7 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
                             load()["front_label"]["checking"]["dollar_year"], dollar_year) for k in ("low", "value", "high")), draws)
         for part in parts:  # products that need no label are checked too, and counted with their category
             covered = sum(other["upcs"] for other in parts if other["group"] == part["group"])
-            checked = load()["categories"]["values"][part["group"]]["upcs"] * policy.count_scale
+            checked = costs.products_on_market(policy.covers_meat)[part["group"]] * policy.count_scale
             if product_counts == "store":
                 checked *= costs.store_count_ratio(part["group"])
             checking = check * checked * part["upcs"] / covered
@@ -753,10 +773,10 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
         if pieces := [part["by_size"][size] for part in parts if size in part["by_size"]]:
             size_draws[size] = add_up(pieces, ("upcs", "sales", "dropped"))
             if not policy.product_groups:
-                every = {c: sum(makers.values()) * on_market[size] for c, makers in products.market_by_maker().items()}
+                every = {c: sum(makers.values()) * on_market[size] for c, makers in products.market_by_maker(policy.covers_meat).items()}
                 if "maker_mix" in active:
                     merged = (size, "lower_medium") if size == "medium" and "lower_medium" not in on_market else (size,)
-                    every = {c: sum(makers[k] for k in merged) for c, makers in products.market_by_maker().items()}
+                    every = {c: sum(makers[k] for k in merged) for c, makers in products.market_by_maker(policy.covers_meat).items()}
                 if product_counts == "store":
                     every = {c: n * costs.store_count_ratio(c) for c, n in every.items()}
                 size_draws[size]["on_market"] = sum(every.values()) * policy.count_scale

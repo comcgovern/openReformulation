@@ -62,6 +62,7 @@ def burden(result: Result, draws: int = KEPT_DRAWS, rate: float = 0.03, years: i
 
     listed = products.nutrient_table()["company"]
     listed = listed[listed.notna()]
+    is_meat = products.nutrient_table().loc[listed.index, "meat"].to_numpy()
     owner = listed.map(order).to_numpy(dtype=int)
     row = pd.Series(np.arange(len(listed)), index=listed.index)
 
@@ -130,7 +131,7 @@ def burden(result: Result, draws: int = KEPT_DRAWS, rate: float = 0.03, years: i
     affected = (touched > 0) & kept
     if policy.check_every_product:
         checked = np.zeros((len(firms), draws))
-        np.add.at(checked, owner, counted)
+        np.add.at(checked, owner, counted & (policy.covers_meat | ~is_meat)[:, None])
         once += prices["check"][:draws] * checked * more
         affected = checked > 0
     # The same timing as Result._discounted.

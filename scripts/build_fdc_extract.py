@@ -22,7 +22,7 @@ import numpy as np
 import pandas as pd
 import polars as pl
 
-from reformcost.food_types import food_type
+from reformcost.food_types import food_type, is_meat_food
 from reformcost.ingredients import company_name, find_substances, formula_key
 from reformcost.upf import could_be_healthy, find_triggers, single_ingredient
 
@@ -172,7 +172,7 @@ def _definition(row: tuple) -> tuple[str, bool]:
 
 def nutrient_extract(release_dir: Path, products: pl.DataFrame) -> dict:
     """Write one row per product posted since 2023: food, finer type, private label,
-    dye pledge, size of company, company number where its sales are known, tracked substances, serving size, calories, four nutrients, what upf.py needs,
+    whether USDA probably regulates it, dye pledge, size of company, company number where its sales are known, tracked substances, serving size, calories, four nutrients, what upf.py needs,
     and numbers for its recipe and its family: one company's recipes in one USDA food group.
 
     A third of labels have no added sugars entry. These are filled in: zero if no sweetener
@@ -206,8 +206,6 @@ def nutrient_extract(release_dir: Path, products: pl.DataFrame) -> dict:
         .otherwise(0.0).alias("added_sugars_g"),
         pl.when((pl.col("serving") > 0) & (pl.col("serving") <= 1000)).then(pl.col("serving")).alias("serving"),
     )
-    names = pl.read_csv(release_dir / "food.csv", infer_schema=False, columns=["fdc_id", "description"])
-    t = t.join(names, on="fdc_id", how="left")
     types = [food_type(group, name) for group, name in zip(t["branded_food_category"], t["description"])]
     rows = t.select("category", "branded_food_category", "ingredients", "serving", pl.col("kcal").cast(pl.Float64, strict=False),
                     pl.col("added_sugars_g").fill_null(0), pl.col("sodium_mg").fill_null(0), pl.col("saturated_fat_g").fill_null(0)).rows()
@@ -215,7 +213,7 @@ def nutrient_extract(release_dir: Path, products: pl.DataFrame) -> dict:
         definition = list(pool.map(_definition, rows, chunksize=2000))
     out = t.select(
         pl.col("branded_food_category").alias("food"), pl.Series("type", types, dtype=pl.String), pl.col("private_label").cast(pl.Int8),
-        pl.col("dye_pledge").cast(pl.Int8), pl.col("maker"), pl.col("substances"),
+        pl.col("meat").cast(pl.Int8), pl.col("dye_pledge").cast(pl.Int8), pl.col("maker"), pl.col("substances"),
         pl.col("serving").round(1), pl.col("kcal").round(0).cast(pl.Int32, strict=False),
         pl.col("sodium_mg").fill_null(0).round(0).cast(pl.Int64), pl.col("added_sugars_g").round(1),
         pl.max_horizontal(pl.col("total").fill_null(0), "added_sugars_g").round(1).alias("total_sugars_g"),
@@ -261,7 +259,10 @@ def main() -> None:
     substances = {t: ";".join(sorted(find_substances(t))) for t in unique_text}
     keys = {t: formula_key(t) for t in unique_text}
 
+    names = pl.read_csv(args.release_dir / "food.csv", infer_schema=False, columns=["fdc_id", "description"])
+    products = products.join(names, on="fdc_id", how="left")
     products = products.with_columns(
+        pl.Series("meat", [is_meat_food(*row) for row in products.select("branded_food_category", "description", "ingredients").iter_rows()]),
         pl.Series("category", [categories[c] for c in products["branded_food_category"]]),
         pl.Series("substances", [substances[t] for t in products["ingredients"]]),
         pl.Series("formula", [keys[t] for t in products["ingredients"]]),
@@ -273,9 +274,9 @@ def main() -> None:
     products = add_company(add_maker_size(products), args.company_sizes)
 
     table = (
-        products.group_by("vintage", "category", "private_label", "dye_pledge", "maker", "substances")
+        products.group_by("vintage", "category", "meat", "private_label", "dye_pledge", "maker", "substances")
         .agg(pl.len().alias("upcs"), pl.struct("owner", "formula").n_unique().alias("formulas"))
-        .sort("vintage", "category", "private_label", "dye_pledge", "maker", "substances")
+        .sort("vintage", "category", "meat", "private_label", "dye_pledge", "maker", "substances")
     )
     table.write_csv(DATA / "fdc_prevalence.csv")
     dye_use(products, args.company_sizes).to_csv(DATA / "dye_use_by_size.csv", lineterminator="\n")

@@ -6,6 +6,7 @@ description: >-
 compliance_months: 36
 # FDA counted 322,326 products. A few kinds of food would be exempt.
 definition: every_product
+covers_meat: false  # FDA's rule does not reach food that USDA regulates
 ingredient_role: by_cut
 sources: [fop, fdc]
 notes:

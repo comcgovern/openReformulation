@@ -8,6 +8,7 @@ import streamlit as st
 from reformcost import Policy, companies, estimate, load_policy, overlap, scale_limits, sensitivity, steps
 from reformcost.engine import READING_NAMES
 from reformcost.ingredients import SUBSTANCES
+from reformcost.costs import products_on_market
 from reformcost.params import load
 from reformcost.products import DAILY_VALUES, HIGH_IN_CANADA, MOSTLY_THE_NUTRIENT, NUTRIENTS, from_definition, hardest_foods
 from reformcost.upf import READINGS
@@ -141,6 +142,11 @@ with st.sidebar:
         policy = Policy(name="Ban on " + ", ".join(LABELS[c] for c in chosen), compliance_months=24,
                         ingredient_role="minor_functional", substances=tuple(chosen), sources=("fdc", "fop", "gras"),
                         notes=("Counts include any ingredient that is already banned or being phased out.",))
+    if not policy.product_groups and policy.definition != HIGH_IN_CANADA:
+        policy = policy.with_(covers_meat=st.checkbox(
+            "Covers meat and other foods USDA regulates", value=policy.covers_meat, key=f"meat-{preset}",
+            help="FDA's count of products leaves these out, so the model adds about 40,000: packaged meat and poultry, and foods "
+                 "such as pepperoni pizza and chicken soup. Turn this off for a rule that covers only food FDA regulates."))
     months = st.slider("Months to comply", 6, 60, policy.compliance_months, key=f"months-{preset}",
                        help="Costs rise as the deadline gets shorter: from 36 months for large firms and 24 months for others.")
     roles = [r for r in ROLES if (r != "by_cut" or policy.limits or policy.definition) and (r != "mix" or policy.role_mix)]
@@ -263,10 +269,11 @@ upcs = result.counts["upcs"]
 cols[3].metric("Products affected", f"{round(upcs, -3 if upcs >= 10_000 else -1):,.0f}")
 
 if not policy.has_own_counts:
-    st.write("**How many products are on the market?** The figures above use FDA's count. Store sales data point to about twice as many "
-             "packaged foods.")
+    st.write("**How many products are on the market?** The figures above use FDA's count"
+             + (", plus about 40,000 foods with meat that USDA regulates" if policy.covers_meat else "")
+             + ". Store sales data point to almost twice as many packaged foods.")
     rows = []
-    for label, counts in (("FDA's count (used above)", "fda"), ("Store data, 2025", "store")):
+    for label, counts in (("FDA's count plus meat (used above)" if policy.covers_meat else "FDA's count (used above)", "fda"), ("Store data, 2025", "store")):
         found = run(policy, baseline, method, year, changes, counts)
         cost, yearly = found.summary().loc["total"], found.summary().loc["ongoing", "median"]
         number = found.counts["upcs"]
@@ -287,9 +294,9 @@ if ongoing["median"]:
 if policy.definition:
     pieces = result.summary()["median"]
     if policy.definition in (*READINGS, HIGH_IN_CANADA):
-        table = from_definition(policy.definition)
+        table = from_definition(policy.definition, policy.covers_meat)
         stuck = table.loc[~table["can_change"], "upcs"].sum() / table["upcs"].sum()
-        st.write(f"The label would go on **{table['upcs'].sum() / sum(v['upcs'] for v in load()['categories']['values'].values()):.0%} of packaged foods**. "
+        st.write(f"The label would go on **{table['upcs'].sum() / sum(products_on_market(policy.covers_meat).values()):.0%} of packaged foods**. "
                  f"For {stuck:.0%} of those, the model rules out a recipe change, because fewer than 1 in 20 products of "
                  "that kind avoids the label today.")
     if pieces["label_shift"]:

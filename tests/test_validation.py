@@ -120,10 +120,10 @@ def test_step_costs_fit_the_workforce():
 def test_independent_sodium_cost_against_collins():
     """Collins et al. 2019 used RTI's model for FDA's 2016 draft targets: $7.4 billion, 95% interval 3.3 to 13.6.
 
-    The targets, product counts and dollar years differ, so this only checks the order of magnitude.
+    They are in 2017 dollars. The targets and product counts differ, so this only checks the order of magnitude.
     """
     from reformcost import estimate
-    total = estimate(load_policy("sodium_targets_2024"), method="fda").summary().loc["total", "median"]
+    total = estimate(load_policy("sodium_targets_2024"), method="fda", dollar_year=2017).summary().loc["total", "median"]
     assert 3.3e9 < total < 13.6e9
 
 
@@ -242,7 +242,7 @@ def test_independent_total_sales_against_census():
 
     Census also counts sales to restaurants, sales to other food makers, and exports.
     """
-    modeled = sum(v["upcs"] * costs.sales_per_upc(c, 2022) for c, v in load()["categories"]["values"].items())
+    modeled = sum(n * costs.sales_per_upc(c, 2022) for c, n in costs.products_on_market().items())
     gap = load()["exit"]["store_gap"]
     assert 0.4 * 657e9 < modeled * gap["low"] < modeled * gap["high"] < 0.8 * 657e9
 

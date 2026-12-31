@@ -2,7 +2,7 @@
 
 Three routes:
 * `from_ingredients` screens USDA ingredient lists for restricted substances and
-  scales the affected share up to FDA's count of products on the market.
+  scales the affected share up to a count of products on the market.
 * `from_limits` does the same for limits on a nutrient, using USDA label data.
 * A policy file can instead state counts directly, for markets such as school
   meals that no open product database covers.
@@ -18,7 +18,7 @@ import numpy as np
 import pandas as pd
 
 from . import canada
-from .costs import EXPANDED_SIZES, ROLES, size_shares
+from .costs import EXPANDED_SIZES, ROLES, products_on_market, size_shares
 from .ingredients import CERTIFIED_COLORS, SUBSTANCES
 from .params import load
 from .upf import READINGS, change_needed, is_upf
@@ -33,6 +33,7 @@ def prevalence_table() -> pd.DataFrame:
     with path.open(encoding="utf-8") as handle:
         table = pd.read_csv(handle, keep_default_na=False)
     table["substances"] = [frozenset(filter(None, s.split(";"))) for s in table["substances"]]
+    table["meat"] = table["meat"].astype(bool)
     return table
 
 
@@ -80,13 +81,33 @@ def _dye_weights(products: pd.DataFrame, dyed: np.ndarray, count: np.ndarray, ke
     return count * share * np.where(moves, total["before"] / total["after"], 1.0)
 
 
-@lru_cache(maxsize=1)
-def market_by_maker() -> dict[str, dict[str, float]]:
-    """FDA's count of products on the market in each category, by size of company."""
+def _stands_for(table: pd.DataFrame, listed: pd.Series | None = None) -> np.ndarray:
+    """Products on the market that each row of USDA's file stands for.
+
+    FDA's count leaves out meat foods, which USDA regulates, so those have a count of their own. `listed` is
+    the number of products in each row, one if not given.
+    """
+    listed = pd.Series(1, index=table.index) if listed is None else listed
+    fda, every = products_on_market(meat=False), products_on_market()
+    category, meat = table["category"].astype(str), table["meat"].to_numpy(dtype=bool)
+    universe = np.where(meat, category.map({c: every[c] - fda[c] for c in fda}), category.map(fda)).astype(float)
+    return listed.to_numpy(dtype=float) * universe / listed.groupby([category, table["meat"]]).transform("sum").to_numpy(dtype=float)
+
+
+def _share_of_category(out: pd.DataFrame, covers_meat: bool) -> pd.Series:
+    # astype(float): with no matches, some pandas versions return the lookup as text.
+    return out["upcs"].astype(float) / out["category"].map(products_on_market(covers_meat)).astype(float)
+
+
+@lru_cache(maxsize=2)
+def market_by_maker(covers_meat: bool = True) -> dict[str, dict[str, float]]:
+    """Products on the market in each category, by size of company."""
     table = prevalence_table()
-    counts = _count_makers(table[table["vintage"] == "2023+"], ["category"], "upcs").set_index("category")
-    return {c: {k: v["upcs"] * share for k, share in maker_mix(counts.loc[[c]], size_shares(split_medium=True)).items()}
-            for c, v in load()["categories"]["values"].items()}
+    table = table[table["vintage"] == "2023+"]
+    table = table.assign(weight=_stands_for(table, table["upcs"]))[covers_meat | ~table["meat"]]
+    counts = _count_makers(table, ["category"], "weight").set_index("category")
+    return {c: {k: n * share for k, share in maker_mix(counts.loc[[c]], size_shares(split_medium=True)).items()}
+            for c, n in products_on_market(covers_meat).items()}
 
 
 def _count_makers(products: pd.DataFrame, keys: list[str], upcs: str | None = None) -> pd.DataFrame:
@@ -103,11 +124,11 @@ def _targets(substances: Iterable[str], already_banned: Iterable[str]) -> frozen
 
 
 def from_ingredients(substances: Iterable[str], already_banned: Iterable[str] = (),
-                     vintage: str = "2023+", file_mix: bool = False) -> pd.DataFrame:
+                     vintage: str = "2023+", file_mix: bool = False, covers_meat: bool = True) -> pd.DataFrame:
     """Affected UPCs by category, split by private label and voluntary pledge.
 
     With `file_mix`, the total stays the same but is spread across categories the way the
-    affected products are in USDA's file. FDA's counts give candy and desserts more weight
+    affected products are in USDA's file. Counts of all products give candy and desserts more weight
     than store data on dyed products support.
     """
     targets = _targets(substances, already_banned)
@@ -116,8 +137,7 @@ def from_ingredients(substances: Iterable[str], already_banned: Iterable[str] = 
     table = table[table["vintage"] == vintage]
     if table.empty:
         raise ValueError(f"No data for vintage {vintage!r}")
-    totals = table.groupby("category")["upcs"].sum()
-    universe = pd.Series({c: v["upcs"] for c, v in load()["categories"]["values"].items()})
+    table = table.assign(listed=table["upcs"], upcs=_stands_for(table, table["upcs"]))[covers_meat | ~table["meat"]]
 
     hits = table[[bool(s & targets) for s in table["substances"]]].copy()
     # A pledge to drop certified colors is baseline only if nothing else restricted remains.
@@ -126,13 +146,12 @@ def from_ingredients(substances: Iterable[str], already_banned: Iterable[str] = 
     keys = ["category", "private_label", "pledged"]
     dyed = np.array([bool(s & targets & DYES) for s in hits["substances"]], dtype=bool)
     hits["by_size"] = _dye_weights(hits, dyed, hits["upcs"].to_numpy(dtype=float), keys)
-    out = hits.groupby(keys, as_index=False)["upcs"].sum().merge(_count_makers(hits, keys, "by_size"), on=keys)
-    # astype(float): with no matches, some pandas versions return the lookup as text.
-    out["share_of_category"] = out["upcs"] / out["category"].map(totals).astype(float)
-    listed = out["upcs"]
-    out["upcs"] = out["share_of_category"] * out["category"].map(universe).astype(float)
+    hits["meat_upcs"] = hits["upcs"] * hits["meat"]
+    out = hits.groupby(keys, as_index=False)[["upcs", "meat_upcs", "listed"]].sum().merge(_count_makers(hits, keys, "by_size"), on=keys)
+    out["share_of_category"] = _share_of_category(out, covers_meat)
     if file_mix and len(out):
-        out["upcs"] = listed / listed.sum() * out["upcs"].sum()
+        out["upcs"] = out["listed"] / out["listed"].sum() * out["upcs"].sum()
+        out["meat_upcs"] = 0.0  # not known once the products are spread again
     return out
 
 
@@ -170,6 +189,8 @@ def nutrient_table() -> pd.DataFrame:
         groups = pd.read_csv(handle).set_index("fdc_category")["model_category"]
     table["category"] = table["food"].astype(str).map(groups)
     table["private_label"] = table["private_label"].astype(bool)
+    table["meat"] = table["meat"].astype(bool)
+    table["stands_for"] = _stands_for(table)
     table["dye_pledge"] = table["dye_pledge"].astype(bool)
     lists = {s: frozenset(s.split(";")) for s in table["substances"].dropna().unique()}
     table["substances"] = [lists.get(s, frozenset()) for s in table["substances"]]
@@ -217,25 +238,25 @@ def _over_definition(definition: str, smallest: int = 20) -> pd.DataFrame:
     else:
         kinds = {t: change_needed(t, definition) for t in set(table["triggers"])}
         role = table["triggers"].map(kinds)
-    return table.loc[hit, ["category", "private_label", "maker", "company"]].assign(
+    return table.loc[hit, ["category", "private_label", "meat", "stands_for", "maker", "company"]].assign(
         role=role[hit], can_change=judged[hit] <= 1 - least, labeled=share[hit], pledged=False)
 
 
 @lru_cache(maxsize=8)
-def from_definition(definition: str) -> pd.DataFrame:
+def from_definition(definition: str, covers_meat: bool = True) -> pd.DataFrame:
     """UPCs that need a label, by category, private label, kind of change and whether a change could work.
 
     `can_change` is false for foods in which hardly any product avoids the label today, such as
     cookies when sugar counts. `labeled` is the average share of labeled products among those
     sold as the same food.
     """
-    table, over = nutrient_table(), _over_definition(definition)
+    over = _over_definition(definition)
+    over = over[covers_meat | ~over["meat"]]
     keys = ["category", "private_label", "role", "can_change", "pledged"]
-    out = over.groupby(keys, as_index=False).agg(upcs=("labeled", "size"), labeled=("labeled", "mean")).merge(_count_makers(over, keys), on=keys)
-    out["share_of_category"] = out["upcs"] / out["category"].map(table["category"].value_counts()).astype(float)
-    universe = {c: v["upcs"] for c, v in load()["categories"]["values"].items()}
-    out["upcs"] = out["share_of_category"] * out["category"].map(universe).astype(float)
-    return out
+    over = over.assign(meat_upcs=over["stands_for"] * over["meat"])
+    out = over.groupby(keys, as_index=False).agg(upcs=("stands_for", "sum"), meat_upcs=("meat_upcs", "sum"), labeled=("labeled", "mean"))
+    out = out.merge(_count_makers(over, keys, "stands_for"), on=keys)
+    return out.assign(share_of_category=_share_of_category(out, covers_meat))
 
 
 def _matched(table: pd.DataFrame, foods: Iterable[str]) -> pd.Series:
@@ -439,14 +460,14 @@ def _hardest_change(limits: Iterable[dict], table: pd.DataFrame) -> np.ndarray:
 
 
 def from_limits(limits: Iterable[dict], substances: Iterable[str] = (), already_banned: Iterable[str] = (),
-                ban_role: str = "minor_functional") -> pd.DataFrame:
+                ban_role: str = "minor_functional", covers_meat: bool = True) -> pd.DataFrame:
     """UPCs over a nutrient limit, by category, private label and difficulty of the change.
 
     `substances` adds a ban, counting products that break either rule once. A product that
     needs several changes gets the hardest of them. `needed` lists, for the products in a
     row, how hard the limit is to reach at all (see multiple_needed).
     """
-    return _from_limits(json.dumps(list(limits), sort_keys=True), tuple(substances), tuple(already_banned), ban_role).copy()
+    return _from_limits(json.dumps(list(limits), sort_keys=True), tuple(substances), tuple(already_banned), ban_role, covers_meat).copy()
 
 
 def _over_limits(limits: list[dict], substances: Iterable[str], already_banned: Iterable[str], ban_role: str) -> pd.DataFrame:
@@ -462,22 +483,21 @@ def _over_limits(limits: list[dict], substances: Iterable[str], already_banned: 
         dyed = ~over_limit & np.array([bool(s & targets & DYES) for s in table["substances"]])
     else:
         pledged = dyed = np.zeros(len(table), dtype=bool)
-    over = table.loc[level > 0, ["category", "private_label", "maker", "company"]]
+    over = table.loc[level > 0, ["category", "private_label", "meat", "stands_for", "maker", "company"]]
     return over.assign(role=np.array(ROLES)[level[level > 0] - 1], pledged=pledged[level > 0], dyed=dyed[level > 0],
                        needed=multiple_needed(limits)[level > 0])
 
 
 @lru_cache(maxsize=16)
-def _from_limits(limits_json: str, substances: tuple[str, ...], already_banned: tuple[str, ...], ban_role: str) -> pd.DataFrame:
-    table, over = nutrient_table(), _over_limits(json.loads(limits_json), substances, already_banned, ban_role)
+def _from_limits(limits_json: str, substances: tuple[str, ...], already_banned: tuple[str, ...], ban_role: str,
+                 covers_meat: bool) -> pd.DataFrame:
+    over = _over_limits(json.loads(limits_json), substances, already_banned, ban_role)
+    over = over[covers_meat | ~over["meat"]]
     keys = ["category", "private_label", "role", "pledged"]
-    over = over.assign(by_size=_dye_weights(over, over["dyed"].to_numpy(), np.ones(len(over)), keys))
+    over = over.assign(by_size=_dye_weights(over, over["dyed"].to_numpy(), over["stands_for"].to_numpy(), keys), meat_upcs=over["stands_for"] * over["meat"])
     out = over.groupby(keys, as_index=False).agg(
-        upcs=("needed", "size"), needed=("needed", lambda x: tuple(np.sort(x)))).merge(_count_makers(over, keys, "by_size"), on=keys)
-    out["share_of_category"] = out["upcs"] / out["category"].map(table["category"].value_counts()).astype(float)
-    universe = {c: v["upcs"] for c, v in load()["categories"]["values"].items()}
-    out["upcs"] = out["share_of_category"] * out["category"].map(universe).astype(float)
-    return out
+        upcs=("stands_for", "sum"), meat_upcs=("meat_upcs", "sum"), needed=("needed", lambda x: tuple(np.sort(x)))).merge(_count_makers(over, keys, "by_size"), on=keys)
+    return out.assign(share_of_category=_share_of_category(out, covers_meat))
 
 
 def affected_products(policy) -> pd.DataFrame:
@@ -496,4 +516,4 @@ def affected_products(policy) -> pd.DataFrame:
         # The mix does not say which products are hard, so they are picked at random, the same way every time.
         kinds, shares = zip(*policy.role_mix.items())
         over = over.assign(role=np.random.default_rng(0).choice(kinds, size=len(over), p=shares))
-    return over
+    return over[policy.covers_meat | ~over["meat"]]

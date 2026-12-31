@@ -12,14 +12,15 @@ role_mix: {minor_nonfunctional: 0.37, minor_functional: 0.63}
 substances: [bha, bht, tbhq]
 # EWG counted each preservative on 172,081 labels from 2023 to 2025 (ewg2026). Together its counts are 0.83 times
 # the shares in USDA's file. The general range for a count is multiplied by that.
-count_adjustment: [0.50, 0.79, 1.16]
+count_adjustment: [0.42, 0.68, 1.04]
 # Extra yearly ingredient cost as a share of manufacturer sales. In oils and dry foods, 1,000 mg of rosemary
 # extract per kilogram of fat at $40 a kilogram, in food that is 14% fat (fdc) and sells for about $6 a kilogram,
 # is 0.1%. Meat needs more: 1,500 to 2,500 mg per kilogram of sausage did better than BHA and BHT (ift2006),
 # which is 1% to 2%. Meat is 7% of these products. The high end also allows for a shorter shelf life.
 ongoing_cost_share: [0.0002, 0.002, 0.015]
-sources: [hr10913, ewg2026, ift2006, rosemary2026, fdabha2026, nca2026, circana2026, oews2025, osufic, fsanz2026, canada2022, alm2024, fdc, fop, gras]
+sources: [hr10913, ewg2026, ift2006, rosemary2026, fdabha2026, nca2026, circana2026, oews2025, osufic, fsanz2026, canada2022, alm2024, fdc, fop, gras, fsis2017, fsis2024, meat2026]
 notes:
+  - "Counts include foods with meat that USDA regulates. Whether the bill would reach them is a legal question, since meat is partly exempt from the food law it amends. Set covers_meat to false to leave them out."
   - "Companies that already plan to drop these preservatives are still counted. FDA says use of BHA has declined, and one large cereal maker said it would remove BHT by the end of 2026."
   - "BHA, BHT and TBHQ slow rancidity. They are not what stops harmful germs, so this case does not test a ban that affects food safety, such as one on nitrites."
   - "The bill covers any amount, so it would reach BHT that moves into food from a package liner. Labels often do not show that, and it is not counted."

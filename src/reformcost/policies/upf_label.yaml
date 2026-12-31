@@ -12,11 +12,12 @@ ingredient_role: by_cut
 # Few recipes change, and those are best sellers, so the model does not assume shared work.
 formulas_per_family: 1.0
 label_sales_loss: [0.0, 0.10, 0.26]
-sources: [upfdraft, upfcov, effects, healthy, ucupf, fop, barahona, chilebest, upftrial, upfbrazil, fdc, oews2025, osufic, removals]
+sources: [upfdraft, upfcov, effects, healthy, ucupf, fop, barahona, chilebest, upftrial, upfbrazil, fdc, oews2025, osufic, removals, fsis2017, fsis2024, meat2026]
 notes:
+  - "Counts include about 40,000 foods with meat that USDA regulates, which FDA's count leaves out. That number is uncertain: 28,000 to 68,000."
   - "The draft definition is meant for research. The agencies say it does not mean a food is harmful, and ask states not to use it in laws. It could change after comments close on January 4, 2027."
   - "Products are sorted by their ingredient lists. The lists do not say why an ingredient was added, and the draft can be read more than one way. The readings in the sidebar show how much that matters."
   - "Products that seem to meet FDA's definition of healthy are let off. Labels do not say how much of each food group a product holds, so the model lets off somewhat too many."
   - "No study was found of real sales under a label like this. The range for lost sales comes from Chile's warnings on sugar, calories, sodium and saturated fat, and starts at zero because one trial found that adding an ultra-processed warning changed little."
   - "Profit that moves from labeled products to unlabeled rivals is shown separately. It is a loss to some companies, not to the industry."
-  - "The model expects about 2% of products to change recipe, but those are best sellers with about a fifth of sales. If 26% of all recipes changed, recipe changes alone would cost about $15 billion."
+  - "The model expects about 1% of products to change recipe, but those are best sellers with about 15% of sales. If 26% of all recipes changed, recipe changes alone would cost about $18 billion."

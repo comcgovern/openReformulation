@@ -3,6 +3,7 @@ import pandas as pd
 import pytest
 
 from reformcost import companies, estimate, load_policy, products
+from reformcost.costs import products_on_market
 from reformcost.engine import _annuity
 from reformcost.ingredients import company_name
 from reformcost.params import load
@@ -40,14 +41,14 @@ def test_affected_products_match_the_counts(name):
     """The list of products used for companies follows the same rules as the industry totals."""
     policy = load_policy(name)
     if policy.definition:
-        table = products.from_definition(policy.definition)
+        table = products.from_definition(policy.definition, policy.covers_meat)
     elif policy.limits:
         table = products.from_limits(policy.active_limits)
     else:
         table = products.from_ingredients(policy.substances, policy.already_banned)
     one_by_one = products.affected_products(policy)
-    everything = products.nutrient_table()["category"].value_counts()
-    assert (one_by_one["category"].value_counts() / everything).dropna().to_dict() == pytest.approx(
+    everything = pd.Series(products_on_market(policy.covers_meat))
+    assert (one_by_one.groupby("category")["stands_for"].sum() / everything).dropna().to_dict() == pytest.approx(
         table.groupby("category")["share_of_category"].sum().to_dict())
 
 
@@ -61,6 +62,8 @@ def test_one_product_company_by_hand(box):
     rows = products.affected_products(box.policy)
     checked = 0
     for company in count[count == 1].index[:60]:
+        if company not in set(rows["company"]):  # its one product is a meat food, which FDA's rule does not cover
+            continue
         i, row = order[company], rows[rows["company"] == company].iloc[0]
         offer = box.prices["offers"][row["category"], row["role"], row["can_change"]]
         size = companies.company_table()["size"][i]
