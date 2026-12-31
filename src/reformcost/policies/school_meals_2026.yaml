@@ -12,8 +12,10 @@ ingredient_role: major
 # `annual_sales` is what schools spend on these foods, not what the products earn elsewhere. A factor named in both lists
 # gets the same draw in both.
 #
-# Whole grain. `ongoing_cost_share`: USDA pays about the same for whole wheat and white flour, and 29% more for pasta that is
-# half whole grain (usdafoods). The center adds a little for gluten and waste. The high end is a third to a half of the pasta gap.
+# Whole grain. `ongoing_cost_share`: USDA pays about the same for whole wheat and white flour, 19% to 24% more for brown rice,
+# and 29% more for pasta that is half whole grain (usdafoods). The center adds a little for gluten and waste. The high end is
+# about a third of the pasta gap. USDA's own analysis assumes a far larger gap, from store prices (see docs/methodology.md).
+# Grain foods that already comply, such as whole grain cereals, are left out of sales: about $73M of $1.16B in 2009-10.
 # `cannot_change`: stores sell 100% whole grain versions of every kind of grain food checked except croissants, but few of them (fdc).
 # `lost_to_industry`: schools must still serve a meal, so other food makers win most of the sales that a company loses. Judgment.
 product_groups:
@@ -28,8 +30,8 @@ product_groups:
       "Grain foods for schools at 10 g added sugars or more, USDA product file": [281, 281, 281]
       "Scale-up for companies missing from the file": [1.0, 1.45, 2.1]
     annual_sales:
-      "School spending on these foods in 2009-10, dollars (sfps)": [2.2e+8, 2.55e+8, 3.0e+8]
-      "Rise in school spending since then, as consumer prices": [1.2, 1.47, 1.7]
+      "School spending on these foods in 2009-10, dollars (sfps)": [2.4e+8, 2.85e+8, 3.3e+8]
+      "Rise in school food service spending since then (npefs)": [1.35, 1.65, 1.85]
   - name: Other grain foods with refined flour
     category: Bakery
     ongoing_cost_share: [0.0, 0.015, 0.1]
@@ -37,11 +39,11 @@ product_groups:
     lost_to_industry: [0.0, 0.1, 0.3]
     recipes_per_product: [0.65, 0.77, 0.85]
     formulas:
-      "Other grain foods for schools with refined grain, USDA product file": [564, 564, 564]
+      "Other grain foods for schools with refined grain, USDA product file": [563, 563, 563]
       "Scale-up for companies missing from the file": [1.0, 1.45, 2.1]
     annual_sales:
-      "School spending on these foods in 2009-10, dollars (sfps)": [8.0e+8, 9.0e+8, 1.0e+9]
-      "Rise in school spending since then, as consumer prices": [1.2, 1.47, 1.7]
+      "School spending on these foods in 2009-10, dollars (sfps)": [7.0e+8, 8.0e+8, 9.0e+8]
+      "Rise in school food service spending since then (npefs)": [1.35, 1.65, 1.85]
   - name: Pizza, burritos, sandwiches and other meals with refined flour
     category: Main Dishes and Meals
     # Flour is a smaller part of what these cost, about a third as much as for bread. Judgment.
@@ -51,11 +53,11 @@ product_groups:
     recipes_per_product: [0.7, 0.78, 0.85]
     formulas:
       "School main dishes with grain, not breaded (cnlabels, USDA product file)": [748, 1000, 1370]
-      "Share with refined grain": [0.83, 0.9, 0.95]
+      "Share with refined grain": [0.8, 0.87, 0.93]
     annual_sales:
       "School spending on these foods in 2009-10, dollars (sfps)": [8.0e+8, 8.3e+8, 9.0e+8]
-      "Share with refined grain": [0.83, 0.9, 0.95]
-      "Rise in school spending since then, as consumer prices": [1.2, 1.47, 1.7]
+      "Share with refined grain": [0.8, 0.87, 0.93]
+      "Rise in school food service spending since then (npefs)": [1.35, 1.65, 1.85]
   # Fried foods are replaced, not reformulated: grilled chicken in place of nuggets, as USDA assumes (schoolsria). No label on
   # USDA's list names a breaded product as baked. The shares that could be changed, and the sales companies keep because schools
   # buy their other foods instead, are judgments. The second is guided by who already sells the same meat unbreaded (cnlabels).
@@ -76,7 +78,7 @@ product_groups:
     annual_sales:
       "School spending on these foods in 2009-10, dollars (sfps)": [4.24e+8, 4.5e+8, 4.83e+8]
       "Share partly fried": [0.69, 0.9, 1.0]
-      "Rise in school spending since then, as consumer prices": [1.2, 1.47, 1.7]
+      "Rise in school food service spending since then (npefs)": [1.35, 1.65, 1.85]
   - name: Breaded beef and pork
     category: Processed fish/meat/egg
     replaced: true
@@ -92,7 +94,7 @@ product_groups:
     annual_sales:
       "School spending on these foods in 2009-10, dollars (sfps)": [4.0e+7, 4.0e+7, 4.0e+7]
       "Share partly fried": [0.69, 0.9, 1.0]
-      "Rise in school spending since then, as consumer prices": [1.2, 1.47, 1.7]
+      "Rise in school food service spending since then (npefs)": [1.35, 1.65, 1.85]
   - name: Breaded fish
     category: Processed fish/meat/egg
     replaced: true
@@ -108,7 +110,7 @@ product_groups:
     annual_sales:
       "School spending on these foods in 2009-10, dollars (sfps)": [5.2e+7, 5.2e+7, 5.2e+7]
       "Share partly fried": [0.69, 0.9, 1.0]
-      "Rise in school spending since then, as consumer prices": [1.2, 1.47, 1.7]
+      "Rise in school food service spending since then (npefs)": [1.35, 1.65, 1.85]
   - name: Corn dogs and egg rolls
     category: Processed fish/meat/egg
     replaced: true
@@ -124,7 +126,7 @@ product_groups:
     annual_sales:
       "School spending on these foods in 2009-10, dollars (sfps)": [8.2e+7, 8.2e+7, 8.2e+7]
       "Share partly fried": [0.69, 0.9, 1.0]
-      "Rise in school spending since then, as consumer prices": [1.2, 1.47, 1.7]
+      "Rise in school food service spending since then (npefs)": [1.35, 1.65, 1.85]
   - name: French fries, tater tots and other fried vegetables
     category: Packaged fruit/vegetable
     ongoing_cost_share: [0.0, 0.03, 0.10]  # judgment, as for breaded foods
@@ -137,7 +139,7 @@ product_groups:
       "Fried potato and vegetable products sold to schools (judgment)": [50, 150, 300]
     annual_sales:
       "School spending on these foods in 2009-10, dollars (sfps)": [1.7e+8, 2.0e+8, 2.1e+8]
-      "Rise in school spending since then, as consumer prices": [1.2, 1.47, 1.7]
+      "Rise in school food service spending since then (npefs)": [1.35, 1.65, 1.85]
   - name: Fried chips
     category: Snacks and Soup
     ongoing_cost_share: [0.0, 0.02, 0.055]
@@ -149,7 +151,7 @@ product_groups:
     annual_sales:
       "School spending on chips in 2009-10, dollars (sfps)": [1.9e+8, 1.9e+8, 1.9e+8]
       "Share of them fried (judgment)": [0.4, 0.6, 0.8]
-      "Sales today against 2009-10, after the 2014 snack rules (judgment)": [0.5, 1.0, 1.47]
+      "Sales today against 2009-10, after the 2014 snack rules (judgment)": [0.5, 1.0, 1.65]
   - name: Ice cream and other frozen desserts
     category: Dairy
     months_earlier: 24
@@ -160,7 +162,7 @@ product_groups:
     annual_sales:
       "School spending on frozen desserts in 2009-10, dollars (sfps)": [7.5e+7, 7.5e+7, 7.5e+7]
       "Share over 5 g added sugars (judgment)": [0.7, 0.9, 1.0]
-      "Sales today against 2009-10, after the 2014 snack rules (judgment)": [0.5, 1.0, 1.47]
+      "Sales today against 2009-10, after the 2014 snack rules (judgment)": [0.5, 1.0, 1.65]
   - name: Yogurt with sugar substitutes
     category: Dairy
     role: minor_functional
@@ -174,12 +176,13 @@ product_groups:
       "Yogurt portions served in school meals a year (fns2024)": [1.1e+9, 1.1e+9, 1.1e+9]
       "Share of school yogurt with low-calorie sweeteners (schoolsria)": [0.114, 0.114, 0.114]
       "Price of a yogurt, dollars (fns2024)": [0.42, 0.42, 0.42]
-sources: [schools2026, schoolsria, sfps, cnlabels, sna2013, fdc, fns2024, oews2025, osufic, fsanz2026, canada2022, rcm2015, alm2024, fop, gras]
+sources: [schools2026, schoolsria, sfps, npefs, digest2013, cnlabels, sna2013, fdc, fns2024, oews2025, osufic, fsanz2026, canada2022, rcm2015, alm2024, fop, gras]
 notes:
   - "A proposal, not a law. Months are counted from the day it was proposed. Companies may wait for a final rule, which would leave less time."
   - "Fried foods are assumed to be replaced by other foods, not made another way. Their cost is lost profit, which depends on how much of the business the same companies keep. Those shares are judgments."
   - "If food makers need new equipment to sell schools more grilled or roasted food, or to bread food without frying, that cost is not included."
   - "Counts of grain foods and main dishes come from USDA's product file and its list of Child Nutrition labels. Counts of fries, chips and frozen desserts are judgments."
-  - "School spending by type of food is from 2009-10, raised by the change in consumer prices. What schools buy has changed since."
+  - "School spending by type of food is from 2009-10, raised by the growth in all school food service spending. What schools buy has changed since."
+  - "Half of school grains would have to be 100 percent whole by July 2027. That step is not modeled, since schools could meet much of it with foods already sold, such as brown rice and oatmeal."
   - "Juice, meat portions, weekly sugar limits and sugar-free drinks are left out. They change what schools buy, and give few companies a reason to change a recipe."
   - "USDA estimates that the rule would cost schools about $1.5 billion a year. That is a price paid by schools, partly to these same companies. Do not add the two."

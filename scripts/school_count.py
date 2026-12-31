@@ -28,10 +28,17 @@ GRAIN_GROUPS = "Bread|Bakery|Cereal|Biscuits|Snacks|Pasta|Grain|Dough|Variety|De
 GRAIN = r"flour|wheat|corn meal|cornmeal|masa|oats|rice|semolina|barley|rye"
 MAIN_DISH = (r"pizza|burrito|taco|sandwich|chicken|beef|turkey|sausage|pork|fish|egg|quesadilla|enchilada|cheese stick|"
              r"corn ?dog|pollock")
-# Refined grain: what is left after taking out the whole kinds
-WHOLE = r"(?:whole|brown)[- ](?:(?:grain|white|yellow|ground|milled|rolled) )*(?:wheat|corn|rice|durum)(?: flour| ?meal)?"
+# Refined grain: what is left after taking out the whole kinds. USDA credits corn treated with lime, such as masa, as whole
+# grain (memo SP 34-2019). Cultured and malted flours are preservatives and yeast food, and rice starch and syrup are not grain.
+WHOLE = (r"(?:whole|brown)[- ](?:(?:grain|white|yellow|ground|milled|rolled|durum) )*(?:wheat|corn|rice|durum)"
+         r"(?: (?:durum|wheat|semolina))*(?: flour| ?meal)?")
+NOT_REFINED = (WHOLE + r"|(?:corn )?masa(?: harina)?(?: flour)?|hominy|corn(?: ?meal| flour)?[^,()]{0,25}(?:\(|treated )[^)]{0,40}"
+               r"(?:lime|calcium hydroxide)|rice (?:starch|vinegar|syrup|extract|concentrate|bran)|(?:cultured|malted|fermented)[a-z ]*flour")
 REFINED = (r"enriched|\bwheat flour|\bdurum flour|semolina|white rice|bleached|\bflour \(wheat|milled corn|corn ?meal|"
-           r"\brice\b|corn flour|masa|degerm")
+           r"\brice\b|corn flour|degerm")
+BREADS = (r"biscuit|\bbuns?\b|roll|hoagie|sub\b|bread|loaf|toast|bagel|dough|crust|muffin|pancake|waffle|pasta|macaroni|penne|"
+          r"spaghetti|rotini|noodle|lasagna")
+NOT_BREADS = "cracker|cereal|toaster|tortilla|wrap|crunch|bar|butter"
 BREADED = (r"bread(?:ed|ing)|batter|\bfried|crispy|crunchy|tempura|nugget|corn ?dog|fritter|taquito|egg ?roll|popcorn|"
            r"chicken fries")
 NOT_BREADED = r"un-?breaded|grill|garlic bread|french bread|flatbread|wrapped precook|pancake"
@@ -49,6 +56,10 @@ KINDS = {"Muffins": "muffin", "Cookies, brownies and cakes": "cookie|brownie|cak
 
 def short(name: str) -> str:
     return re.sub(r"\W", "", name.lower())[:7]
+
+
+def has_refined(text: pd.Series) -> pd.Series:
+    return text.str.replace(NOT_REFINED, "", regex=True).str.contains(REFINED)
 
 
 def school_products(folder: str) -> pd.DataFrame:
@@ -78,7 +89,7 @@ def grain_foods(t: pd.DataFrame) -> None:
     dish = t["name"].str.contains(MAIN_DISH)
     has_grain = t["text"].str.contains(GRAIN)
     g = t[t["branded_food_category"].fillna("").str.contains(GRAIN_GROUPS) & ~dish & has_grain].copy()
-    g["refined"] = g["text"].str.replace(WHOLE, "", regex=True).str.contains(REFINED)
+    g["refined"] = has_refined(g["text"])
     g["over"] = g["sugar"] >= LIMIT
     kind = pd.Series("Other", index=g.index)
     for label, words in KINDS.items():
@@ -91,7 +102,10 @@ def grain_foods(t: pd.DataFrame) -> None:
         print(f"  Recipes per product, {label}: {g[rows].groupby(['brand_owner', 'text']).ngroups / rows.sum():.2f}")
     print(g.assign(kind=kind).groupby("kind").agg(products=("over", "size"), over=("over", "mean"), refined=("refined", "mean")).round(2).to_string())
     d = t[dish & has_grain & ~(t["name"].str.contains(BREADED) & ~t["name"].str.contains(NOT_BREADED))]
-    refined = d["text"].str.replace(WHOLE, "", regex=True).str.contains(REFINED)
+    refined = has_refined(d["text"])
+    b = g[g["name"].str.contains(BREADS) & ~g["name"].str.contains(NOT_BREADS)]
+    print(f"Breads, buns, pancakes, pasta and similar: {len(b):,}, {b['refined'].sum():,} with refined grain, "
+          f"{b['text'].str.contains(WHOLE).sum():,} with whole grain")
     print(f"Main dishes with grain, not breaded: {len(d):,}, {refined.mean():.0%} with refined grain, "
           f"{d.groupby(['brand_owner', 'text']).ngroups / len(d):.2f} recipes per product")
     b = t[t["name"].str.contains(BREADED) & ~t["name"].str.contains(NOT_BREADED) & dish]

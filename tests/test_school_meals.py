@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from reformcost import Policy, estimate, load_policy
+from reformcost import Policy, estimate, load_policy, sensitivity
 from reformcost.params import load
 
 SUGAR, GRAIN = "Grain foods over the sugar limit", "Other grain foods with refined flour"
@@ -102,3 +102,26 @@ def test_schools_must_buy_something_else(rule):
     assert (abs(both[0] - both[1]) < 1).all()
     with pytest.raises(ValueError, match="lost_to_industry"):
         rule.with_(product_groups=(rule.product_groups[0] | {"lost_to_industry": [0.5, 0.1, 0.3]},))
+
+
+def test_sensitivity_covers_this_rule(rule):
+    """Deadlines too short for the earliest foods are skipped, and each food's own settings are tested at both ends."""
+    assert rule.shortest_deadline == 25
+    foods = tuple(g for g in rule.product_groups if g["name"] in (GRAIN, FRIED, "Fried chips"))
+    table = sensitivity(rule.with_(product_groups=foods)).set_index("case")["median"]
+    assert "Compliance period: 12 months" in table  # these three share the last deadline
+    ends = lambda label: (table[f"{label}: low end"], table[f"{label}: high end"])
+    base = table["Base case"]
+    low, high = ends("Share of dropped sales no competitor wins")
+    assert low < base < high
+    low, high = ends("Sales companies keep after dropping a product, set by food")
+    assert low > base > high
+    assert "Products that no recipe change can fix, set by food: high end" in table
+    assert "Yearly cost of new recipes, set by food: high end" in table
+
+
+def test_sensitivity_skips_deadlines_that_are_too_short(rule):
+    late = Policy(name="t", compliance_months=31, ingredient_role="major", product_groups=(one("a", months_earlier=24), one("b")))
+    cases = set(sensitivity(late)["case"])
+    assert "Compliance period: 36 months" in cases
+    assert not {"Compliance period: 12 months", "Compliance period: 24 months"} & cases

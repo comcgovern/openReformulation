@@ -88,7 +88,7 @@ The model now [reports costs for four sizes of company](methodology.md#cost-by-c
 
 | Input | Problem | What would help |
 |---|---|---|
-| What a product is worth to its owner | A judgment. Moves the dye estimate from -39% to +36%, and schools by about 45% either way | Profit by product type, resale prices of brands |
+| What a product is worth to its owner | A judgment. Moves the dye estimate from -39% to +36%, the 2024 school rule by about half either way, and the 2026 school proposal from -52% to +68% | Profit by product type, resale prices of brands |
 | How uneven sales are | From household goods in 2006 to 2015. Moves the ban and limit results by about 30% to 60% either way | Food-only sales data |
 | Work shared across similar products | A judgment. Moves the dye estimate by about a fifth either way | Company or consultant accounts of real projects |
 | Kind of ingredient change | Three levels, chosen by the user, or a mix. The shares in a mix are a judgment. Moves the dye estimate from $0.5B to $1.9B. [Evidence](methodology.md#how-hard-a-change-is) | A checklist: does it affect texture, safety, shelf life, taste or color? |
@@ -102,9 +102,9 @@ The model now [reports costs for four sizes of company](methodology.md#cost-by-c
 | Profit that competitors win | From studies of empty shelves. Moves the dye estimate by about 10% either way, and tight limits far more | Sales after a product was banned or recalled |
 | Sales lost to an ultra-processed label | No study of real sales. Moves the one-time cost from $2.1B to $3.9B | A study of real purchases |
 | Which foods could avoid that label | A rule of thumb: at least 1 in 20 products does today | Food science evidence by food |
-| School products | For milk, fries, chips and frozen desserts, mostly judgments. Sales by food are from 2009-10 | Published district bids and state contracts, or a newer USDA purchase study |
-| What replaces fried school foods, and who sells it | Partly checked. In New York City's purchase records, 5% of roasted and grilled chicken came from the makers of its breaded chicken. If companies kept 25% of sales, the proposal would cost $240M once. At 80%, $191M | Records from a district that stopped buying breaded foods, or from several more cities |
-| Making school grain foods 100% whole grain | The largest part of the school meals estimate. All 298 school breads and similar foods checked still have refined flour. The yearly cost, 1.5% of sales, is a judgment | Bakery recipes and yields for half and 100% whole wheat, and prices schools paid for both |
+| School products | For milk, fries, chips and frozen desserts, mostly judgments. Sales by food are from 2009-10, scaled up by all school food service spending | Published district bids and state contracts, or a newer USDA purchase study |
+| What replaces fried school foods, and who sells it | Partly checked. In New York City's purchase records, 5% of roasted and grilled chicken came from the makers of its breaded chicken. If companies kept 25% of sales, the proposal would cost $253M once. At 80%, $200M | Records from a district that stopped buying breaded foods, or from several more cities |
+| Making school grain foods 100% whole grain | The largest part of the school meals estimate. 281 of 282 school breads and similar foods checked still have refined flour. The yearly cost, 1.5% of sales, is a judgment. It comes to $49M a year. USDA's own analysis has schools paying $535M a year more | Bakery recipes and yields for half and 100% whole wheat, and prices schools paid for both |
 | Size of each brand owner | Ranked by number of products, which is only loosely tied to sales. Dyes are corrected with loan records, which moved the estimate by 7%. Other laws are not | Loan or store records for more brand owners |
 | How many products have dyes | About 40,000 in 2025, [worked out four ways](methodology.md#how-many-products-have-dyes) that range from 37,000 to 44,000. Moves the dye estimate by about 10% either way | A printed total, or store data for 2026 |
 | How much small companies sell | Matched to FDA's 5% of sales. Census says 2.7%. Moves the dye estimate by 7%, but could nearly double one-time costs as a share of sales for small ones | Store sales by size of company |

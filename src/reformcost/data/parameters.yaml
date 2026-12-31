@@ -19,6 +19,8 @@ sources:
   schools2026: {title: "USDA, Child Nutrition Programs proposed rule, 91 FR 79788 (December 4, 2026)", url: "https://www.govinfo.gov/content/pkg/FR-2026-12-04/html/2026-24643.htm"}
   schoolsria: {title: "USDA, Regulatory Impact Analysis for the December 2026 proposed rule, docket FNA-2026-0859", url: "https://downloads.regulations.gov/FNA-2026-0859-0002/content.pdf"}
   sfps: {title: "USDA, School Food Purchase Study III, statistical appendices (school year 2009-10)", url: "https://fna-bwbufwdzbabpezgc.z01.azurefd.us/sites/default/files/SFSPIII_Appendices.pdf"}
+  npefs: {title: "NCES, Revenues and Expenditures for Public Elementary and Secondary Education, school year 2023-24, NCES 2026-008, Table 6", url: "https://eric.ed.gov/?id=ED679904"}
+  digest2013: {title: "NCES, Digest of Education Statistics 2013, Table 236.20, school food service spending to 2010-11", url: "https://nces.ed.gov/programs/digest/d13/tables/dt13_236.20.asp"}
   cnlabels: {title: "USDA, Child Nutrition Label Verification Report (December 2026)", url: "https://www.fna.usda.gov/sites/default/files/resource-files/cnl-verificationreport-dec.xlsx"}
   usdafoods: {title: "USDA Foods in Schools, List of Materials for school year 2027-28, estimated prices (December 1, 2026)", url: "https://www.fna.usda.gov/sites/default/files/resource-files/usdafis-ListofMaterials-sy27-28.xlsx"}
   nycfood: {title: "New York City, City Agency Food Procurement (Good Food Purchasing Initiative), 2019 to 2025", url: "https://data.cityofnewyork.us/d/usrf-za7k"}

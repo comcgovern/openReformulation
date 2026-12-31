@@ -30,7 +30,7 @@ Cost to industry, 2025 dollars. Brackets show the 5th to 95th percentile. These 
 | FDA's draft sodium targets, if every packaged product over the upper limit complied | $1.5B ($0.8B to $2.9B) | $2.1B ($1.1B to $4.0B) | $0.2B ($0B to $0.4B) | $14.0B ($8.3B to $21.8B) |
 | The same, if each food also met FDA's lower target for its average | $2.9B ($1.5B to $5.7B) | $4.1B ($2.1B to $7.9B) | $0.4B ($0.1B to $0.8B) | $30.5B ($18.0B to $47.5B) |
 | 2024 school meals rule, added sugars limits on yogurt and flavored milk | $14M ($7M to $27M) | own count | $9M ($3M to $18M) | $234M ($137M to $374M) |
-| USDA's December 2026 [school meals proposal](docs/methodology.md#testing-the-model-on-school-meals): sugar, whole grain, fried food and snack limits | $229M ($117M to $436M) | own count | $67M ($18M to $150M) | $3.9B ($2.4B to $5.8B) |
+| USDA's December 2026 [school meals proposal](docs/methodology.md#testing-the-model-on-school-meals): sugar, whole grain, fried food and snack limits | $241M ($122M to $461M) | own count | $72M ($19M to $160M) | $3.9B ($2.4B to $5.7B) |
 | West Virginia's dye ban, if it takes effect | $19M ($8M to $40M) | already used | $2M ($0M to $7M) | $9.9B ($6.1B to $14.7B) |
 | *Theoretical:* a front-of-package label on [ultra-processed foods](docs/methodology.md#front-of-package-labels) | $2.5B ($1.5B to $4.5B) | $4.1B ($2.7B to $6.6B) | $0.9B ($0B to $3.3B) | $1.5B ($1.0B to $2.2B) |
 | H.R. 9048, proposed: [gluten grains as a major allergen](docs/methodology.md#testing-the-model-on-allergens) | $155M ($102M to $225M) | $299M ($196M to $438M) | $9M ($4M to $17M) | $177M ($113M to $260M) |

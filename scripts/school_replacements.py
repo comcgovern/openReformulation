@@ -8,7 +8,7 @@
    branded_food.csv and food.csv
 
 It prints counts and shares only, with no company names. Companies are matched on the first letters of the brand.
-Word searches are rough. Cities define "breaded" in their own way, and the city's list does not say what was fried.
+Word searches are rough. In stores, grains listed after "2% or less" are ignored. Cities define "breaded" in their own way, and the city's list does not say what was fried.
 """
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from school_count import GRAIN_GROUPS, REFINED, WHOLE
+from school_count import GRAIN_GROUPS, WHOLE, has_refined
 
 CITY = "https://data.cityofnewyork.us/resource/usrf-za7k.csv?"
 SCHOOLS = "NYC Public Schools - Office of Food and Nutrition Services"
@@ -63,7 +63,10 @@ def store_grains(folder: str) -> None:
     kind = pd.Series("", index=t.index)
     for label, words in KINDS.items():
         kind[(kind == "") & name.str.contains(words)] = label
-    whole = text.str.contains(WHOLE) & ~text.str.replace(WHOLE, "", regex=True).str.contains(REFINED)
+    main = text.str.split(r"2\s?(?:%|percent) or less|less than 2\s?(?:%|percent)", regex=True).str[0]
+    whole = main.str.contains(WHOLE) & ~has_refined(main)
+    named = name.str.contains(r"100\s?% whole (?:wheat|grain)") & keep & (kind != "")
+    print(f"\nOf {named.sum():,} foods named 100% whole wheat or grain, the search finds {whole[named].mean():.0%}")
     table = pd.DataFrame({"kind": kind, "whole": whole, "maker": t["brand_owner"]})[keep & (kind != "")]
     print("\nWheat foods in stores: products, how many are 100% whole grain, and from how many companies")
     out = table.groupby("kind")["whole"].agg(["size", "sum", "mean"]).round(3)

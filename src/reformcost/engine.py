@@ -213,6 +213,11 @@ class Policy:
         return {g["name"]: max(1, self.compliance_months - g.get("months_earlier", 0)) for g in self.product_groups}
 
     @property
+    def shortest_deadline(self) -> int:
+        """The shortest `compliance_months` that leaves every product group at least a month."""
+        return 1 + max((g.get("months_earlier", 0) for g in self.product_groups), default=0)
+
+    @property
     def family_size(self) -> float:
         """Recipes a company changes together, on average."""
         if self.formulas_per_family is not None:
@@ -895,7 +900,7 @@ def sensitivity(policy: Policy, baseline: str = "incremental", dollar_year: int 
         if role != policy.ingredient_role or policy.role_mix or any("role" in g for g in policy.product_groups):
             cases[f"Ingredient role: {role.replace('_', ' ')}"] = (policy.with_role(role), base)
     for months in (12, 24, 36, 48):
-        if months != policy.compliance_months:
+        if months != policy.compliance_months and months >= policy.shortest_deadline:
             cases[f"Compliance period: {months} months"] = (policy.with_(compliance_months=months), base)
     if method == "expanded":
         has_sales = not policy.product_groups or any("annual_sales" in g for g in policy.product_groups)
@@ -923,8 +928,15 @@ def sensitivity(policy: Policy, baseline: str = "incremental", dollar_year: int 
                         name == "store_gap" and (policy.product_groups or policy.retail_sales_per_upc)):
                     continue
                 p = load()[FIXABLE[name][0]][FIXABLE[name][1]]
-                for end, value in (("low", p["low"]), ("high", p["high"])):
-                    cases[f"{label}: {end} end ({value:g})"] = (policy, base | {"fixed": {name: value}})
+                own = any(name in g for g in policy.product_groups)  # those groups move to the end of their own range
+                for i, end in ((0, "low"), (2, "high")):
+                    cases[f"{label}: {end} end" + ("" if own else f" ({p[end]:g})")] = (
+                        _groups_at(policy, name, i), base | {"fixed": {name: p[end]}})
+            for label, name in (("Sales companies keep after dropping a product, set by food", "sales_kept_on_exit"),
+                                ("Products that no recipe change can fix, set by food", "cannot_change"),
+                                ("Yearly cost of new recipes, set by food", "ongoing_cost_share")):
+                if any(name in g for g in policy.product_groups):
+                    cases |= {f"{label}: {end} end": (_groups_at(policy, name, i), base) for i, end in ((0, "low"), (2, "high"))}
         if policy.market_share < 1:
             cases["If the law covered the whole country"] = (policy.with_(market_share=1.0), base)
         if not policy.equipment_per_recipe:
@@ -935,6 +947,11 @@ def sensitivity(policy: Policy, baseline: str = "incremental", dollar_year: int 
         other = "gross" if baseline == "incremental" else "incremental"
         cases[f"Baseline: {other}"] = (policy, base | {"baseline": other})
     return _run_cases(cases, dollar_year)
+
+
+def _groups_at(policy: Policy, key: str, end: int) -> Policy:
+    """The policy with every product group that sets `key` held at one end of its own range."""
+    return policy.with_(product_groups=tuple(g | {key: [g[key][end]] * 3} if g.get(key) else g for g in policy.product_groups))
 
 
 def _run_cases(cases: dict[str, tuple[Policy, dict]], dollar_year: int) -> pd.DataFrame:
