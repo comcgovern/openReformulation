@@ -642,7 +642,7 @@ RTI's rush cost matters more here. It charges 1.75 to 3 times as much for recipe
 |---|---|---|---|
 | Dye ban | $1.2B | $1.6B | $1.8B |
 | Sodium targets | $1.5B | $2.1B | $2.4B |
-| School meals | $16M | $16M | $17M |
+| 2024 school meals rule | $14M | $15M | $15M |
 
 **What would settle it.** Start dates for real projects, or costs for the same change at different speeds. Neither was found. USDA's file cannot help. Many of its records still listed partially hydrogenated oils years after the deadline, and too few records are updated after 2023 to follow Red 3, whose deadline is January 2027.
 
@@ -1163,7 +1163,7 @@ The cost is then lost profit. It depends on two things.
 
 If companies kept 25% of sales of all these foods, the whole rule would cost $240M once. At 80% it would cost $191M.
 
-**How much leaves the industry.** When a store shelf is empty, about a quarter of the sales that a company loses go to no one. Schools are different: they must still serve a meal, so other food makers win most of that money. For foods in school meals, the model assumes that 10% is lost (0% to 30%). That is a judgment. It covers cooking from fresh ingredients and fewer students buying lunch. With the general figure instead, the total would be $321M. The 2024 school rule case still uses the general figure. Changing it would lower that estimate from $16M to $14M.
+**How much leaves the industry.** When a store shelf is empty, about a quarter of the sales that a company loses go to no one. Schools are different: they must still serve a meal, so other food makers win most of that money. For foods in school meals, the model assumes that 10% is lost (0% to 30%). That is a judgment. It covers cooking from fresh ingredients and fewer students buying lunch. With the general figure instead, the total would be $321M. The 2024 school rule case uses the same 10%, which lowered its estimate from $16M to $14M.
 
 Companies that lose school business would lose about $550M in profit to competitors. That is a real cost to them, but not to the industry as a whole, so it is shown apart from the total.
 
@@ -1498,7 +1498,7 @@ Every company counts as affected by the ultra-processed label, because each must
 5. **State laws are not in the baseline.** The model can estimate a state law, but does not subtract existing ones from a federal law's cost. Several states restrict certain dyes. Counting those laws would lower the cost added by a federal ban, but some are in court. A federal judge has [halted enforcement](https://nationalaglawcenter.org/preliminary-injunction-halts-enforcement-of-west-virginias-food-dye-ban/) of West Virginia's statewide ban.
 6. **The share of products dropped is uncertain.** It depends on what a product is worth to its owner, which is mostly judgment, and on how uneven sales are. The share of *sales* dropped is steadier.
 7. **School cases rest on partial lists and old sales.** For the 2024 rule, the number of milk processors outside the commitment, their products and the share over the limit are mostly judgments, because [USDA's lists of school products](#how-many-school-products) include few yogurts and little milk. For the 2026 proposal, sales by food are from 2009-10, and what companies would keep selling once fried foods are banned is a judgment.
-8. **The cost of cutting sugar is uncertain.** Yogurt is treated as a major reformulation and milk as a functional one. The model still says 29% of pledged processors' products over the limit are not worth fixing, though they hold only 1% of sales. Those companies pledged to fix them all. If yogurt and milk were both functional, the estimate would fall from $16M to about $12M.
+8. **The cost of cutting sugar is uncertain.** Yogurt is treated as a major reformulation and milk as a functional one. The model still says 29% of pledged processors' products over the limit are not worth fixing, though they hold only 1% of sales. Those companies pledged to fix them all. If yogurt and milk were both functional, the estimate would fall from $14M to about $11M.
 9. **How companies respond is partly guesswork.** The share of sales kept after dropping a product comes from peanut butter, and schools may differ: a dairy that stops selling flavored milk can sell plain milk. The cost of a separate state version is a judgment. The model does not cover smaller servings. For allergen laws, how many companies add the allergen on purpose was set to match what happened with sesame.
 10. **Yearly costs rest on thin evidence.** For dyes, two suppliers agree on the price ratio, but how much synthetic dye costs food makers is less sure. For sugar, the center is one economic estimate for cereal in Chile, used for every food. Census data and managers' statements support it, and two studies of prices point lower. For fat, prices are public, but which replacement companies would use is judgment. No price was found for a commercial firm fat low in saturated fat. The allowance for flavor and shelf life is also judgment.
 11. **Restaurants and other food service are not counted,** except for school yogurt and milk, and cured meat in the nitrite cases. The number of cured meat products made for restaurants is a judgment.

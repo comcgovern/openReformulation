@@ -14,12 +14,14 @@ ingredient_role: major
 # `annual_sales` is what the affected products earn in the regulated market only, in
 # dollars. A company that stops selling to schools keeps its other business, so this
 # is all it stands to lose. A factor named in both lists gets the same draw in both.
+# `lost_to_industry` is low because schools must still serve a meal, as in school_meals_2026.yaml. Judgment.
 product_groups:
   - name: School yogurt
     category: Dairy
     # USDA says yogurt under the limit costs schools $0.05 more a portion, or 12% (fns2024).
     # That is a price gap between products, so it is the high end.
     ongoing_cost_share: [0.0, 0.03, 0.12]
+    lost_to_industry: [0.0, 0.1, 0.3]
     baseline: incremental
     formulas:
       "Yogurt products in USDA's 2022 catalog sample (fns2024)": [110, 110, 110]
@@ -33,6 +35,7 @@ product_groups:
     category: Dairy
     role: minor_functional
     ongoing_cost_share: [0.0, 0.01, 0.03]  # judgment
+    lost_to_industry: [0.0, 0.1, 0.3]
     size: medium
     baseline: incremental
     formulas:
@@ -50,6 +53,7 @@ product_groups:
     category: Dairy
     role: minor_functional
     ongoing_cost_share: [0.0, 0.01, 0.03]  # judgment
+    lost_to_industry: [0.0, 0.1, 0.3]
     baseline: voluntary
     formulas:
       "Processors in the April 2023 pledge (fns2024)": [37, 37, 37]
@@ -64,7 +68,7 @@ product_groups:
       "Price per carton, dollars (district bids)": [0.35, 0.39, 0.46]
 sources: [fns2024, milkbids, oews2025, osufic, fsanz2026, canada2022, rcm2015, alm2024, fop, gras]
 notes:
-  - "No open database lists school milk and yogurt products, so counts come from USDA's impact analysis plus stated judgments. Treat this as an order-of-magnitude estimate."
+  - "USDA's open lists of school products include few yogurts and little milk, so counts come from USDA's impact analysis plus stated judgments. Treat this as an order-of-magnitude estimate."
   - "The gross baseline adds the 37 processors that pledged in April 2023 to meet the same 10 g limit. The incremental baseline treats that pledge as voluntary."
   - "Milk prices reflect a few 2025-2026 district bids, from $0.37 to $0.46 a carton. That is a handful of districts, not a sample."
   - "Product exit compares the cost with school sales only. A company that drops a school product keeps its retail business, and may still sell schools plain milk or a product that already complies, so lost profit is probably overstated."
