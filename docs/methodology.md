@@ -1014,6 +1014,81 @@ They are not estimates of compliance cost, and should not be added to the model'
 
 The EU cut its limits in 2025. No published cost was found.
 
+## Testing the model on allergens
+
+An allergen law differs from the other cases. It bans nothing and sets no limit. But it reaches products that do not contain the ingredient at all, if they are made on the same equipment. FDA says allergens that get in by cross-contact ["are not to be declared"](https://www.fda.gov/media/117410/download) in the ingredients or the "Contains" statement, and that warnings such as "may contain" "cannot be used in lieu of good manufacturing practices and preventive controls." So a company has to keep the allergen out, or put it in and say so.
+
+Two laws are modeled:
+
+- **Sesame.** The [FASTER Act](https://www.govinfo.gov/content/pkg/PLAW-117publ11/html/PLAW-117publ11.htm) made it the ninth major allergen. It was signed in April 2021 and applies to food that enters the market from January 1, 2023. This case looks back, because what companies did can be measured.
+- **Gluten grains.** [H.R. 9048](https://www.govinfo.gov/content/pkg/BILLS-119hr9048ih/html/BILLS-119hr9048ih.htm), introduced May 29, 2026, would add "gluten-containing grain": wheat, rye, barley and their hybrids. It would apply 18 months after enactment. Wheat already is a major allergen, so barley, rye and malt are what is new. Oats are not included.
+
+| | New labels | May share equipment | One-time | Each year after |
+|---|---|---|---|---|
+| Sesame | 5,600 | 27,000 | $55M ($36M to $81M) | $14M ($7M to $25M) |
+| H.R. 9048 | 27,000 | 18,000 | $155M ($102M to $225M) | $9M ($4M to $17M) |
+| H.R. 9048, if wheat labels must change too | 82,000 | 18,000 | $418M ($266M to $625M) | $9M ($4M to $17M) |
+
+**Which reading of H.R. 9048 is right is a legal question.** Under [current law](https://www.law.cornell.edu/uscode/text/21/343), a label must use the name the statute gives the allergen. The bill's name is "gluten-containing grain", and its definition includes wheat. Read strictly, "Contains: Wheat" might have to change on every product with wheat. The main case assumes not.
+
+### What companies did about sesame
+
+`scripts/allergen_count.py` follows the same barcodes in USDA's file from before the law (last listed before July 2021) to after it (listed since October 2022). "At risk" means the product had no sesame, but its company made one with sesame in the same food group.
+
+| | Products | Changed around the law | Changed in an earlier period with no law |
+|---|---|---|---|
+| Bakery, at risk | 3,874 | 2.3% had sesame added | 0.1% |
+| Bakery, not at risk | 8,426 | 0.1% had it added | none |
+| Other foods, at risk | 19,087 | 0.1% had it added | under 0.1% |
+| Bakery, with sesame | 479 | 7.3% had it removed | 0.6% |
+| Other foods, with sesame | 2,251 | 1.8% had it removed | 0.3% |
+
+So the law did lead bakers to add sesame, almost all of it in breads and buns. But most at-risk products stayed free of it on the label. A [published study](https://www.choicesmagazine.org/choices-magazine/submitted-articles/unintended-consequences-of-allergen-food-labeling) of the same file, by economists, found 240 additions and 182 removals from 2017 to 2024. It says "over 95%" of products with sesame always had it.
+
+In breads and buns, only 12 companies added sesame, so the shares could easily have been different.
+
+### The cost pieces
+
+**Labels.** FDA says a "Contains" statement must list every major allergen in the food, ["even if they are declared in the ingredient list"](https://www.fda.gov/media/117410/download). So most products with sesame needed a new label even if "sesame seeds" was already in the ingredients. The model relabels products that contain the allergen and also have another major one, or that say only "malt" without naming the grain. It then takes off 5% for labels with no "Contains" statement. That share was read from photos of 55 US products with wheat, milk or soy, 53 of which had one. The cost of a label is the model's usual one.
+
+**Checking.** Every recipe has to be looked at, since spices and flavors can hide an allergen. FDA's [estimate for sesame](https://www.govinfo.gov/content/pkg/FR-2024-04-11/html/2024-07663.htm) is one hour for each of 77,500 companies, or about 15 minutes a product. The model uses 15 minutes to 2 hours, most likely 30 minutes. That is a judgment.
+
+**Controls on shared equipment.** Of the at-risk products, the model takes half to run on the same line as the allergen, from 25% to 76%. The top comes from a [2008 review](https://www.charm.com/wp-content/uploads/2018/06/EX-0191.pdf), which reports that 76% of plants that control contact through equipment share it and clean in between. The cost is [FDA's for a plant](https://www.fda.gov/media/94731/download) that has to add allergen controls: $427 to $976 to write procedures, and $1,300 to $7,000 a year, in 2013 dollars. That is spread over 4 to 16 products a plant has to protect, a judgment.
+
+For gluten, products with wheat are left out on both sides, because wheat has to be controlled today.
+
+**Adding the allergen.** The company pays for an easy recipe change, shared across about seven products as in USDA's file, and a new label. It also loses the shoppers who avoid the allergen. For sesame that is about [0.2% to 0.5%](https://pmc.ncbi.nlm.nih.gov/articles/PMC6681546/) of people, more if a whole household stops buying. For gluten, [7% of adults](https://ific.org/wp-content/uploads/2025-IFIC-Food-Health-Survey-Full-Report.pdf) say they ate gluten-free in the past year. That is one reason the model expects almost no one to add barley.
+
+**Each company picks the cheapest:** controls, adding the allergen, or dropping the product. No source says how much control costs vary between lines, so that spread was set to match the sesame shares above. Bakeries need a wider spread than other foods. Dry seeds on bread are hard to clean away. The match is on the middle result, about 230 products with sesame added. The average across all runs is about 460, because in a few runs controls cost a great deal.
+
+### Does it hold up?
+
+**The sesame match is not a test,** because the model was set to it. What can be checked:
+
+| Figure | Source | Model |
+|---|---|---|
+| New labels for sesame | FDA assumes [775 redesigns a year](https://www.govinfo.gov/content/pkg/FR-2024-04-11/html/2024-07663.htm), at $1.4 million plus 16 hours each | 5,600 in all, at about $5,800 each |
+| Cost of a small label change | $2,000 to $4,000 for each product in [Australia](https://www.foodstandards.gov.au/sites/default/files/food-standards-code/proposals/Documents/P1044%20Report%20SD4%20-%20Consideration%20of%20costs%20and%20benefits.pdf) | About $5,800, because 20 months is short for a planned redesign |
+| A wider allergen rule | [Canada's 2011 rule](https://gazette.gc.ca/rp-pr/p2/2011/2011-02-16/html/sor-dors28-eng.html): C$101.8 million once and C$12.95 million a year, for all allergens and gluten sources, in a market about a tenth the size | $55 million once and $14 million a year, for one allergen |
+| Plants that need controls | FDA counts 16,285 food plants under its preventive controls rule | About 3,400 for sesame |
+
+FDA's sesame figure is a yearly average for paperwork, not a full cost estimate. It counts far fewer labels than the model does. No estimate of what sesame actually cost the industry was found, from Congress's budget office, FDA or bakers.
+
+**What bakers did suggests controls are often cheap.** The average commercial bakery adds about $7.7 million of value a year ([Census, 2022](https://www2.census.gov/programs-surveys/economic-census/data/2022/sector31/)). If it runs 6,000 hours a year, one lost hour a week would cost about $67,000 a year, or $8,000 for each of 8 products. The model puts the cost of adding sesame to one product at about $20,000, once. So after three years, stopping the line would have cost more. Yet about 98% of at-risk bakery products did not have it added. So most bakers must have avoided long stops, for example by making sesame products last before the daily cleaning. Some may also have relied on "may contain" labels, or done nothing.
+
+**What moves the estimate.** For sesame, the one-time cost runs from $41M to $78M with the time to check a product, and from $46M to $76M with the cost of controls. If fewer products share a line, the yearly cost falls from $14M to $7M.
+
+### What it leaves out
+
+- **Recalls.** The economists counted 115 for sesame from 2012 to September 2024, 46% of them in 2023. They could cost more than anything here.
+- **Lost production** during longer cleaning, and new production lines. Only vendors publish figures.
+- **Farms, grain elevators and mills.** [Millers](https://namamillers.org/wp-content/uploads/2026/06/4-20-26-NAMA-Comments-FDA-Gluten-RFI.pdf) say treating gluten as an allergen would add costs all along the chain, but give no amount. FDA [asked for information](https://www.govinfo.gov/content/pkg/FR-2026-01-22/html/2026-01121.htm) on this in January 2026.
+- **Oats.** A law that covered them would cost more, since they are often mixed with barley or wheat in the field.
+- **Taking the allergen out.** That happened to 7% of bakery products with sesame, but the model has them change the label instead.
+- **Restaurants and store bakeries.**
+- **Losses to people with allergies,** who had fewer safe breads. That is a social cost, not a cost to industry.
+- **Which companies are affected.** The mix of company sizes is the model's general one.
+
 ## FDA's count leaves out meat
 
 FDA's count of 322,000 products covers only food that FDA regulates. For processed fish, meat and eggs, [its analysis says](https://www.fda.gov/media/185202/download) that means "vegetable-based meat alternatives, fish except for catfish, and some egg products." USDA regulates most other meat. USDA's food safety agency counted about [98,000 labels](https://www.govinfo.gov/content/pkg/FR-2024-03-18/pdf/2024-05479.pdf) for meat, poultry and egg products in 2022, which includes fresh meat.
@@ -1293,7 +1368,7 @@ Every company counts as affected by the ultra-processed label, because each must
 6. **The share of products dropped is uncertain.** It depends on what a product is worth to its owner, which is mostly judgment, and on how uneven sales are. The share of *sales* dropped is steadier.
 7. **School products are not in any open database.** The number of processors outside the milk commitment, their products, most of their sales inputs and the share over the limit are mostly judgments.
 8. **The cost of cutting sugar is uncertain.** Yogurt is treated as a major reformulation and milk as a functional one. The model still says 29% of pledged processors' products over the limit are not worth fixing, though they hold only 1% of sales. Those companies pledged to fix them all. If yogurt and milk were both functional, the estimate would fall from $16M to about $12M.
-9. **How companies respond is partly guesswork.** The share of sales kept after dropping a product comes from peanut butter, and schools may differ: a dairy that stops selling flavored milk can sell plain milk. The cost of a separate state version is a judgment. The model does not cover smaller servings, or adding an allergen on purpose so it can be declared.
+9. **How companies respond is partly guesswork.** The share of sales kept after dropping a product comes from peanut butter, and schools may differ: a dairy that stops selling flavored milk can sell plain milk. The cost of a separate state version is a judgment. The model does not cover smaller servings. For allergen laws, how many companies add the allergen on purpose was set to match what happened with sesame.
 10. **Yearly costs rest on thin evidence.** For dyes, two suppliers agree on the price ratio, but how much synthetic dye costs food makers is less sure. For sugar, the center is one economic estimate for cereal in Chile, used for every food. Census data and managers' statements support it, and two studies of prices point lower. For fat, prices are public, but which replacement companies would use is judgment. No price was found for a commercial firm fat low in saturated fat. The allowance for flavor and shelf life is also judgment.
 11. **Restaurants and other food service are not counted,** except for school yogurt and milk, and cured meat in the nitrite cases. The number of cured meat products made for restaurants is a judgment.
 12. **Only the first round is modeled.** The model does not cover price changes, shifts in what people buy, or health benefits.

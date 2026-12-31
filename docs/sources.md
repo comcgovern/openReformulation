@@ -108,6 +108,14 @@ This is a plain account of what was used, not legal advice.
 | Census Bureau, 2022: [retail margins](https://www2.census.gov/programs-surveys/arts/tables/2022/gmper.xlsx) and [wholesale margins](https://www2.census.gov/programs-surveys/awts/tables/2022/2022_awts_purchmarg_nomsbo_table4.xlsx) | Share of the store price that reaches the maker | Public domain |
 | [Damodaran, January 2026](https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/margin.html) | Margins of listed food companies, as a check on what a product is worth | Copyrighted. Single figures cited |
 | [Statistics Canada](https://www150.statcan.gc.ca/n1/daily-quotidien/250924/dq250924a-eng.htm) | Canada's population | Open license |
+| FASTER Act, [H.R. 9048](https://www.govinfo.gov/content/pkg/BILLS-119hr9048ih/html/BILLS-119hr9048ih.htm), [21 U.S.C. 343](https://www.law.cornell.edu/uscode/text/21/343) | What the allergen laws require, and when | Public domain |
+| FDA: [allergen guidance, 2025](https://www.fda.gov/media/117410/download), [sesame burden estimate, 2024](https://www.govinfo.gov/content/pkg/FR-2024-04-11/html/2024-07663.htm), [preventive controls analysis, 2015](https://www.fda.gov/media/94731/download) | Label rules, time to check a product, cost of allergen controls for a plant | Public domain |
+| [Kalaitzandonakes et al., 2025](https://www.choicesmagazine.org/choices-magazine/submitted-articles/unintended-consequences-of-allergen-food-labeling) | Sesame added, removed and recalled, as a check | Copyrighted. Single figures cited |
+| [Jackson et al., 2008](https://www.charm.com/wp-content/uploads/2018/06/EX-0191.pdf) | How plants keep allergens apart | Copyrighted. Single figures cited |
+| [Warren et al., 2019](https://pmc.ncbi.nlm.nih.gov/articles/PMC6681546/) and [IFIC, 2025](https://ific.org/wp-content/uploads/2025-IFIC-Food-Health-Survey-Full-Report.pdf) | How many people avoid sesame and gluten | Copyrighted. Single figures cited |
+| [Open Food Facts](https://world.openfoodfacts.org/data) photos | Share of US labels with a "Contains" statement, read from 72 photos | CC BY-SA. Count only, no photos kept |
+| [Canada, 2011](https://gazette.gc.ca/rp-pr/p2/2011/2011-02-16/html/sor-dors28-eng.html) and [Australia and New Zealand](https://www.foodstandards.gov.au/sites/default/files/food-standards-code/proposals/Documents/P1044%20Report%20SD4%20-%20Consideration%20of%20costs%20and%20benefits.pdf) | Cost of other allergen label rules, as a check | Single figures cited |
+| [Census Bureau, 2022 Economic Census](https://www2.census.gov/programs-surveys/economic-census/data/2022/sector31/) | Value added by a commercial bakery, as a check | Public domain |
 
 US federal works are not protected by US copyright ([17 U.S.C. 105](https://www.law.cornell.edu/uscode/text/17/105)). Copyright can still apply abroad, and federal documents can contain third-party material.
 

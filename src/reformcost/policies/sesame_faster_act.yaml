@@ -1,0 +1,33 @@
+name: "Sesame as a major allergen (FASTER Act of 2021)"
+description: >-
+  Made sesame the ninth major food allergen. Signed April 23, 2021. It applies to food that enters
+  the market from January 1, 2023. This case looks back, to compare the model with what companies did.
+# April 23, 2021 to January 1, 2023.
+compliance_months: 20
+ingredient_role: minor_nonfunctional  # adding a little sesame flour to a recipe
+covers_meat: false
+# Companies that added sesame to breads did so to about seven products each (fdc).
+formulas_per_family: 7
+allergen:
+  name: sesame
+  # 0.23% of people have a convincing allergy and 0.49% report one (warren2019). Low: only they stop buying.
+  # High: the whole household does.
+  avoided_by: [0.0023, 0.0049, 0.0122]
+  # Shares of the products FDA regulates in each category, before the law: posted 2019 to July 2021 (scripts/allergen_count.py).
+  products:
+    Bakery: {relabel: 0.0316, beside: 0.2092}
+    Beverages: {relabel: 0.0006, beside: 0.0015}
+    Breakfast Cereal: {relabel: 0.0227, beside: 0.2214}
+    Confectionary/Dessert/Sweeteners and Sugars: {relabel: 0.0028, beside: 0.0460}
+    Dairy: {relabel: 0.0011, beside: 0.0577}
+    Dressings/Sauce/Seasoning/Savory and Sweet Spreads: {relabel: 0.0266, beside: 0.2543}
+    Main Dishes and Meals: {relabel: 0.0413, beside: 0.1709}
+    Packaged fruit/vegetable: {relabel: 0.0045, beside: 0.1719}
+    Processed fish/meat/egg: {relabel: 0.0169, beside: 0.1643}
+    Snacks and Soup: {relabel: 0.0381, beside: 0.3783}
+sources: [fasteract, fdasesame, fdaallergenqa, choices2025, pchf2015, jackson2008, warren2019, fdc, offphotos, bvo, infant, alm2024, nca2026, oews2025]
+notes:
+  - "How uneven control costs are was set so that the share of products with sesame added matches USDA's file. That match is not a test. The totals and the label figures are."
+  - "Recalls are left out. Of 115 sesame recalls from 2012 to September 2024, 46% came in 2023 (choices2025)."
+  - "Lost production during extra cleaning is left out, because no public figure was found. Restaurants and bakery counters are left out too."
+  - "Sesame that was hidden in \"spices\" or \"natural flavors\" is not counted, because ingredient lists did not show it."

@@ -8,13 +8,13 @@ from streamlit.testing.v1 import AppTest  # noqa: E402
 APP = str(Path(__file__).resolve().parents[1] / "app" / "streamlit_app.py")
 
 
-@pytest.mark.parametrize("scenario", range(12))
+@pytest.mark.parametrize("scenario", range(14))
 def test_each_scenario_renders(scenario):
     app = AppTest.from_file(APP, default_timeout=90).run()
     app.sidebar.selectbox[0].select_index(scenario).run()
     assert not app.exception
     assert len(app.metric) == 4
-    if scenario in (2, 4, 5, 6, 11):  # nutrient limits and labels have no voluntary baseline to choose
+    if scenario in (2, 4, 5, 6, 10, 11, 13):  # nutrient limits, labels and allergens have no voluntary baseline to choose
         assert len(app.sidebar.radio) == 1
     else:
         app.sidebar.radio[0].set_value("gross").run()
@@ -85,3 +85,23 @@ def test_small_company_count():
     app.number_input(key=next(n.key for n in app.number_input if str(n.key).startswith("exempt-"))).set_value(250_000).run()
     assert not app.exception
     assert next(m.value for m in app.markdown if "food companies with under" in m.value) != said
+
+
+def test_allergen_scenarios():
+    app = AppTest.from_file(APP, default_timeout=60).run()
+    scenarios = app.sidebar.selectbox[0]
+    scenarios.select(next(s for s in scenarios.options if "9048" in s)).run()
+    assert not app.exception
+    assert any("share equipment" in m.value for m in app.markdown)
+    before = app.metric[0].value
+    next(c for c in app.sidebar.checkbox if c.label == "Wheat labels must change too").check().run()
+    assert not app.exception and app.metric[0].value != before
+    app.sidebar.radio[0].set_value("fda").run()
+    assert not app.exception
+
+
+def test_no_escaped_dollars_in_tables():
+    app = AppTest.from_file(APP, default_timeout=60).run()
+    app.sidebar.selectbox[0].select_index(2).run()
+    counts = [d.value for d in app.dataframe if "Each year after" in d.value]
+    assert counts and all(c["One-time cost"].str.startswith("$").all() for c in counts)

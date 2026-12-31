@@ -25,6 +25,9 @@ def main() -> None:
     result = estimate(policy, args.baseline, args.dollars, method=args.method)
     print(f"{policy.name}\nBaseline: {args.baseline}. Method: {args.method}. Millions of {args.dollars} dollars.")
     print("Total is one-time. Ongoing is per year once the rule is in force.\n")
+    if policy.allergen and args.method == "expanded":
+        n = result.counts
+        print(f"Need a new label: {n['labels']:,.0f}   Share equipment with the allergen: {n['at_risk']:,.0f}   Have it added: {n['added']:,.0f}")
     print(f"Products (UPCs): {result.counts['upcs']:,.0f}   Formulas: {result.counts['formulas']:,.0f}   "
           f"Dropped: {result.counts['dropped']:,.0f}\n")
     summary = result.summary()
@@ -41,7 +44,7 @@ def main() -> None:
             print(f"  {label:43}{found.counts['upcs']:>9,.0f} affected   {cost['median']:>8,.0f}   ({cost['p5']:,.0f} to {cost['p95']:,.0f})")
         print()
     table = result.by_group.copy()
-    table[["reformulation", "labeling", "checking", "lost_products", "won_by_rivals", "total", "ongoing", "sales_per_product", "breakeven_sales"]] /= 1e6
+    table[[c for c in table if c == "controls"] + ["reformulation", "labeling", "checking", "lost_products", "won_by_rivals", "total", "ongoing", "sales_per_product", "breakeven_sales"]] /= 1e6
     print(table.round(2).to_string(index=False), "\n")
     if len(result.by_response):
         print(result.by_response.round(3).to_string(index=False), "\n")
@@ -62,7 +65,7 @@ def main() -> None:
         print("chance_substantial: how often at least 5% of affected companies pass the level.")
         print(table.round(1).assign(number=table["number"].round(-1)).to_string(index=False), "\n")
     elif args.companies:
-        print("Companies cannot be counted for this policy. It needs the expanded method and a policy for the national market.\n")
+        print("Companies cannot be counted for this policy. It needs the expanded method and a ban, limit or label for the national market.\n")
     for rate in (0.03, 0.07):
         print(f"One-time and ongoing, per year over 10 years at {rate:.0%}: {result.annualized(rate)['median'] / 1e6:,.1f}")
     if any(g.get("cannot_change") for g in policy.product_groups) and args.method == "expanded":
