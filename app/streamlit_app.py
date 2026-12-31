@@ -166,7 +166,8 @@ with st.sidebar:
         policy = policy.with_(product_groups=tuple({k: v for k, v in g.items() if k != "cannot_change"} if g.get("replaced") else g
                                                    for g in policy.product_groups))
     months = st.slider("Months to comply", max(6, policy.shortest_deadline), 60, policy.compliance_months, key=f"months-{preset}",
-                       help="Costs rise as the deadline gets shorter: from 36 months for large firms and 24 months for others.")
+                       help="Costs rise as the deadline gets shorter: from 36 months for large firms and 24 months for others. How "
+                            "much is uncertain. The range runs from no extra cost for recipe work to what FDA's model charges.")
     sooner = sorted({g["months_earlier"] for g in policy.product_groups if g.get("months_earlier")})
     if sooner:
         st.caption(f"This is the last deadline. Some foods are due {' or '.join(map(str, sooner))} months sooner.")
@@ -189,7 +190,8 @@ with st.sidebar:
         policy = policy.with_(late_label_share=(low, min(max(low, default["value"]), high), high))
     if not policy.definition and not policy.allergen and months > 12:
         rushed = st.slider("Recipe work rushed into the last year (%)", 0, 100, 0, step=5, key=f"rushed-{preset}",
-                           help="Rushed work is charged at the 12-month deadline cost, about two to three times as much. UK drinks "
+                           help="Rushed work is charged as if the deadline were 12 months. That adds anywhere from nothing to two "
+                                "times the usual cost, depending on company size and on how much a rush really costs. UK drinks "
                                 "makers finished most changes in the last year, which would support up to 60%. The default is 0 "
                                 "because finishing late does not show that the work was rushed. Applies to the expanded method.")
         policy = policy.with_(rushed_recipe_share=rushed / 100)

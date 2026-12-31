@@ -213,6 +213,7 @@ reformulation:
     note: "Cost multiplier at 12, 24 and 36 months. The model draws straight lines between them and holds the 12-month value below that. FDA has also applied the large-firm 1.5 to every firm size. From an expert panel, with no data shown. Older studies of industrial projects agree, but a larger one and the one rushed food case found point lower. See docs/methodology.md, What a short deadline costs."
     months: [12, 24, 36]
     values: {small: [1.75, 1.0, 1.0], medium: [2.25, 1.0, 1.0], large: [3.0, 1.5, 1.0]}
+    share: {low: 0.0, value: 0.5, high: 1.0, source: model, grade: D, note: "Expanded method only. How much of the extra cost above to charge. The evidence runs from no extra cost (oil and gas projects, and the one rushed food case found) to all of it (RTI's panel, and older studies of industrial projects). Nothing shows where in between, so the center is halfway. Judgment. See docs/methodology.md, What a short deadline costs."}
     # Used only as a sensitivity test. The base estimate has no rushed work when the law gives enough time.
     most_rushed: {value: 0.6, source: scarborough2020, grade: D, note: "Upper bound on the share of recipe work rushed into the last year. About 80% of UK soft drinks that got under the 2018 sugar levy's limit before it started did so in its last 12 months, read off a chart. An even pace over the 25 months would put about half there, which leaves about 60%. It is an upper bound because recipes that change late may have been started on time."}
 
@@ -537,7 +538,7 @@ allergen:
   # How uneven control costs are between lines: standard deviation of the log. Set so that a sesame law makes companies
   # add sesame as often as they did: 2.35% of at-risk bakery products and 0.08% of others (fdc). Dry seeds on
   # bread are hard to clean away, which is why bakeries differ. Not independent evidence of cost.
-  spread: {Bakery: 1.2, default: 0.42, source: fdc, grade: D, note: "Calibrated on the median result. If the typical cost above is too low, the spread is too wide, and the average cost of controls moves less than the typical cost does."}
+  spread: {Bakery: 1.1, default: 0.40, source: fdc, grade: D, note: "Calibrated on the median result. If the typical cost above is too low, the spread is too wide, and the average cost of controls moves less than the typical cost does."}
 
 # Used by companies.py to count small companies whose cost passes a share of their sales.
 small_companies:

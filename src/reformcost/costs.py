@@ -42,7 +42,7 @@ def size_factor(role: str, size: str) -> float:
     return values[size]
 
 
-def deadline_multiplier(months: int, size: str, share: float = 1.0) -> float:
+def deadline_multiplier(months: int, size: str, share: float | np.ndarray = 1.0) -> float | np.ndarray:
     """How much more a recipe change costs with `months` to do it. `share` is how much of RTI's extra cost to charge."""
     p = load()["reformulation"]["short_deadline"]
     full = float(np.interp(months, p["months"], p["values"]["medium" if size == "lower_medium" else size]))
@@ -50,7 +50,7 @@ def deadline_multiplier(months: int, size: str, share: float = 1.0) -> float:
 
 
 def reformulation_cost(role: str, months: int, dollar_year: int, category: str | None = None,
-                       size: str | None = None, deadline_share: float = 1.0) -> float:
+                       size: str | None = None, deadline_share: float | np.ndarray = 1.0) -> float | np.ndarray:
     """Central one-time cost per formula. With no size, the average over RTI's three firm sizes."""
     p = load()["reformulation"]
     if role not in p["role_factor"]["values"]:

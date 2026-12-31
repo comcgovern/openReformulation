@@ -274,6 +274,11 @@ def test_share_of_the_deadline_cost():
     dyes = load_policy("hr5027_food_dyes")  # 24 months, which RTI calls short only for large companies
     none, full, twice = (estimate(dyes.with_(deadline_cost_share=s)).draws["total"].median() for s in (0, 1, 2))
     assert none < full < twice
+    drawn = estimate(dyes).draws["total"]
+    assert none < drawn.median() < full  # by default, somewhere between none and all of it
+    year = dyes.with_(compliance_months=12)
+    wide, narrow = (np.log(estimate(q).draws["total"]).std() for q in (year, year.with_(deadline_cost_share=0.5)))
+    assert wide > narrow
     a, b = (estimate(dyes.with_(deadline_cost_share=s), method="fda").draws["total"] for s in (0, 1))
     assert (a == b).all()
     assert costs.deadline_multiplier(12, "medium", 0) == 1 and costs.deadline_multiplier(12, "medium", 0.5) == 1.625

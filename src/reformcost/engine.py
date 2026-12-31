@@ -131,8 +131,8 @@ class Policy:
     # change late, but nothing shows that the work started late or cost more. Expanded method only.
     rushed_recipe_share: float = 0.0
     # How much of RTI's extra cost for a short deadline to charge: 1 is all of it, 0 none, 2 twice as much.
-    # Research on faster projects points both ways. Expanded method only.
-    deadline_cost_share: float = 1.0
+    # None draws from parameters.yaml, from none to all, since research points both ways. Expanded method only.
+    deadline_cost_share: float | None = None
     # A new major allergen. Reaches products that share equipment with it as well as those that contain it, so it has
     # its own module, allergen.py. `avoided_by` is [low, central, high] share of sales that go to people who
     # avoid it. `products` gives, by category, the share of products that need a new label (`relabel`) and the
@@ -168,7 +168,7 @@ class Policy:
             raise ValueError("late_label_share must be low <= central <= high, between 0 and 1")
         if not 0 <= self.rushed_recipe_share <= 1:
             raise ValueError("rushed_recipe_share must be between 0 and 1")
-        if self.deadline_cost_share < 0:
+        if self.deadline_cost_share is not None and self.deadline_cost_share < 0:
             raise ValueError("deadline_cost_share cannot be negative")
         if (self.products_on_market is not None or self.market_size != 1) and not self.definition:
             raise ValueError("products_on_market and market_size need a definition")
@@ -570,7 +570,9 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
     changes_a_year = _triangular(rng, _bounds(routine["per_year"]), draws)
     combined_saving = _triangular(rng, _bounds(routine["saving"]), draws)
     time_given = policy.months_by_group
-    deadline_share = policy.deadline_cost_share if method == "expanded" else 1.0
+    deadline_share = 1.0 if method == "fda" else policy.deadline_cost_share
+    if deadline_share is None:
+        deadline_share = _triangular(np.random.default_rng([seed, 10]), _bounds(reform["short_deadline"]["share"]), draws)
 
     def unit_cost(role: str, category: str, size: str, given: int) -> np.ndarray:
         """Average cost per recipe in a product family, before any product is dropped, with `given` months to comply."""
@@ -886,7 +888,8 @@ def _deadline_cases(policy: Policy) -> dict[str, Policy]:
     if costs.deadline_multiplier(soonest, "large") == 1:
         return {}
     return {"Short deadlines add no cost": policy.with_(deadline_cost_share=0.0),
-            "Short deadlines add twice as much": policy.with_(deadline_cost_share=2.0)}
+            "Short deadlines add all of RTI's extra cost": policy.with_(deadline_cost_share=1.0),
+            "Short deadlines add twice RTI's extra cost": policy.with_(deadline_cost_share=2.0)}
 
 
 def sensitivity(policy: Policy, baseline: str = "incremental", dollar_year: int = 2025,
