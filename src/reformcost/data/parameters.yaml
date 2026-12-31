@@ -51,6 +51,7 @@ sources:
   chilebest: {title: "Rebolledo et al., best-selling packaged foods in Chile after full implementation of its label law, BMC Medicine 23:46, 2025 (via PubMed)", url: "https://doi.org/10.1186/s12916-025-03878-6"}
   upftrial: {title: "Trial of ultra-processed food warnings with 4,107 US Latino adults, American Journal of Preventive Medicine (via PubMed)", url: "https://doi.org/10.1016/j.amepre.2026.108643"}
   upfbrazil: {title: "Trial of adding an ultra-processed food warning to nutrient warnings in Brazil (via PubMed)", url: "https://doi.org/10.1186/s12966-024-01664-w"}
+  belgium2025: {title: "Van Criekingen, Freel and Czarnitzki, Open innovation deficiency: evidence on project abandonment and delay, Journal of Technology Transfer, 2025 (working paper, Table 8)", url: "https://www.ecoom.be/downloads/publications/722"}
   fdf2026: {title: "Argon & Co for the Food and Drink Federation, Operational Realities of Healthier Product Innovation (UK, September 2026)", url: "https://www.fdf.org.uk/fdf/resources/publications/reports/operational-realities-of-healthier-product-innovation/"}
   milkbids: {title: "Park Hill School District (MO), Dairy/Juice Pricing 2025-2026", url: "https://boe.parkhill.k12.mo.us/attachments/bf23e34e-3247-47c3-83a1-d23104a9ee23.pdf"}
   hr10913: {title: "H.R. 10913, Eliminating Dangerous Preservatives Act, 119th Congress", url: "https://www.congress.gov/119/bills/hr10913/BILLS-119hr10913ih.htm"}
@@ -231,7 +232,7 @@ steps:
   # Errors that all steps share, as a correlation. 0 would treat each step's error as unrelated, which makes the range too narrow.
   shared_error: {value: 0.5, source: model, grade: D, note: "Judgment."}
   # Extra rounds because a project fails or has to start again. 0.25 means a quarter more work on average.
-  redo: {low: 0.0, value: 0.25, high: 1.0, source: fdf2026, grade: D, note: "Judgment. In a UK survey, 69% of companies had a reformulated product fail to launch or be pulled, but the share of projects is not reported. RTI leaves this out."}
+  redo: {low: 0.0, value: 0.25, high: 1.0, source: belgium2025, grade: C, note: "At 129 Belgian food, drink and tobacco companies, 14% of innovation projects were dropped and 57% finished, or 0.25 dropped for each one finished. It covers all innovation, not only recipes. The range is judgment: dropped projects often stop early, but the survey misses repeat work inside projects that succeed. In a UK survey (fdf2026), 69% of companies had a reformulated product fail to launch or be pulled. RTI leaves this out."}
   scale:
     source: fsanz2026
     grade: D

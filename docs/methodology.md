@@ -80,7 +80,7 @@ The likely values add up to about $98,000, including the extra rounds described 
 
 - *Pay* is the [Bureau of Labor Statistics](https://www.bls.gov/oes/) average for each job in food manufacturing in May 2025, doubled for benefits and overhead. Doubling is FDA's convention.
 - *Recipe hours* come from prices. Oregon State charges $7,500 to $30,000 for a standard development project. The [University of Minnesota](https://fscn.cfans.umn.edu/research/pilot-plant) charges up to $111 an hour for pilot plant staff. Together those imply roughly 70 to 340 hours.
-- *Extra rounds.* Recipe work, tests and trials get 0 to 100% more work, most likely 25%, for projects that fail or start again. In a [2026 UK survey](https://www.fdf.org.uk/fdf/resources/publications/reports/operational-realities-of-healthier-product-innovation/), 69% of companies had a reformulated product fail to launch or be pulled. The survey does not say what share of projects failed, so 25% is a judgment. Leaving it out lowers the dye, sodium and school estimates by about 15%.
+- *Extra rounds.* Recipe work, tests and trials get 0 to 100% more work, most likely 25%, for projects that fail or start again. [Why 25%](#how-often-projects-fail).
 - *Firm size.* Costs scale by 0.3 for firms under $1 million, 0.5 up to $10 million, and 2 above $500 million. The smallest firms run no paid taste tests. Australia's figures put a large firm at 1.5 times a medium one. RTI puts it at 2.4 times.
 - *Records.* RTI gives a medium firm 960 hours for this step. The likely value here is 16, and the high end is 160. Even ten times the hours would raise the dye estimate by only 6%.
 - *Uncertainty.* Errors in the steps are partly linked. If one was guessed too low, the others probably were too. Treating them as unrelated would make the range too narrow.
@@ -138,6 +138,8 @@ A major change replaces a main ingredient or makes a large cut in sugar. The mod
 - *The industry figures are statements, not accounts.* They come from groups with a reason to report high costs. Most do not say what is included, and "as much as" gives a maximum. The snack group was passing on another trade group's estimate, which counts packaging and consumer research. Its letter blocks automated reading, so that figure was read in search results. It is about salt, and the model counts salt cuts of up to 40% as functional changes, at $137,000 for a medium firm. Against that, the gap is wider.
 - *Large projects can cost much more.* A UK biscuit maker spent [£6 million](https://www.talkingretail.com/products-news/crisps-snacks/united-biscuits-reduces-saturated-fat-by-50-on-three-mcvities-ranges-09-12-2008/) to halve the saturated fat in three products in 2008, including advertising. The UK survey describes a £13 million factory investment to change one snack brand. This cost leaves out advertising and equipment.
 
+Some health studies use far lower figures. An Australian [study of salt limits](https://www.thelancet.com/journals/lanpub/article/PIIS2468-2667%2824%2900219-6/fulltext) assumed A$20,290 a product for major changes, or about $13,000. That was read in search results, which do not show where it came from. It is also far below the A$243,000 that Australia's food regulator uses for a smaller change at a medium firm, so it is not used here.
+
 **If major changes cost twice as much,** the totals would rise by about a fifth. Labels and most lost profit stay the same, and companies would drop more products instead of changing them:
 
 | Case | Now | Major changes at twice the cost |
@@ -147,6 +149,28 @@ A major change replaces a main ingredient or makes a large cut in sugar. The mod
 | Nitrite ban, any source | $1.6B | $1.9B |
 
 The school cases may be low. Most school recipes cost about $250,000 to $300,000 each in the model, near the bottom of the school manufacturer's range. RTI's figures for a major change are about four times the model's.
+
+#### How often projects fail
+
+**The best evidence is a count of real projects.** A government innovation survey in Belgium asked companies how many projects they finished, dropped or still had under way, over 2010 to 2014. At 129 food, drink and tobacco companies, [14% were dropped and 57% finished](https://www.ecoom.be/downloads/publications/722) on average (Table 8). That is one dropped project for every four finished, or 25% extra work if a dropped project costs as much as a finished one. Across the other manufacturing groups, the same sum gives 16% to 33%. The study is [published](https://link.springer.com/article/10.1007/s10961-025-10261-3) in the Journal of Technology Transfer.
+
+The model used 25% before this was found, so the center did not change. It is now based on evidence instead of judgment, with limits:
+
+- The survey covers all innovation projects, not only recipe changes, in one region more than ten years ago
+- Many dropped projects stop early and cost less than a finished one. That would make 25% too high
+- It does not count repeat work inside projects that succeed, or products pulled after launch. That would make 25% too low. In a [2026 UK survey](https://www.fdf.org.uk/fdf/resources/publications/reports/operational-realities-of-healthier-product-innovation/), 69% of companies had a reformulated product fail to launch or be pulled, but it does not say what share of projects that was
+- A company facing a legal deadline cannot simply drop a project. It must try again or drop the product
+
+So the range stays wide, from none to 100%. Because it stretches further up than down, the model's average is 42%, not 25%. The low end has support too: at one large food company, "almost all projects" went on to launch once development was approved, and ["only few are killed"](https://edepot.wur.nl/146454).
+
+Higher failure rates are often quoted, such as [three in four projects](https://bptrends.info/wp-content/publicationfiles/07-06-ART-Stage-GateForProductDev-Cooper-Edgett1.pdf). They count new products that missed sales goals, in all industries. A recipe changed to meet a law does not have to win new sales, so they are not used.
+
+| Extra work | Dye ban | Sodium limits | 2026 school meals |
+|---|---|---|---|
+| None | $1.07B | $1.27B | $219M |
+| Exactly 25% | $1.19B | $1.41B | $231M |
+| **0 to 100%, most likely 25% (used)** | **$1.25B** | **$1.49B** | **$238M** |
+| 0 to 200%, most likely 25% | $1.37B | $1.63B | $248M |
 
 #### Why RTI's costs are high
 

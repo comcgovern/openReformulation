@@ -112,6 +112,11 @@ def test_major_change_against_outside_figures(built):
     assert np.median(medium) < snacks[0] < snacks[1] < np.percentile(large, 95)
 
 
+def test_extra_rounds_match_dropped_projects():
+    """Belgian food, drink and tobacco companies dropped 14% of innovation projects and finished 57% (2010 to 2014)."""
+    assert load()["steps"]["redo"]["value"] == pytest.approx(0.14 / 0.57, abs=0.01)
+
+
 def test_step_costs_split_like_the_uk_survey(built):
     """A 2026 UK survey: indirect costs, mainly staff time, are "around half the total cost"."""
     table = steps.table("minor_functional")

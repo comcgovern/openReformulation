@@ -45,7 +45,7 @@ Prices and pay come from public sources. Most of the hours do not, because no pu
 
 - **Get the hours checked.** Publish the step table and invite people who have run reformulation projects to correct it. A [one-page version](check-our-hours.md) is ready
 - **Find what a major change really cost.** The model now has [five outside figures](methodology.md#major-changes). A cost study is about half the model's, and most industry statements are two to three times as high. None is a record of a real project. Doubling the cost raises the school meals estimate by 19%
-- **Find how often projects fail.** The model adds 25% extra work for this, which is a guess. It accounts for about a sixth of the total
+- **Find how often recipe projects fail.** The model's 25% extra work now matches a [Belgian count of food companies' projects](methodology.md#how-often-projects-fail). That covers all innovation, not only recipes, and misses repeat work inside projects that succeed
 - **Price lost production** when a plant line stops for a trial
 - Find the 2025 FoodSouth report behind Australia's figures, and the survey behind Canada's. Neither was found online
 - Search public comments on past FDA and USDA rules, and company filings, for costs companies reported themselves
@@ -108,7 +108,7 @@ The model now [reports costs for four sizes of company](methodology.md#cost-by-c
 | Size of each brand owner | Ranked by number of products, which is only loosely tied to sales. Dyes are corrected with loan records, which moved the estimate by 7%. Other laws are not | Loan or store records for more brand owners |
 | How many products have dyes | About 40,000 in 2025, [worked out four ways](methodology.md#how-many-products-have-dyes) that range from 37,000 to 44,000. Moves the dye estimate by about 10% either way | A printed total, or store data for 2026 |
 | How much small companies sell | Matched to FDA's 5% of sales. Census says 2.7%. Moves the dye estimate by 7%, but could nearly double one-time costs as a share of sales for small ones | Store sales by size of company |
-| Chance of failure | A judgment: 25% extra work. In a [UK industry survey](https://www.fdf.org.uk/fdf/resources/publications/reports/operational-realities-of-healthier-product-innovation/), 69% of companies had a reformulated product fail to launch or be pulled | A failure rate per project |
+| Chance of failure | 25% extra work, which matches a [Belgian survey](methodology.md#how-often-projects-fail) of all innovation projects at food companies. Moves the dye estimate from $1.07B with none to $1.37B if it could reach 200% | A failure rate for recipe changes, and how much a failed one costs |
 | What allergen controls cost | FDA's figure for a plant leaves out lost production, and how many products share a line is a guess. Moves the sesame estimate from $46M to $76M | What a changeover costs, or a survey of plants after 2023 |
 | Hours to check a product for an allergen | A judgment, from 15 minutes to 2 hours. Moves the sesame estimate from $41M to $78M | Accounts from companies that checked spices and flavors for sesame |
 | Hours for each step | Mostly judgments. Half to twice the hours moves the dye estimate from -15% to +23% | Review by people who have run projects |
