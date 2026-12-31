@@ -26,6 +26,7 @@ Last reviewed December 2026. Items marked **tested** were checked with data or a
 - **A ban on nitrites in cured meat,** the first case about food safety. It is theoretical. Some products can now be set as impossible to make safely. [Results](methodology.md#testing-the-model-on-nitrites)
 - **Foods with meat,** which FDA's count leaves out, added to the count of products. Meat sold to restaurants and store delis added to the nitrite cases. [How](methodology.md#fdas-count-leaves-out-meat)
 - **A new allergen:** sesame since 2023, looking back, and a bill on gluten grains. Covers labels, controls on shared equipment, and adding the allergen on purpose. [Results](methodology.md#testing-the-model-on-allergens)
+- **USDA's December 2026 school meals proposal:** several limits on the same foods, with a deadline for each. Found two public lists of school products. [Results](methodology.md#testing-the-model-on-school-meals)
 - **A test against Canada's label rule.** [Results](methodology.md#testing-the-model-on-canada)
 
 ## Do first
@@ -101,7 +102,9 @@ The model now [reports costs for four sizes of company](methodology.md#cost-by-c
 | Profit that competitors win | From studies of empty shelves. Moves the dye estimate by about 10% either way, and tight limits far more | Sales after a product was banned or recalled |
 | Sales lost to an ultra-processed label | No study of real sales. Moves the one-time cost from $2.1B to $3.9B | A study of real purchases |
 | Which foods could avoid that label | A rule of thumb: at least 1 in 20 products does today | Food science evidence by food |
-| School product counts | Mostly judgments | Published district bids and state contracts |
+| School products | For milk, fries, chips and frozen desserts, mostly judgments. Sales by food are from 2009-10 | Published district bids and state contracts, or a newer USDA purchase study |
+| What replaces fried school foods, and who sells it | Partly checked. In New York City's purchase records, 5% of roasted and grilled chicken came from the makers of its breaded chicken. If companies kept 25% of sales, the proposal would cost $240M once. At 80%, $191M | Records from a district that stopped buying breaded foods, or from several more cities |
+| Making school grain foods 100% whole grain | The largest part of the school meals estimate. All 298 school breads and similar foods checked still have refined flour. The yearly cost, 1.5% of sales, is a judgment | Bakery recipes and yields for half and 100% whole wheat, and prices schools paid for both |
 | Size of each brand owner | Ranked by number of products, which is only loosely tied to sales. Dyes are corrected with loan records, which moved the estimate by 7%. Other laws are not | Loan or store records for more brand owners |
 | How many products have dyes | About 40,000 in 2025, [worked out four ways](methodology.md#how-many-products-have-dyes) that range from 37,000 to 44,000. Moves the dye estimate by about 10% either way | A printed total, or store data for 2026 |
 | How much small companies sell | Matched to FDA's 5% of sales. Census says 2.7%. Moves the dye estimate by 7%, but could nearly double one-time costs as a share of sales for small ones | Store sales by size of company |
@@ -141,14 +144,13 @@ The reported ranges cover some of these, but not the kind of change, the count o
 
 ## Next test cases
 
-**No more work on dyes for now.** What is left there moves the total by 10% or less, or needs data that are not public. Dyes, school dairy, sodium, BHA, BHT and TBHQ, nitrites, and allergens exercise only part of the model. These would cover the rest:
+**No more work on dyes for now.** What is left there moves the total by 10% or less, or needs data that are not public. Dyes, school meals, sodium, BHA, BHT and TBHQ, nitrites, and allergens exercise only part of the model. This would cover more:
 
 | Case | What it tests | Benchmark |
 |---|---|---|
 | Selling limits on ultra-processed foods, as in schools | Several ingredients at once, with no option to add a label | None found |
-| USDA's [proposed school meals rule](https://www.govinfo.gov/content/pkg/FR-2026-12-04/html/2026-24643.htm), December 2026 | Overlapping limits in one market | USDA estimates $1.5 billion a year for the whole rule, which is not a cost to manufacturers |
 
-USDA's proposal covers grains high in added sugars, a lower weekly sugar limit, sweeteners, fried foods and more whole grains. It cites industry feedback that reformulating takes about three years. Comments close January 4, 2027. The federal [draft definition of ultra-processed food](https://www.traceone.com/resources/plm-compliance-blog/proposed-us-ultra-processed-food-definition-formulas) closes the same day. The label case should be rerun if the final version differs.
+The federal [draft definition of ultra-processed food](https://www.traceone.com/resources/plm-compliance-blog/proposed-us-ultra-processed-food-definition-formulas) is open for comment into early 2027. Published closing dates disagree, from January 4 to February 4. The label case should be rerun if the final version differs, and so should the school meals case after USDA's final rule. Its comments close February 2, 2027.
 
 **To rerun:** Canada, when surveys of products after January 2026 are published.
 

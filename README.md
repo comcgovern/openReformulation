@@ -29,7 +29,8 @@ Cost to industry, 2025 dollars. Brackets show the 5th to 95th percentile. These 
 | *Theoretical:* the same, with celery powder and every other source banned too | $1.6B ($0.8B to $3.0B) | own count | $1.9B ($0.9B to $3.2B) | $14.7B ($8.9B to $22.5B) |
 | FDA's draft sodium targets, if every packaged product over the upper limit complied | $1.5B ($0.8B to $2.9B) | $2.1B ($1.1B to $4.0B) | $0.2B ($0B to $0.4B) | $14.0B ($8.3B to $21.8B) |
 | The same, if each food also met FDA's lower target for its average | $2.9B ($1.5B to $5.7B) | $4.1B ($2.1B to $7.9B) | $0.4B ($0.1B to $0.8B) | $30.5B ($18.0B to $47.5B) |
-| 2024 school meals rule, added sugars limits on yogurt and flavored milk | $16M ($8M to $30M) | own count | $9M ($3M to $18M) | $234M ($137M to $374M) |
+| 2024 school meals rule, added sugars limits on yogurt and flavored milk | $14M ($7M to $27M) | own count | $9M ($3M to $18M) | $234M ($137M to $374M) |
+| USDA's December 2026 [school meals proposal](docs/methodology.md#testing-the-model-on-school-meals): sugar, whole grain, fried food and snack limits | $229M ($117M to $436M) | own count | $67M ($18M to $150M) | $3.9B ($2.4B to $5.8B) |
 | West Virginia's dye ban, if it takes effect | $19M ($8M to $40M) | already used | $2M ($0M to $7M) | $9.9B ($6.1B to $14.7B) |
 | *Theoretical:* a front-of-package label on [ultra-processed foods](docs/methodology.md#front-of-package-labels) | $2.5B ($1.5B to $4.5B) | $4.1B ($2.7B to $6.6B) | $0.9B ($0B to $3.3B) | $1.5B ($1.0B to $2.2B) |
 | H.R. 9048, proposed: [gluten grains as a major allergen](docs/methodology.md#testing-the-model-on-allergens) | $155M ($102M to $225M) | $299M ($196M to $438M) | $9M ($4M to $17M) | $177M ($113M to $260M) |
@@ -39,7 +40,7 @@ Cost to industry, 2025 dollars. Brackets show the 5th to 95th percentile. These 
 
 The base count is FDA's, plus about 40,000 foods with meat that FDA leaves out. FDA's own box and the allergen laws cover only the foods FDA regulates.
 
-Counting pledged changes too, the dye ban costs $1.7B once and $1.3B a year, and the school meals rule $22M once and $13M a year.
+Counting pledged changes too, the dye ban costs $1.7B once and $1.3B a year, and the 2024 school meals rule $20M once and $13M a year.
 
 **Small companies pay more for their size, but the gap depends on the law.** The figures below are the yearly cost as a share of sales, for a company whose products are all affected. They spread one-time costs over 10 years, include profit lost to competitors, and come before any price increase.
 
@@ -97,7 +98,7 @@ For scale, products with these dyes had about $57.8 billion in US retail sales i
 
 **Small changes in a limit can matter a lot.** If FDA's sodium limits were 20% lower, the one-time cost would be about three times as high, at $4.5B. Nearly half of that is profit the industry loses on dropped products, including the 16% or so that [could not comply](docs/methodology.md#products-that-cannot-meet-a-limit) at any price. Another $5.1B in profit would move to competitors and is not in the total. How many products could comply is uncertain.
 
-The school meals estimate rests on judgments about how many processors and products are affected. Treat it as an order of magnitude. It is lower under the expanded method because many products sell too little to schools to justify the change. [Methodology](docs/methodology.md#rules-that-cover-only-part-of-a-market) explains the break-even test.
+The 2024 school meals estimate rests on judgments about how many processors and products are affected. Treat it as an order of magnitude. It is lower under the expanded method because many products sell too little to schools to justify the change. [Methodology](docs/methodology.md#rules-that-cover-only-part-of-a-market) explains the break-even test.
 
 ## Run it
 

@@ -16,6 +16,13 @@ sources:
   bvo: {title: "FDA, Brominated Vegetable Oil Final Rule, Regulatory Impact Analysis (FDA-2023-N-0937)", url: "https://www.fda.gov/media/179832/download"}
   pho: {title: "FDA, Partially Hydrogenated Oils Direct Final Rule, Regulatory Impact Analysis", url: "https://www.fda.gov/media/170845/download"}
   fns2024: {title: "USDA FNS, Child Nutrition Programs final rule, 89 FR 31962 (April 25, 2024)", url: "https://www.govinfo.gov/content/pkg/FR-2024-04-25/html/2024-08098.htm"}
+  schools2026: {title: "USDA, Child Nutrition Programs proposed rule, 91 FR 79788 (December 4, 2026)", url: "https://www.govinfo.gov/content/pkg/FR-2026-12-04/html/2026-24643.htm"}
+  schoolsria: {title: "USDA, Regulatory Impact Analysis for the December 2026 proposed rule, docket FNA-2026-0859", url: "https://downloads.regulations.gov/FNA-2026-0859-0002/content.pdf"}
+  sfps: {title: "USDA, School Food Purchase Study III, statistical appendices (school year 2009-10)", url: "https://fna-bwbufwdzbabpezgc.z01.azurefd.us/sites/default/files/SFSPIII_Appendices.pdf"}
+  cnlabels: {title: "USDA, Child Nutrition Label Verification Report (December 2026)", url: "https://www.fna.usda.gov/sites/default/files/resource-files/cnl-verificationreport-dec.xlsx"}
+  usdafoods: {title: "USDA Foods in Schools, List of Materials for school year 2027-28, estimated prices (December 1, 2026)", url: "https://www.fna.usda.gov/sites/default/files/resource-files/usdafis-ListofMaterials-sy27-28.xlsx"}
+  nycfood: {title: "New York City, City Agency Food Procurement (Good Food Purchasing Initiative), 2019 to 2025", url: "https://data.cityofnewyork.us/d/usrf-za7k"}
+  sna2013: {title: "Journal of Child Nutrition & Management, Fall 2013, study of ten whole grain-rich products", url: "https://schoolnutrition.org/journal/fall-2013-healthier-us-schools-challenge-lunches-are-more-nutritious-than-lunches-brought-from-home/"}
   hr5027: {title: "H.R. 5027, Ban Harmful Food Dyes Act, 119th Congress (as introduced)", url: "https://www.govinfo.gov/content/pkg/BILLS-119hr5027ih/html/BILLS-119hr5027ih.htm"}
   tracker: {title: "FDA, Tracking Food Industry Pledges to Remove Petroleum Based Food Dyes (content current as of 10/16/2026)", url: "https://www.fda.gov/food/color-additives-information-consumers/tracking-food-industry-pledges-remove-petroleum-based-food-dyes"}
   certification: {title: "FDA, Report on the Certification of Color Additives, 4th Quarter FY2026", url: "https://www.fda.gov/industry/color-certification-reports/report-certification-color-additives-4th-quarter-fiscal-year-2026-july-1-september-30"}

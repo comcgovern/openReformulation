@@ -28,6 +28,7 @@ PRESETS = {
     "Ban on nitrite from any source (theoretical)": "nitrite_ban_any_source",
     "H.R. 9048: gluten grains as a major allergen": "hr9048_gluten_grains",
     "Sesame as a major allergen (2023, looking back)": "sesame_faster_act",
+    "USDA's proposed school meals rule (December 2026)": "school_meals_2026",
     "Your own ingredient ban": "ban",
     "Your own nutrient limit": "limit",
 }
@@ -154,8 +155,21 @@ with st.sidebar:
             "Covers meat and other foods USDA regulates", value=policy.covers_meat, key=f"meat-{preset}",
             help="FDA's count of products leaves these out, so the model adds about 40,000: packaged meat and poultry, and foods "
                  "such as pepperoni pizza and chicken soup. Turn this off for a rule that covers only food FDA regulates."))
+    if len(policy.product_groups) > 5:
+        groups = [g["name"] for g in policy.product_groups]
+        kept = st.multiselect("Foods to include", groups, default=groups, key=f"groups-{preset}") or groups
+        policy = policy.with_(product_groups=tuple(g for g in policy.product_groups if g["name"] in kept))
+    if any(g.get("replaced") for g in policy.product_groups) and st.checkbox(
+            "Fried foods could be made another way", key=f"replaced-{preset}",
+            help="The scenario assumes schools buy other foods instead, such as grilled chicken for nuggets. Check this if companies "
+                 "could sell a version that is not fried. They then change the recipe where it is worth it. New equipment is not included."):
+        policy = policy.with_(product_groups=tuple({k: v for k, v in g.items() if k != "cannot_change"} if g.get("replaced") else g
+                                                   for g in policy.product_groups))
     months = st.slider("Months to comply", 6, 60, policy.compliance_months, key=f"months-{preset}",
                        help="Costs rise as the deadline gets shorter: from 36 months for large firms and 24 months for others.")
+    sooner = sorted({g["months_earlier"] for g in policy.product_groups if g.get("months_earlier")})
+    if sooner:
+        st.caption(f"This is the last deadline. Some foods are due {' or '.join(map(str, sooner))} months sooner.")
     roles = [r for r in ROLES if (r != "by_cut" or policy.limits or policy.definition) and (r != "mix" or policy.role_mix)]
     role = policy.ingredient_role if policy.allergen else st.selectbox("How hard is the change?", roles, index=roles.index("mix" if policy.role_mix else policy.ingredient_role),
                         format_func=ROLES.get, key=f"role-{preset}")
@@ -197,7 +211,8 @@ with st.sidebar:
 
     st.header("Estimate")
     baseline = "incremental"
-    if not policy.limits and not policy.definition and not policy.allergen:  # no data on voluntary changes
+    no_pledges = policy.product_groups and not any(g.get("baseline") == "voluntary" for g in policy.product_groups)
+    if not policy.limits and not policy.definition and not policy.allergen and not no_pledges:  # no data on voluntary changes
         baseline = st.radio("Count which changes?", list(BASELINES), format_func=BASELINES.get)
     method = st.radio("Method", list(METHODS), format_func=METHODS.get,
                       help="FDA method: every product is reformulated at full cost, or relabeled if the policy is a label. Expanded: changes several of "
@@ -350,8 +365,8 @@ if policy.limits:
 if any(g.get("cannot_change") for g in policy.product_groups):
     if method == "expanded":
         cannot = result.counts["cannot"]
-        st.warning(f"**Some foods could not comply.** The scenario assumes no recipe would be safe for about {cannot:,.0f} products, "
-                   f"{cannot / result.counts['upcs']:.0%} of those affected. They would leave the market. That share is a judgment, "
+        st.warning(f"**Some foods could not comply.** The scenario assumes no recipe change would work for about {cannot:,.0f} products, "
+                   f"{cannot / result.counts['upcs']:.0%} of those affected. They would leave the market the law covers. That share is a judgment, "
                    "and no study was found that measures it.")
     else:
         st.warning("**Some foods could not comply.** The FDA method assumes every product can be fixed, which is unlikely here.")
