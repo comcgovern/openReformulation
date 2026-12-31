@@ -7,7 +7,7 @@ tests use published figures that were not used to set anything.
 import numpy as np
 import pytest
 
-from reformcost import costs, load_policy, products, steps
+from reformcost import costs, estimate, load_policy, products, steps
 from reformcost.params import load
 
 # FDA front-of-package analysis: UPCs reformulated (Table 8, primary) and
@@ -120,10 +120,10 @@ def test_step_costs_fit_the_workforce():
 def test_independent_sodium_cost_against_collins():
     """Collins et al. 2019 used RTI's model for FDA's 2016 draft targets: $7.4 billion, 95% interval 3.3 to 13.6.
 
-    The targets, product counts and dollar years differ, so this only checks the order of magnitude.
+    They are in 2017 dollars. The targets and product counts differ, so this only checks the order of magnitude.
     """
     from reformcost import estimate
-    total = estimate(load_policy("sodium_targets_2024"), method="fda").summary().loc["total", "median"]
+    total = estimate(load_policy("sodium_targets_2024"), method="fda", dollar_year=2017).summary().loc["total", "median"]
     assert 3.3e9 < total < 13.6e9
 
 
@@ -160,7 +160,26 @@ def test_cycle_formula_matches_a_simulation(months):
 def test_calibration_dyed_product_counts(dye, sold_in_2025):
     """Products sold in 2025 by dye, from scanner data in RTI's report for the candy industry."""
     adjustment = load_policy("hr5027_food_dyes").count_adjustment[1]
-    assert products.from_ingredients([dye])["upcs"].sum() * adjustment == pytest.approx(sold_in_2025, rel=0.10)
+    hits = products.prevalence_table()
+    hits = hits[hits["vintage"] == "2023+"]
+    fdc = products.PLEDGED_SUBSTANCES
+    has = lambda wanted: hits.loc[[bool(s & wanted) for s in hits["substances"]], "upcs"].sum()
+    any_dye = products.from_ingredients(fdc)["upcs"].sum() * adjustment
+    assert any_dye == pytest.approx(40_000, rel=0.02)  # see "How many products have dyes"
+    assert any_dye * has({dye}) / has(fdc) == pytest.approx(sold_in_2025, rel=0.05)
+
+
+def test_calibration_sales_per_dyed_product():
+    """RTI's report for the candy industry: $57.8 billion of dyed products in 2025.
+
+    Candy was 33.4% of them. Table B3 puts 11,261 candies with Red 40 at 23.1% of all candy, and 28.7% of all candy
+    had a dye. That makes about 41,900 dyed products selling $1.38 million each.
+    """
+    dyed = 11_261 / 0.231 * 0.287 / 0.334
+    result = estimate(load_policy("hr5027_food_dyes"), baseline="gross", draws=500)
+    sales = sum(part["sales"] for part in result.size_draws.values()).median() / result.counts["upcs"] / 0.65
+    assert sales == pytest.approx(57.8e9 / dyed, rel=0.05)
+    assert result.counts["upcs"] == pytest.approx(dyed, rel=0.05)
 
 
 @pytest.mark.parametrize("dollars_per_kg", [10, 20, 40])
@@ -201,3 +220,45 @@ def test_meat_fat_cost_against_a_trial():
     inulin, lean_meat = 0.026 / ((190 - 101) * 0.37), 0.048 / ((190 - 92) * 0.37)
     assert low < central < inulin and lean_meat < high
 
+
+def small_company_sales(link):
+    relative, shares = costs.relative_sales(costs.size_shares(split_medium=True), link), costs.size_shares(split_medium=True)
+    return shares["small"] * relative["small"] + shares["lower_medium"] * relative["lower_medium"]
+
+
+def test_independent_sales_of_small_companies():
+    """Share of food sales by companies under $10M. FDA found "just 5 percent" in store data (fda2018labels).
+
+    Census receipts give 2.7%: $17.6B of $657B for makers of packaged food in 2022, leaving out animal food, retail
+    bakeries, slaughterhouses, mills, oil and raw sugar (susb2022). The high end of size_link was set to match it.
+    """
+    link = load()["exit"]["size_link"]
+    assert small_company_sales(link["value"]) == pytest.approx(0.05, rel=0.15)
+    assert small_company_sales(link["high"]) == pytest.approx(0.027, rel=0.1)
+
+
+def test_independent_total_sales_against_census():
+    """Makers' sales of packaged food in stores must be well under the same Census total.
+
+    Census also counts sales to restaurants, sales to other food makers, and exports.
+    """
+    modeled = sum(n * costs.sales_per_upc(c, 2022) for c, n in costs.products_on_market().items())
+    gap = load()["exit"]["store_gap"]
+    assert 0.4 * 657e9 < modeled * gap["low"] < modeled * gap["high"] < 0.8 * 657e9
+
+
+@pytest.mark.parametrize("name, on_labels", [("bha", 1_726), ("bht", 2_974), ("tbhq", 2_730)])
+def test_calibration_preservative_counts(name, on_labels):
+    """Share of labels with each preservative in USDA's file against a separate database of 172,081 labels (ewg2026)."""
+    table = products.nutrient_table()
+    share = np.mean([name in s for s in table["substances"]])
+    assert share == pytest.approx(on_labels / 172_081, rel=0.45) and share > on_labels / 172_081
+
+
+def test_independent_label_cost_for_a_small_company():
+    """FDA put labels alone for its Nutrition Info box at $326 a product a year, for companies under 20 employees selling $1.5M a year.
+
+    With FDA's example of 10 products, that is 0.2% of sales.
+    """
+    box = estimate(load_policy("fda_nutrition_box_2025"), method="fda").by_size().set_index("size")
+    assert box.loc["Under $1M", "annual_share_of_sales"] == pytest.approx(10 * 326 / 1.5e6, rel=0.5)

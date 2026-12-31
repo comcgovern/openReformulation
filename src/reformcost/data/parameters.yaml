@@ -21,6 +21,7 @@ sources:
   certification: {title: "FDA, Report on the Certification of Color Additives, 4th Quarter FY2026", url: "https://www.fda.gov/industry/color-certification-reports/report-certification-color-additives-4th-quarter-fiscal-year-2026-july-1-september-30"}
   fdc: {title: "USDA FoodData Central, Branded Foods, October 2026 release (CC0)", url: "https://fdc.nal.usda.gov/download-datasets"}
   nca2026: {title: "RTI International for the National Confectioners Association, Recoloring the U.S. Food Industry's Future (July 2026)", url: "https://candyusa.com/wordpress/wp-content/uploads/2026/07/Natural-Colorant-Roadmap_Digital.pdf"}
+  dunford2025: {title: "Dunford, Galligan, Taillie and Musicus, All the Colors of the Rainbow: Synthetic Dyes in US Packaged Foods and Beverages in 2020, Journal of the Academy of Nutrition and Dietetics 125(9), 2025 (abstract)", url: "https://doi.org/10.1016/j.jand.2025.05.007"}
   alm2024: {title: "Argente, Lee and Moreira, The Life Cycle of Products: Evidence and Implications, Journal of Political Economy 132(2), 2024 (figures from the working paper, Table 1 and section 4)", url: "https://economics.yale.edu/sites/default/files/paper_accessible.pdf"}
   hrw2016: {title: "Hottman, Redding and Weinstein, Quantifying the Sources of Firm Heterogeneity, Quarterly Journal of Economics 131(3), 2016 (figures from the working paper, Table 1)", url: "https://www.princeton.edu/~reddings/papers/SourcesFirmSuccess.pdf"}
   ucupf: {title: "Philipson, Fisher and Zhang, An Analysis of the Economic Effects of a Federal Ultra-Processed Food Label (October 2026)", url: "https://bpb-us-w2.wpmucdn.com/voices.uchicago.edu/dist/d/3128/files/2026/10/Economic-Costs-of-UPF-Labels-Oct-18th.pdf"}
@@ -40,6 +41,38 @@ sources:
   upfbrazil: {title: "Trial of adding an ultra-processed food warning to nutrient warnings in Brazil (via PubMed)", url: "https://doi.org/10.1186/s12966-024-01664-w"}
   fdf2026: {title: "Argon & Co for the Food and Drink Federation, Operational Realities of Healthier Product Innovation (UK, September 2026)", url: "https://www.fdf.org.uk/fdf/resources/publications/reports/operational-realities-of-healthier-product-innovation/"}
   milkbids: {title: "Park Hill School District (MO), Dairy/Juice Pricing 2025-2026", url: "https://boe.parkhill.k12.mo.us/attachments/bf23e34e-3247-47c3-83a1-d23104a9ee23.pdf"}
+  hr10913: {title: "H.R. 10913, Eliminating Dangerous Preservatives Act, 119th Congress", url: "https://www.congress.gov/119/bills/hr10913/BILLS-119hr10913ih.htm"}
+  ewg2026: {title: "Environmental Working Group, evaluations of BHA, BHT and TBHQ (counts of labels added 2023 to 2025, as quoted in search results; the site blocks automated reading)", url: "https://www.ewg.org/research/ewg-evaluation-food-chemicals-bha"}
+  ift2006: {title: "Institute of Food Technologists, Reducing Oxidation of Meat, Food Technology Magazine (January 2006), citing Sebranek and others, 2005", url: "https://www.ift.org/food-technology-magazine/reducing-oxidation-of-meat"}
+  rosemary2026: {title: "Alibaba.com, guide to buying rosemary extract (asking prices of about $20 to $80 a kilogram)", url: "https://plantin.alibaba.com/buyingguides/antioxidant-rosemary-Extract"}
+  fdabha2026: {title: "FDA, FDA Launches Assessment of BHA (February 10, 2026)", url: "https://www.fda.gov/news-events/press-announcements/fda-launches-assessment-bha-common-food-chemical-preservative"}
+  meat2025: {title: "210 Analytics and Circana, U.S. Meat Market Report (October 2025), store sales over 52 weeks", url: "https://micausa.org/sites/default/files/content-files/Meat%20Market%20Insights/October_2025_210Analytics_Circana_HP_Meat_update.pdf"}
+  porkfoodservice2017: {title: "The National Provisioner, Pork's six-year growth is the fastest in foodservice (Technomic's 2017 study for the National Pork Board)", url: "https://www.provisioneronline.com/articles/104782-porks-six-year-growth-is-the-fastest-in-foodservice"}
+  bacon2018: {title: "The National Provisioner, 2018 Bacon Report (store sales from IRI)", url: "https://www.provisioneronline.com/articles/106759-bacon-report-powerhouse-protein"}
+  porkaway: {title: "USDA Economic Research Service, Factors Affecting U.S. Pork Consumption (2005) and later chart from the 2013-16 national diet survey", url: "https://ers.usda.gov/sites/default/files/_laserfiche/outlooks/37377/15778_ldpm13001_1_.pdf?v=13584"}
+  census2022meat: {title: "Census Bureau, 2022 Economic Census, products by industry (EC2200NAPCSPRDIND)", url: "https://www2.census.gov/programs-surveys/economic-census/data/2022/sector00/"}
+  deli2025: {title: "The National Provisioner, Consumers favoring pre-sliced deli meat (sales June 2024 to June 2025, from Circana)", url: "https://www.provisioneronline.com/articles/119223-consumers-favoring-pre-sliced-deli-meat"}
+  sysco2025: {title: "Sysco, results for the third quarter of fiscal 2025 (own-brand share of US cases)", url: "https://investors.sysco.com/annual-reports-and-sec-filings/news-releases/2025/04-29-2025-130514843"}
+  snacks2026: {title: "Meat+Poultry, Naturally Cured Meat Snacks (2026), citing Circana (as quoted in search results; the site blocks automated reading)", url: "https://www.meatpoultry.com/articles/34110-naturally-cured-meat-snacks-performance-and-innovation"}
+  provisioner2019: {title: "The National Provisioner, Cleaning Up the Ingredients Label of Meat Products (February 26, 2019)", url: "https://www.provisioneronline.com/articles/107595-cleaning-up-the-ingredients-label-of-meat-products"}
+  waltons: {title: "Walton's, celery powder and celery juice powder for curing (price and use as quoted in search results; the site blocks automated reading)", url: "https://waltons.com/celery-powder-25-lb/"}
+  footprint2025: {title: "Foodservice Footprint, Is the Future of Ham and Bacon Nitrite-Free? (December 9, 2025)", url: "https://foodservicefootprint.com/is-the-future-of-ham-and-bacon-nitrite-free/"}
+  hpp2017: {title: "Food Engineering, HPP Gets an Official Voice (June 2017), quoting an equipment maker", url: "https://www.foodengineeringmag.com/articles/96804-hpp-gets-an-official-voice"}
+  provisioner2025: {title: "The National Provisioner, All Eyes on Thick-Cut Bacon (September 9, 2025), quoting a bacon maker", url: "https://www.provisioneronline.com/articles/119399-all-eyes-on-thick-cut-bacon"}
+  celery2026: {title: "Growth Market Reports, Celery Powder vs Sodium Nitrite: Curing Guide (October 6, 2026), its own estimate from distributor prices", url: "https://growthmarketreports.com/blog/celery-powder-vs-sodium-nitrite-curing-guide"}
+  fict2021: {title: "Franceinfo, interview with the president of the French cured meat makers' federation (January 13, 2021)", url: "https://www.franceinfo.fr/sante/cancer/viande-cancerogene/charcuterie-le-sans-nitrite-ni-nitrate-est-impossible-selon-la-federation-des-industriels_4256307.html"}
+  adiv2024: {title: "ADIV, technical report on dry sausage without nitrite or nitrate (June 2024), in French", url: "https://draaf.auvergne-rhone-alpes.agriculture.gouv.fr/IMG/pdf/rapport_technique_complet_sauci-sans-nitr.pdf"}
+  offnitrite: {title: "Open Food Facts, product database (downloaded December 30, 2026; Open Database License), ingredient lists of cured meat sold in France", url: "https://huggingface.co/datasets/openfoodfacts/product-database"}
+  lebrun2020: {title: "Lebrun and others, Influence of reduced levels or suppression of sodium nitrite on Clostridium botulinum in cooked ham, International Journal of Food Microbiology 334, 2020 (abstract)", url: "https://doi.org/10.1016/j.ijfoodmicro.2020.108853"}
+  canned1985: {title: "Safety of shelf-stable canned cured meats, 1985 (abstract, as quoted in search results)", url: "https://agris.fao.org/search/ar/records/65dfdfd50f3e94b9e5dd1df9"}
+  cfr424: {title: "USDA, 9 CFR 319.2 (products and nitrates and nitrites) and 9 CFR 424.22 (use of nitrite in bacon), 2025 edition", url: "https://www.ecfr.gov/current/title-9/section-424.22"}
+  eu2023nitrite: {title: "European Commission, Regulation (EU) 2023/2108 on nitrites and nitrates as food additives", url: "https://eur-lex.europa.eu/eli/reg/2023/2108/oj"}
+  fsis2020: {title: "USDA Food Safety and Inspection Service, reply to a petition on 'uncured' claims (December 2020)", url: "https://www.cspi.org/sites/default/files/19-03_CSPI_Nitrite_Response_121020.pdf"}
+  fsis2017: {title: "USDA Food Safety and Inspection Service, Revision of the Nutrition Facts Labels for Meat and Poultry Products, proposed rule, 82 FR 6732 (January 19, 2017)", url: "https://www.govinfo.gov/content/pkg/FR-2017-01-19/pdf/2016-29272.pdf"}
+  fsis2024: {title: "USDA Food Safety and Inspection Service, Voluntary Labeling of FSIS-Regulated Products With U.S.-Origin Claims, 89 FR 19470 (March 18, 2024)", url: "https://www.govinfo.gov/content/pkg/FR-2024-03-18/pdf/2024-05479.pdf"}
+  meat2026: {title: "Supermarket Perimeter on the Power of Meat 2026 report (store sales in 2025, from Circana)", url: "https://www.supermarketperimeter.com/articles/13832-power-of-meat-2026-millennials-gen-z-account-for-67-of-unit-growth"}
+  frozen2026: {title: "American Frozen Food Institute, The Power of Frozen 2026 (store sales in 2025, from Circana)", url: "https://affi.org/wp-content/uploads/2026/02/2026-Power-of-Frozen.pdf"}
+  circana2026: {title: "Circana, State of the Industry and Consumer Behaviors, Marketplace 2026 (calendar 2025 sales)", url: "https://www.cdaweb.net/Portals/0/MarketPlace/2026/Education/Circana%20State%20of%20the%20Industry%20and%20Consumer%20Behaviors%20-%20Marketplace%202026.pdf"}
   bea: {title: "BEA, Personal Consumption Expenditures by Type of Product, Underlying Detail Table 2.4.5U (published December 23, 2026)", url: "https://apps.bea.gov/national/Release/XLS/Underlying/Section2All_xls.xlsx"}
   qfr: {title: "Census Quarterly Financial Report, food manufacturing, via FRED (QFR104311USNO and QFR101311USNO)", url: "https://fred.stlouisfed.org/series/QFR104311USNO"}
   worldbank: {title: "World Bank, GDP deflator, United States (NY.GDP.DEFL.ZS), CC BY 4.0", url: "https://data.worldbank.org/indicator/NY.GDP.DEFL.ZS?locations=US"}
@@ -94,6 +127,11 @@ sources:
   dailyvalues: {title: "FDA, Daily Value on the Nutrition and Supplement Facts Labels (21 CFR 101.9)", url: "https://www.ecfr.gov/current/title-21/section-101.9"}
   censusmargins: {title: "Census Bureau, Annual Retail Trade Survey and Annual Wholesale Trade Survey, gross margins as a percentage of sales, 2022", url: "https://www2.census.gov/programs-surveys/arts/tables/2022/gmper.xlsx"}
   damodaran2026: {title: "Damodaran, Margins by Sector (US), January 2026, food processing", url: "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/margin.html"}
+  susb2022: {title: "Census Bureau, Statistics of U.S. Businesses 2022, industry by enterprise receipts size (April 2025)", url: "https://www2.census.gov/programs-surveys/susb/tables/2022/us_6digitnaics_rcptsize_2022.xlsx"}
+  fda2018labels: {title: "FDA, Regulatory Impact Analysis for the extension of compliance dates for the Nutrition Facts label rules (April 2018), footnote 2", url: "https://www.fda.gov/media/115514/download"}
+  ppp: {title: "Small Business Administration, Paycheck Protection Program loan data (September 2024 release)", url: "https://data.sba.gov/dataset/ppp-foia"}
+  hhs2003: {title: "HHS, Guidance on Proper Consideration of Small Entities in Rulemakings (2003)", url: "https://aspe.hhs.gov/sites/default/files/documents/dd6288d1b8db19ee8a1f37b3ce775003/guidance-proper-consideration-hhs-2003-rulemaking.pdf"}
+  sbafop: {title: "SBA Office of Advocacy, comment letter on Front-of-Package Nutrition Information (July 15, 2025)", url: "https://advocacy.sba.gov/wp-content/uploads/2025/07/Comment-Letter-FDA25-Front-of-Package-Labeling_Final.pdf"}
   model: {title: "This project", url: ""}
 
 deflator:
@@ -377,7 +415,29 @@ front_label:
   # A recipe change is taken to be possible only for foods where at least this share of products avoids the label today.
   unlabeled_share_needed: {value: 0.05, source: model, grade: D, note: "Judgment. If almost nobody sells the food without a trigger, removing them all probably makes a different food."}
 
-prevalence_uncertainty: {low: 0.7, value: 1.0, high: 1.3, source: model, grade: D, note: "Multiplier on the share of products affected. FoodData Central is voluntary, not sales weighted, and lags the market. For dyes, where scanner data exist, the unadjusted count is about 40% too high, so counts for other rules may be overstated too. The low end reflects that. The high end is judgment."}
+prevalence_uncertainty: {low: 0.7, value: 1.0, high: 1.3, source: model, grade: D, note: "Multiplier on the share of products affected, for nutrient limits and labels. FoodData Central is voluntary, not sales weighted, and lags the market. For dyes, where scanner data exist, the unadjusted count is about 27% too high, so counts for other rules may be overstated too. The low end reflects that. The high end is judgment."}
+ban_count_uncertainty: {low: 0.5, value: 0.82, high: 1.25, source: nca2026, grade: C, note: "The same for ingredient bans. For eight ingredients that are not dyes, the count in 2025 stores was 0.37 to 1.47 times the model's, with a median of 0.82. It was 0.95 before meat foods were added to the model's count. For dyes it was about 0.8. The low and high ends cover seven of the nine. Store counts depend on how the data company reads labels, so they are not perfect either."}
+
+# Foods with meat or poultry in them. USDA regulates these, so FDA's count leaves them out. Fresh meat is not included.
+meat_foods:
+  count:
+    low: 28000
+    value: 40000
+    high: 68000
+    source: fsis2017
+    grade: C
+    note: "Three routes. (1) USDA found 56,905 meat and poultry labels in store data and said 30.64% were fresh (fsis2017), which leaves 39,500. (2) In USDA's product file, meat foods are 10% of products. Set against FDA's count, that gives 36,500, or 40,100 when worked out one category at a time. (3) From the same label database as FDA's count, USDA found 98,374 meat, poultry and egg product labels in 2022 (fsis2024). Without 30.64% for fresh meat, that is 68,000. It is the high end, because it may include products no longer sold. The low end is a judgment. Two checks on store data (nca2026) point opposite ways. Stores have about 21,400 bacon, sausage and hot dog products alone, more than the 18,600 used here for all processed meat. But with 40,000 meat foods, the model counts 1.3 times as many products with paprika as stores sell, and 37% of those are meat foods."
+  # The central count, spread over categories as meat foods are in USDA's file.
+  products:
+    Bakery: 1440
+    Beverages: 40
+    Confectionary/Dessert/Sweeteners and Sugars: 40
+    Dairy: 130
+    Dressings/Sauce/Seasoning/Savory and Sweet Spreads: 1550
+    Main Dishes and Meals: 12070
+    Packaged fruit/vegetable: 430
+    Processed fish/meat/egg: 18620
+    Snacks and Soup: 5680
 
 # A second count of products, from 2025 store data, shown next to FDA's count.
 store_counts:
@@ -394,24 +454,32 @@ store_counts:
 # This block puts a value on keeping a product; see docs/methodology.md, "Product exit".
 exit:
   retail_sales:
-    source: bea
+    source: nca2026
     grade: C
     dollar_year: 2025
-    note: "Household spending in millions, matched to FDA categories. Lines with no clean match (cereals, fats and oils, other meats, fish, foods not elsewhere classified: $435.9 billion) are spread evenly over the products in the remaining five categories."
-    values:
-      Bakery: 129351
-      Beverages: 144774
-      Confectionary/Dessert/Sweeteners and Sugars: 77807
-      Dairy: 106220
-      Packaged fruit/vegetable: 48635
-    pooled: 435899
+    note: "Store sales in 2025 in millions, worked out from the report's sales and percentages by kind of food (Table B2), in the same groups as store_counts. The report mixes beverages, produce, and meat, fish and eggs with alcohol or fresh food. Those three use 68% of household spending in government data (bea), the ratio found for dairy, baked goods, cereals and sweets. Government data on spending add up to 1.7 times as much as these figures. They also cover fresh meat and fish, deli food, sales tax and stores that scanner data miss. For eight non-dye ingredients the government figure gave more than twice the sales per product seen in stores (median 45%). This one comes within a tenth (median 91%)."
+    groups:
+      - {sales: 164900, categories: [Bakery, Breakfast Cereal, Confectionary/Dessert/Sweeteners and Sugars]}
+      - {sales: 115400, categories: [Snacks and Soup, Main Dishes and Meals]}
+      - {sales: 71700, categories: [Dairy]}
+      - {sales: 44700, categories: [Dressings/Sauce/Seasoning/Savory and Sweet Spreads]}
+      - {sales: 98400, categories: [Beverages]}
+      - {sales: 33100, categories: [Packaged fruit/vegetable]}
+      # Fish, eggs and meat substitutes $22,700 million, as above. Processed meat $35,900 million: $32.4 billion chilled
+      # (meat2026), $8.6 billion frozen (frozen2026) and $6.7 billion of jerky (snacks2026). Those come from the data
+      # company behind circana2026, so they are divided by 1.33 to match the rest. Canned meat is left out.
+      - {sales: 58600, categories: [Processed fish/meat/egg]}
+  # Store data miss some sales. Multiplies the figures above.
+  store_gap: {low: 1.0, value: 1.15, high: 1.33, source: circana2026, grade: D, note: "Another data company puts food and drink sales in 2025 at $1,074 billion, 1.33 times the $809 billion in nca2026. Part of that gap is food weighed in the store, such as deli and fresh meat, which has no recipe to change. So 1.33 is the most the gap could be. The center is judgment."}
+  # For a ban with no store data of its own: how far sales per product may be off (standard deviation of the log).
+  ban_sales_error: {value: 0.37, source: nca2026, grade: C, note: "Spread of store sales per product around the model's figure for eight non-dye ingredients and dyes. It means the figure is within 1.45 times the truth about two times in three."}
   manufacturer_share: {value: 0.65, source: censusmargins, grade: C, note: "Manufacturer price as a share of retail price. In 2022 grocery stores kept 28.0% of sales as gross margin, warehouse clubs and supercenters 23.0%, and grocery wholesalers 16.2%. That gives 0.60 if a grocery store buys through a wholesaler and 0.72 to 0.77 if a chain buys direct."}
   # Profit lost if a product is dropped, as a multiple of its annual manufacturer sales.
   loss_multiple: {low: 0.25, value: 0.5, high: 1.4, source: qfr, grade: D, note: "Food makers' operating margin was 6.7% (Q3 2025 to Q3 2026). Low: that margin over 10 years at 7%, with sales falling 17% a year, the pace implied by alm2024's finding that a product's sales halve in four years. High: a 20% contribution margin over 10 years with level sales. Center: the 6.7% margin with level sales. ucupf's margin and discount rate imply 0.63. Listed US food companies (damodaran2026) had a pretax operating margin of 10.6% and a gross margin of 23.2%. The first gives 0.75 with level sales and 0.41 with falling ones. The second is a ceiling on the contribution margin, and gives 0.89 with falling sales."}
   # Spread of sales across products (standard deviation of log sales).
   sales_spread: {low: 1.7, value: 2.2, high: 2.9, source: alm2024, grade: C, note: "Worked out from published percentiles of sales per barcode, assuming a lognormal shape. hrw2016: 1.7 from the mean and standard deviation, 2.2 from the 90th and 10th percentiles. alm2024: 2.9 from the 90th percentile and median. All cover household goods in general, not only food."}
   # Bigger firms' products tend to sell more, but far from perfectly.
-  size_link: {value: 1.17, source: hrw2016, grade: C, note: "How far the log of a product's sales rises with the size of its firm, with firm size on a normal scale. Fitted to hrw2016's tables of products and sales by firm size. It is between 1.0 and 1.3 at all eleven points checked. With it, the firms that own the smallest half of products hold 12% of sales, as in the data. Covers household goods in general, within a product group. An earlier version gave the lowest sellers to the smallest firms in perfect order, which put that figure at 1%."}
+  size_link: {low: 1.0, value: 1.17, high: 1.5, source: hrw2016, grade: C, note: "How far the log of a product's sales rises with the size of its firm, with firm size on a normal scale. Fitted to hrw2016's tables of products and sales by firm size. It is between 1.0 and 1.3 at all eleven points checked. The base case always uses the center. The high end is for tests: it gives food companies under $10M the 2.7% of sales they have in Census data (susb2022), against 5.4% at the center and the 5% FDA found in store data (fda2018labels). With it, the firms that own the smallest half of products hold 12% of sales, as in the data. Covers household goods in general, within a product group. An earlier version gave the lowest sellers to the smallest firms in perfect order, which put that figure at 1%."}
   # Share of a dropped product's sales that the company's other products win back.
   sales_kept_on_exit: {low: 0.0, value: 0.25, high: 0.5, source: removals, grade: C, note: "Across 87,844 removals of peanut butter from US stores, the brand kept about half of the sales of products with at least 5% of the category, and about 8% at the median of all removals. The center sits between the two. One food, and removals were chosen by the store or brand rather than forced by a law."}
   # Of the sales a company cannot keep, the share that no competitor wins.
@@ -420,3 +488,14 @@ exit:
   separate_version: {low: 0.01, value: 0.05, high: 0.2, source: policynav, grade: D, note: "Extra stock, shorter runs and separate shipping. The high end is an industry-funded study, which applies the full 20% of sales that distribution usually costs. The rest is judgment."}
   # Share of products on sale today that leave the market each year regardless of the rule.
   annual_turnover: {value: 0.09, source: alm2024, grade: C, note: "Of products on sale in early 2006, 60% were gone by the end of 2015. That is about 9% a year. Covers household goods in general. Treating them as the lowest sellers is a simplification: the products that left sold about a seventh as much as those that stayed."}
+
+# Used by companies.py to count small companies whose cost passes a share of their sales.
+small_companies:
+  census_firms:
+    values: {0: 1538, 100: 3253, 500: 1946, 1000: 2365, 2500: 1354, 5000: 636, 7500: 369}
+    dollar_year: 2022
+    source: susb2022
+    grade: A
+    note: "Firms with employees by yearly sales, starting at the figure given in thousands of dollars. Food and soft drink makers without animal food, retail bakeries, meat packing, mills, and raw sugar and oil."
+  products_per_listed: {low: 1.0, value: 1.5, high: 2.0, source: model, grade: D, note: "How many products a company has for each one in USDA's file, which is voluntary. Small companies there have 6 on average. FDA's example of a small company has 10 (fop). FDA's count of products on the market is about twice the file's."}
+  sales_spread: {low: 1.1, value: 1.4, high: 1.7, source: hrw2016, grade: C, note: "Spread of sales among one company's products, as a log standard deviation. Table 4 of hrw2016 gives 1.29 for firms with 2 to 5 products and 1.56 with 11 to 20."}

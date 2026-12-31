@@ -165,3 +165,37 @@ def food_type(usda_group: str | None, name: str | None) -> str | None:
         if pattern.search(group):
             return next((kind for kind, words in kinds if words.search(name)), None)
     return None
+
+
+# Foods that USDA regulates instead of FDA: those with more than a little meat or poultry in them.
+_MEAT = (r"(?:beef|pork|chicken|turkey|ham|bacon|sausages?|pepperoni|salami|veal|lamb|duck|bison|venison|prosciutto|chorizo"
+         r"|poultry|steak|meatballs?|hot dogs?|frankfurters?|catfish|pastrami)")
+_NOT_THE_MEAT = re.compile(  # broth, fat, flavoring and meat substitutes
+    rf"(?:{_MEAT}|meat)s?[ ,]*(?:type |style )?(?:(?:raw|cooked|natural|artificial|white|dark|roasted|grilled|smoked?|rendered"
+    r"|dried|concentrated|dehydrated|bone|skin)[ ,]*)*(?:meat )?(?:fat|broth|stock|flavou?r\w*|seasoning|gelatine?|lard|extract"
+    r"|powder|base|bouillon|juices?|bone|collagen|casings?|tallow|type|style|analog\w*)"
+    rf"|gelatine?[^,.;]{{0,15}}{_MEAT}|(?:vegan|imitation|meatless|vegetarian|plant.based|soy)[^,.;()]{{0,20}}{_MEAT}")
+_MEAT_WORD = re.compile(rf"\b{_MEAT}\b")
+_MEAT_GROUP = re.compile(r"meat|poultry|sausage|bacon|pepperoni|cooked & prepared|frozen patties", re.I)
+_NOT_MEAT_GROUP = re.compile(r"vegetarian|fish", re.I)
+_NOT_MEAT_NAME = re.compile(r"plant.?based|vegan|veggie|meat.?(?:less|free)|vegetarian|salmon|tuna|shrimp|\bcod\b|tilapia")
+_SUBSTITUTE = re.compile(r"plant.?based|vegan|pea protein|wheat gluten|textured soy")
+
+
+def is_meat_food(group: str | None, name: str | None, ingredients: str | None) -> bool:
+    """Whether USDA, not FDA, probably regulates a product.
+
+    USDA covers food with 3% or more raw meat, or 2% or more cooked. Labels do not give the amount. So a food
+    outside the meat groups counts if its name and ingredients both mention meat, or if meat comes early in the list.
+    Closed sandwiches are FDA's.
+    """
+    group, name, ingredients = group or "", (name or "").lower(), (ingredients or "").lower()
+    if _NOT_MEAT_GROUP.search(group) or _NOT_MEAT_NAME.search(name):
+        return False
+    if _MEAT_GROUP.search(group):
+        return not _SUBSTITUTE.search(ingredients[:120])
+    if "sandwich" in name and not re.search("stuffed|open", name):
+        return False
+    listed = _NOT_THE_MEAT.sub(" ", ingredients)
+    first = _MEAT_WORD.search(listed)
+    return bool(first) and (bool(_MEAT_WORD.search(name)) or listed[:first.start()].count(",") <= 3)

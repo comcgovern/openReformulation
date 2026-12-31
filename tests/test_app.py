@@ -8,17 +8,19 @@ from streamlit.testing.v1 import AppTest  # noqa: E402
 APP = str(Path(__file__).resolve().parents[1] / "app" / "streamlit_app.py")
 
 
-@pytest.mark.parametrize("scenario", range(9))
+@pytest.mark.parametrize("scenario", range(12))
 def test_each_scenario_renders(scenario):
     app = AppTest.from_file(APP, default_timeout=90).run()
     app.sidebar.selectbox[0].select_index(scenario).run()
     assert not app.exception
     assert len(app.metric) == 4
-    if scenario in (2, 4, 5, 6, 8):  # nutrient limits and labels have no voluntary baseline to choose
+    if scenario in (2, 4, 5, 6, 11):  # nutrient limits and labels have no voluntary baseline to choose
         assert len(app.sidebar.radio) == 1
     else:
         app.sidebar.radio[0].set_value("gross").run()
         assert not app.exception
+    by_size = any("under $10 million in yearly sales" in m.value for m in app.markdown)
+    assert by_size or any("Not available for this policy" in m.value for m in app.markdown)
     tables = len(app.dataframe)
     next(t for t in app.toggle if t.label.startswith("Run the tests")).set_value(True).run(timeout=240)
     assert not app.exception and len(app.dataframe) == tables + 1
@@ -34,10 +36,21 @@ def test_step_editor_shows_only_with_the_expanded_method():
 
 def test_warning_option_adds_a_response():
     app = AppTest.from_file(APP, default_timeout=30).run()
-    app.sidebar.checkbox[0].check().run()
+    next(c for c in app.sidebar.checkbox if c.label == "Companies may add a warning instead").check().run()
     assert not app.exception
     assert [s.label for s in app.sidebar.slider] == [
         "Months to comply", "Recipe work rushed into the last year (%)", "Sales lost to the warning (%)"]
+
+
+def test_meat_switch_changes_the_count():
+    app = AppTest.from_file(APP, default_timeout=60).run()
+    scenarios = app.sidebar.selectbox[0]
+    scenarios.select(next(s for s in scenarios.options if "10913" in s)).run()
+    affected = lambda: next(m.value for m in app.metric if m.label == "Products affected")
+    before = affected()
+    next(c for c in app.sidebar.checkbox if c.label.startswith("Covers meat")).uncheck().run()
+    assert not app.exception
+    assert int(affected().replace(",", "")) < int(before.replace(",", ""))
 
 
 def test_second_law_shows_the_overlap():
@@ -64,3 +77,11 @@ def test_canada_controls():
     before = app.metric[0].value
     next(s for s in app.sidebar.slider if s.label.startswith("Labels done in a hurry")).set_range(100, 100).run()
     assert not app.exception and app.metric[0].value != before
+
+
+def test_small_company_count():
+    app = AppTest.from_file(APP, default_timeout=60).run()
+    said = next(m.value for m in app.markdown if "food companies with under" in m.value)
+    app.number_input(key=next(n.key for n in app.number_input if str(n.key).startswith("exempt-"))).set_value(250_000).run()
+    assert not app.exception
+    assert next(m.value for m in app.markdown if "food companies with under" in m.value) != said

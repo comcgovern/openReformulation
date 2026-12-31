@@ -78,6 +78,13 @@ def find_substances(ingredients: str | None) -> frozenset[str]:
     return frozenset(found)
 
 
+def company_name(name: str | None) -> str:
+    """A company's name without case, punctuation or words like "Inc.", so that spellings match."""
+    text = re.sub(r"[^a-z0-9 ]", "", (name or "").lower())
+    text = re.sub(r"\b(inc|incorporated|llc|ltd|corp|corporation|co|company|usa|the)\b", "", text)
+    return re.sub(r"\s+", " ", text).strip()
+
+
 def formula_key(ingredients: str | None) -> str:
     """Collapse an ingredient statement so trivial formatting differences match."""
     return re.sub(r"[^a-z0-9]", "", (ingredients or "").lower())

@@ -1,0 +1,134 @@
+name: "Ban on nitrite from any source in cured meat (theoretical)"
+description: >-
+  Bans curing with nitrite or nitrate from any source, including celery powder and other vegetables.
+  No bill in Congress or a state is known to do this. Nitrite holds back Listeria and the germ that
+  causes botulism, so each product would need another way to stay safe. Some might have none.
+# The EU gave about two years for its 2023 cut in nitrite limits (eu2023nitrite).
+compliance_months: 24
+# A new recipe, a new way to keep the food safe and new safety studies. The major level includes $5,000 to
+# $75,000 of bought-in tests per recipe.
+ingredient_role: major
+# Counts and sales are set here because FDA's count of products leaves out meat, which USDA regulates.
+# "Listed in USDA's file" is products posted since 2023 whose ingredients name sodium or potassium nitrite or
+# nitrate, or a vegetable source used to cure (fdc).
+# "In stores for each one listed": store data have 1,791 bacon, sausage and hot dog products with paprika, and
+# the file 632 to 830, which is 2.2 to 2.8 times (nca2026). For prepared foods it is 1.55, and for all food 1.9.
+# All bacon, sausage and hot dogs, whatever they contain, give 7.4 to 9.4, but most of those hardly sell.
+# Products are grouped by what they are, not only by USDA's food groups: meat sticks filed under snacks count
+# as jerky, and hams and sausages filed under other foods count as cured meat (scripts/nitrite_count.py).
+# Packs of cured meat of 4 pounds or more are for kitchens, so they are left out of the store count.
+product_groups:
+  - name: Bacon, ham, hot dogs, sausage and lunch meat, packaged for stores
+    category: Processed fish/meat/egg
+    private_label_share: 0.18
+    # Three parts, all rough, that add up to about 8%. Replacement ingredient: plant extracts cost about $0.38 a
+    # kilogram of meat (celery2026), or 5%, and celery powder 2.5% to 3%. The model uses 4%. Shorter shelf life: 25
+    # days, not 30 to 35, in the UK (footprint2025), and less for ham with salt alone. So more is thrown out, taken
+    # as 2% to 3%. High-pressure treatment: 15 to 20 cents a pound (hpp2017), or 5% to 6%, on a third of products.
+    # French makers' trade group says 10% to 15% (fict2021). A trial of dry sausage found 18% (adiv2024).
+    ongoing_cost_share: [0.03, 0.08, 0.18]
+    # Many products have a way. In France, 29% of cooked hams and 37% of hot dogs entered in a public database since
+    # 2021 list no added nitrite, up from 6% and 4% before 2018 (offnitrite). But few dry sausages do, and in one
+    # study of cooked ham with none, the botulism germ grew and made its toxin (lebrun2020). How many would fail is judgment.
+    cannot_change: [0.0, 0.1, 0.3]
+    formulas:
+      "Products cured with any nitrite source listed in USDA's file (fdc)": [2649, 2649, 2649]
+      "In stores for each one listed (from nca2026)": [1.8, 2.5, 4.0]
+      "Recipes per product (fop)": [0.8, 0.8, 0.8]
+    annual_sales:
+      # Bacon $7.1B, lunch meat $6.9B, dinner sausage $5.8B, hot dogs $3.3B, breakfast sausage $2.5B and smoked ham
+      # $2.0B (meat2025), each times the share of its products in USDA's file that list any source.
+      "Store sales a year, dollars (meat2025, fdc)": [1.7e+10, 1.97e+10, 2.3e+10]
+      "Maker's share of the store price (censusmargins)": [0.65, 0.65, 0.65]
+  - name: Jerky and meat sticks
+    category: Processed fish/meat/egg
+    private_label_share: 0.08
+    role: minor_functional  # dryness protects these foods too, and 22% of them in USDA's file list no source of nitrite
+    ongoing_cost_share: [0.003, 0.015, 0.05]  # judgment
+    cannot_change: [0.0, 0.05, 0.2]  # judgment
+    formulas:
+      "Products cured with any nitrite source listed in USDA's file (fdc)": [751, 751, 751]
+      "In stores for each one listed (judgment, from nca2026)": [1.2, 2.0, 3.5]
+      "Recipes per product (fop)": [0.8, 0.8, 0.8]
+    annual_sales:
+      # $6.7 billion, times the 78% of jerky and sticks in USDA's file that list any source.
+      "Store sales a year, dollars (snacks2026, fdc)": [4.3e+9, 5.2e+9, 6.2e+9]
+      "Maker's share of the store price (censusmargins)": [0.65, 0.65, 0.65]
+  - name: Canned meat
+    category: Processed fish/meat/egg
+    private_label_share: 0.15
+    ongoing_cost_share: [0.005, 0.02, 0.06]  # judgment
+    # In these cans, the spores that survive heating are held back mainly by salt, nitrite and how strong the
+    # heating is (canned1985). Full sterilizing works without nitrite, as for canned chicken, but changes the food.
+    # The share is judgment.
+    cannot_change: [0.1, 0.4, 0.8]
+    formulas:
+      "Products cured with any nitrite source listed in USDA's file (fdc)": [67, 67, 67]
+      "In stores for each one listed (judgment, from nca2026)": [1.5, 2.0, 3.5]
+      "Recipes per product (fop)": [0.8, 0.8, 0.8]
+    annual_sales:
+      "Products cured with any nitrite source listed in USDA's file (fdc)": [67, 67, 67]
+      "In stores for each one listed (judgment, from nca2026)": [1.5, 2.0, 3.5]
+      "Store sales per product, about the same as other cured meat (judgment)": [1.2e+6, 2.6e+6, 5.0e+6]
+      "Maker's share of the store price (censusmargins)": [0.65, 0.65, 0.65]
+  - name: Pizza, sandwiches, meals and other foods with cured meat in them, and smoked fish
+    category: Main Dishes and Meals
+    role: minor_functional  # the meat changes in taste, color and shelf life, so the food needs its own tests
+    private_label_share: 0.25
+    ongoing_cost_share: [0.001, 0.008, 0.025]  # judgment: a tenth of the cost for cured meat, since it is a small part of the food
+    formulas:
+      "Products cured with any nitrite source listed in USDA's file (fdc)": [2587, 2587, 2587]
+      "In stores for each one listed (from nca2026)": [1.3, 1.7, 2.3]
+      "Recipes per product (fop)": [0.8, 0.8, 0.8]
+    annual_sales:
+      "Products cured with any nitrite source listed in USDA's file (fdc)": [2587, 2587, 2587]
+      "In stores for each one listed (from nca2026)": [1.3, 1.7, 2.3]
+      # The general figure for meals is $1.4 million. Prepared foods with paprika average $2.2 million.
+      "Store sales per product, dollars (from nca2026)": [9.0e+5, 1.6e+6, 2.3e+6]
+      "Maker's share of the store price (censusmargins)": [0.65, 0.65, 0.65]
+  - name: Cured meat sold to restaurants, schools and other kitchens
+    category: Processed fish/meat/egg
+    private_label_share: 0.35  # distributors' own brands: 36% of the largest one's US cases (sysco2025)
+    ongoing_cost_share: [0.03, 0.08, 0.18]  # as for the same meat in stores
+    cannot_change: [0.0, 0.1, 0.3]  # as for the same meat in stores
+    # 35% in USDA's file, among packs of 4 pounds or more: one bacon recipe is sold in many slice and case sizes.
+    # Two companies list most of these, so the range is wide.
+    recipes_per_product: [0.2, 0.35, 0.6]
+    formulas:
+      # Central: sales below, at the same average per product as cured meat in stores, about $1.9 million.
+      "Products (judgment)": [2200, 4400, 8800]
+    annual_sales:
+      # Three routes, none exact, for meat cured with any source. (1) Pork is eaten away from home 24% (1994-98) to 27%
+      # (2013-16) of the time (porkaway). Applied to sales in stores and delis, that gives $5 to $6 billion.
+      # (2) Kitchens used 1.2 billion pounds of bacon in 2017 (porkfoodservice2017), against 0.9 billion in stores
+      # (bacon2018). At $4 to $4.50 a pound that alone is about $5 billion. Ham, pepperoni and other meat would
+      # roughly double it. (3) Factories shipped $39.7 billion of processed pork and sausage in 2022, plus some cured poultry
+      # (census2022meat). With 71% cured, as in stores, and less stores, delis, jerky, exports and meat in pizza
+      # and meals, about $10 billion is left. All of it counts here.
+      "Sales a year at makers' prices, dollars (porkaway, porkfoodservice2017, census2022meat)": [5.0e+9, 8.5e+9, 1.1e+10]
+  - name: Cured meat sold by store delis
+    category: Processed fish/meat/egg
+    private_label_share: 0.18
+    ongoing_cost_share: [0.03, 0.08, 0.18]  # as for packaged meat
+    cannot_change: [0.0, 0.1, 0.3]  # as for packaged meat
+    formulas:
+      # Central: sales below, at the same average per product as packaged cured meat.
+      "Products (judgment)": [800, 1600, 3200]
+      "Recipes per product (fop)": [0.8, 0.8, 0.8]
+    annual_sales:
+      # $8.4 billion (deli2025). In USDA's file, 57% of ham, turkey, roast beef, salami and similar products list
+      # any source. Ham is 86%, turkey breast 51% and roast beef 4%.
+      "Store sales a year, dollars (deli2025, fdc)": [4.2e+9, 5.0e+9, 6.0e+9]
+      "Maker's share of the price (judgment: below packaged food, since the store slices it)": [0.5, 0.6, 0.65]
+# Recipes with nitrite for each company and USDA food group in USDA's file.
+formulas_per_family: 3.3
+sources: [fdc, nca2026, meat2025, deli2025, porkfoodservice2017, bacon2018, porkaway, census2022meat, sysco2025, snacks2026, provisioner2019, waltons, celery2026, footprint2025, fict2021, adiv2024, offnitrite, hpp2017, lebrun2020, canned1985, cfr424, eu2023nitrite, censusmargins, oews2025, osufic, fsanz2026, canada2022, alm2024, fop]
+notes:
+  - "No known bill would do this. It tests how the model handles a rule that affects food safety."
+  - "The share of products that could not be made safe is judgment, and it matters. No study was found that counts them."
+  - "USDA already lets companies sell products such as hot dogs without nitrite if the name starts with 'Uncured' (9 CFR 319.2). Its bacon rules set an amount of nitrite (9 CFR 424.22), so a ban would mean changing them."
+  - "New equipment is only covered through the yearly cost per pound. One UK company says its nitrite-free bacon factory took 17 million pounds, so this could be a large omission."
+  - "Lost sales from gray color or a different taste, higher illness risk and losses to hog farmers are not counted. Neither is any health gain from less nitrite."
+  - "Restaurants buy about as much bacon as stores do, but no public count of the products made for them was found. Their number is judgment. Their sales are pieced together from three sources that range from $5 billion to $10 billion."
+  - "Costs to restaurants, such as new menus or suppliers, are not counted. Nor are imports."
+  - "The mix of company sizes is the model's general one. No check was made of who makes cured meat."

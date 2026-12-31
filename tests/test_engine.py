@@ -6,10 +6,12 @@ import pandas as pd
 import pytest
 
 from reformcost.engine import RESPONSES
+from reformcost.food_types import is_meat_food
 from reformcost import Policy, costs, estimate, load_policy, overlap, products, scale_limits, sensitivity, steps
 from reformcost.params import inflate, load
 
-POLICIES = ("hr5027_food_dyes", "school_added_sugars_2024", "sodium_targets_2024", "wv_hb2354")
+POLICIES = ("hr5027_food_dyes", "school_added_sugars_2024", "sodium_targets_2024", "wv_hb2354", "hr10913_preservatives",
+            "nitrite_ban_added", "nitrite_ban_any_source")
 WITH_PLEDGES = (*POLICIES[:2], "wv_hb2354")
 
 
@@ -105,7 +107,7 @@ def test_factor_named_twice_uses_one_draw():
              "annual_sales": {"dollars": [1e7, 1e7, 1e7], "share": [0.1, 0.5, 0.9]}}
     from reformcost.engine import _groups
     policy = Policy(name="t", compliance_months=36, ingredient_role="major", product_groups=(group,))
-    *_, upcs, formulas, sales, _, _, _, _ = next(_groups(policy, "gross", 2025, np.random.default_rng(0), 1000))
+    *_, upcs, formulas, sales, _, _, _, _, _, _ = next(_groups(policy, "gross", 2025, np.random.default_rng(0), 1000))
     assert np.allclose(sales, 1e7 / 10 * formulas / upcs)
 
 
@@ -400,8 +402,9 @@ def test_bad_limits_rejected(bad):
 
 def test_groups_and_roles_add_up_to_the_total():
     result = estimate(load_policy("sodium_targets_2024"))
-    assert result.by_group["upcs"].sum() == pytest.approx(result.counts["upcs"])
-    assert result.by_role["upcs"].sum() == pytest.approx(result.counts["upcs"])
+    # These are medians, and the count of meat foods varies on its own, so they do not add up exactly.
+    assert result.by_group["upcs"].sum() == pytest.approx(result.counts["upcs"], rel=0.01)
+    assert result.by_role["upcs"].sum() == pytest.approx(result.counts["upcs"], rel=0.01)
 
 
 def test_step_cost_by_hand():
@@ -639,7 +642,7 @@ def test_peer_multiple_matches_the_published_results():
 
 
 def test_sensitivity_skips_settings_that_do_nothing(dyes):
-    label = "Without products that cannot meet a nutrient limit"
+    label = "Without products that no recipe change can bring into line"
     assert label not in set(sensitivity(dyes)["case"])
     assert label in set(sensitivity(sugar_cap(10))["case"])
 
@@ -661,7 +664,7 @@ def test_store_count_spreads_the_same_sales_over_more_products(name):
     base, more = (estimate(policy, product_counts=c, draws=2000) for c in ("fda", "store"))
     a, b = (r.by_group.set_index("group") for r in (base, more))
     ratio = b["upcs"] / a["upcs"]
-    assert ratio["Dairy"] == pytest.approx(61_400 / 33_974)
+    assert ratio["Dairy"] == pytest.approx(61_400 / (33_974 + 130))
     assert ratio.min() >= 1 and ratio.max() < 2.5
     assert (a["upcs"] * a["sales_per_product"]).sum() == pytest.approx((b["upcs"] * b["sales_per_product"]).sum())
     assert more.draws["total"].median() > base.draws["total"].median()
@@ -684,8 +687,10 @@ def test_store_count_total():
               "dairy": [5_959 / .097], "sauces": [6_935 / .117]}
     for group, parts in zip(load()["store_counts"]["groups"], tables.values()):
         assert group["products"] == pytest.approx(sum(parts), rel=0.002)
-    values = load()["categories"]["values"]
-    assert sum(v["upcs"] * costs.store_count_ratio(c) for c, v in values.items()) == pytest.approx(641_000, rel=0.002)
+    # Drinks, produce, and processed fish, meat and eggs keep the count from FDA and USDA.
+    kept = 19_302 + 27_057 + 10_287 + 40 + 430 + 18_620
+    counted = costs.products_on_market()
+    assert sum(n * costs.store_count_ratio(c) for c, n in counted.items()) == pytest.approx(280_900 + 183_000 + 61_400 + 59_300 + kept, rel=0.002)
 
 
 def test_technical_limits_leave_other_rules_alone(dyes):
@@ -708,3 +713,291 @@ def test_foods_that_can_change_match_chile():
         able[nutrient, most, food] = (products.multiple_needed(limits)[over] <= 1.5).mean()
     ranks = pd.DataFrame({"able": able, "observed": observed}).rank()
     assert ranks["able"].corr(ranks["observed"]) > 0.6
+
+
+@pytest.mark.parametrize("method", ["fda", "expanded"])
+@pytest.mark.parametrize("name", ["hr5027_food_dyes", "sodium_targets_2024", "wv_hb2354", "upf_label", "fda_nutrition_box_2025",
+                                  "school_added_sugars_2024", "hr10913_preservatives", "nitrite_ban_any_source"])
+def test_costs_by_company_size_add_up(name, method):
+    result = estimate(load_policy(name), method=method, draws=500)
+    assert list(result.size_draws) == list(costs.size_shares(split_medium=method == "expanded"))
+    for column in result.draws:
+        added = sum(d[column] for d in result.size_draws.values())
+        assert np.allclose(added, result.draws[column], rtol=1e-9, atol=1), column
+    table = result.by_size()
+    assert table["share_of_products"].sum() == pytest.approx(1, abs=0.01) and table["share_of_sales"].sum() == pytest.approx(1, abs=0.01)
+
+
+def test_cost_by_company_size_by_hand():
+    """One label change, no choice to make: each size pays by its share of products and earns by its share of sales."""
+    box = load_policy("fda_nutrition_box_2025")
+    table = estimate(box, method="fda", draws=2000).by_size(rate=0.0, years=10).set_index("size")
+    small = table.loc["Under $1M"]
+    assert small["upcs"] / table["upcs"].sum() == pytest.approx(0.19)
+    # The smallest 19% of makers' products sit below -0.878 on a normal scale. Their sales share is the normal share below -0.878 - 1.17.
+    assert small["share_of_sales"] == pytest.approx(float(costs.normal_cdf(-0.878 - 1.17)), rel=0.02)
+    assert small["one_time_share_of_sales"] == pytest.approx(small["cost_per_product"] / small["sales_per_product"], rel=0.01)
+    assert small["annual_share_of_sales"] == pytest.approx(small["one_time_share_of_sales"] / 10, rel=0.01)  # no discounting
+
+
+def test_choice_when_affected_products_lean_toward_some_sizes():
+    """A rule that hits big companies' products most, against picking the cheapest response one by one."""
+    rng = np.random.default_rng(3)
+    value, spread, link, market, affected = 1e6, 2.2, 1.17, (0.3, 0.6, 0.1), (0.1, 0.6, 0.3)
+    firm = np.sort(rng.standard_normal(1_500_000))
+    worth = np.exp(np.log(value) - spread**2 / 2 + link * firm + np.sqrt(spread**2 - link**2) * rng.standard_normal(firm.size))
+    size = np.searchsorted(np.cumsum(market)[:2], np.arange(firm.size) / firm.size, side="right")
+    weight = (np.array(affected) / np.array(market))[size]
+    fixed = np.array([2e4, 6e4, 2e5])
+    fix = fixed[size] < worth
+    tiers = [(share, [(np.array([cost]), np.zeros(1)), (np.zeros(1), np.ones(1))]) for share, cost in zip(affected, fixed)]
+    spans = list(costs.tier_spans(dict(enumerate(market))).values())
+    out = costs.choose_by_size(tiers, np.array([value]), np.array([spread]), 0.0, link, spans)
+    for k, (kept, dropped) in enumerate(out):
+        here = weight * (size == k) / firm.size
+        assert kept[0][0] == pytest.approx((here * fix).sum(), abs=0.003)
+        assert dropped[2][0] == pytest.approx((here * ~fix * worth).sum(), rel=0.03)
+    relative = costs.relative_sales(dict(enumerate(market)), link)
+    assert sum(a * relative[k] for k, a in enumerate(affected)) == pytest.approx(np.average(worth, weights=weight) / value, rel=0.05)
+
+
+def test_company_sizes_of_affected_products(dyes):
+    """Small companies use dyes less often, and pledges take out large companies' products."""
+    counted = {b: estimate(dyes, baseline=b, draws=500).by_size().set_index("size")["share_affected"] for b in ("gross", "incremental")}
+    assert counted["gross"]["Under $1M"] < counted["gross"]["$10M to $500M"] < counted["gross"]["Over $500M"]
+    assert counted["incremental"]["Over $500M"] < 0.75 * counted["gross"]["Over $500M"]
+    assert counted["incremental"]["Under $1M"] > 0.95 * counted["gross"]["Under $1M"]
+    even = estimate(dyes, without=("maker_mix",), draws=500).by_size()
+    assert even["share_affected"].max() == pytest.approx(even["share_affected"].min())
+
+
+def test_every_product_mirrors_the_market():
+    market = products.market_by_maker()
+    for category, makers in market.items():
+        assert sum(makers.values()) == pytest.approx(costs.products_on_market()[category])
+    total = sum(sum(makers.values()) for makers in market.values())
+    for size, share in costs.size_shares(split_medium=True).items():
+        assert sum(makers[size] for makers in market.values()) / total == pytest.approx(share, abs=0.015)
+
+
+def test_dyed_products_move_to_larger_companies_but_totals_stay():
+    """Loan records change which companies make dyed products, not how many there are."""
+    policy = load_policy("hr5027_food_dyes")
+    table = products.from_ingredients(policy.substances, policy.already_banned)
+    market = costs.size_shares(split_medium=True)
+    use, sizes = products.dye_use_by_size(), costs.EXPANDED_SIZES
+    brands = products.nutrient_table()
+    brands = brands[~brands["private_label"]]
+    assert set(use.index) == set(sizes) and (use["low"] < use["by_loan"]).all() and (use["by_loan"] < use["high"]).all()
+    now = products.maker_mix(table, market)
+    even = use.assign(by_loan=use["by_count"])
+    real, products.dye_use_by_size = products.dye_use_by_size, lambda: even
+    try:
+        before = products.from_ingredients(policy.substances, policy.already_banned)
+    finally:
+        products.dye_use_by_size = real
+    was = products.maker_mix(before, market)
+    pd.testing.assert_series_equal(table["upcs"], before["upcs"])
+    assert now["small"] < 0.6 * was["small"] and now["large"] > was["large"]
+    store = table["private_label"]
+    pd.testing.assert_frame_equal(table.loc[store, list(sizes)], before.loc[store, list(sizes)], check_dtype=False)
+
+
+def test_dye_use_by_number_of_products_matches_the_product_file():
+    brands = products.nutrient_table()
+    brands = brands[~brands["private_label"]].assign(dyed=lambda t: [bool(s & products.DYES) for s in t["substances"]])
+    foods = brands["category"].value_counts(normalize=True)
+    rates = brands.pivot_table(index="category", columns="maker", values="dyed", aggfunc="mean")
+    for size, stated in products.dye_use_by_size()["by_count"].items():
+        assert (rates[size] * foods).sum() == pytest.approx(stated, abs=0.004)
+
+
+def test_a_ban_with_no_dyes_keeps_its_makers():
+    use = products.dye_use_by_size()
+    table = products.from_ingredients(["bha"])
+    hits = products.prevalence_table()
+    hits = hits[(hits["vintage"] == "2023+") & np.array(["bha" in s for s in hits["substances"]])]
+    # BHA is also in products with dyes, but only dyes on the banned list count.
+    listed = products.prevalence_table().query("vintage == '2023+'").groupby(["category", "meat"])["upcs"].sum()
+    counted = {(c, m): costs.products_on_market(m)[c] - (costs.products_on_market(False)[c] if m else 0) for c, m in listed.index}
+    stands_for = hits["upcs"] * [counted[key] / listed[key] for key in zip(hits["category"], hits["meat"])]
+    assert table[list(costs.EXPANDED_SIZES)].sum().sum() == pytest.approx(stands_for.sum())
+    for size in costs.EXPANDED_SIZES:
+        assert table[size].sum() == pytest.approx(stands_for[hits["maker"] == size].sum())
+    assert use.loc["small", "by_loan"] < use.loc["small", "by_count"]
+
+
+@pytest.mark.parametrize("name", ["hr5027_food_dyes", "wv_hb2354"])
+def test_measured_sales_do_not_depend_on_who_makes_the_products(name):
+    """Store sales per dyed product already reflect the makers, so the mix must not raise them again."""
+    policy = load_policy(name)
+    options = {"baseline": "gross", "draws": 500}
+    sales = [sum(part["sales"] for part in estimate(policy, **options, without=w).size_draws.values()) for w in ((), ("maker_mix",), ("firm_sizes",))]
+    np.testing.assert_allclose(sales[0], sales[1])
+    np.testing.assert_allclose(sales[0], sales[2])
+    # Without pledged products, which come mostly from large companies, the rest sell less on average.
+    left = estimate(policy, draws=500)
+    average = sum(p["sales"] for p in left.size_draws.values()).median() / left.counts["upcs"]
+    assert average < 0.95 * np.median(sales[0]) / estimate(policy, **options).counts["upcs"]
+
+
+def test_recipe_families_are_worked_out_for_any_ban(dyes):
+    """Counted by hand from USDA's file: recipes with a tracked ingredient, for each company and food group."""
+    assert dyes.formulas_per_family is None and dyes.family_size == pytest.approx(4.68, abs=0.01)
+    assert load_policy("sodium_targets_2024").family_size == pytest.approx(3.45, abs=0.01)
+    assert dyes.with_(formulas_per_family=2.0).family_size == 2
+    assert load_policy("upf_label").family_size == load_policy("school_added_sugars_2024").family_size == 1
+    ban = Policy(name="t", compliance_months=24, ingredient_role="major", substances=("potassium_bromate",))
+    table = products.nutrient_table()
+    hit = table[["potassium_bromate" in s for s in table["substances"]]]
+    assert ban.family_size == hit["recipe"].nunique() / hit["family"].nunique()
+    assert median(ban) < median(ban.with_(formulas_per_family=1.0))
+
+
+def test_a_mix_of_easy_and_hard_changes():
+    ban = load_policy("hr10913_preservatives")
+    easy, hard = (ban.with_role(r) for r in ("minor_nonfunctional", "minor_functional"))
+    assert easy.role_mix is None
+    assert median(ban.with_(role_mix={"minor_functional": 1.0}), draws=500) == pytest.approx(median(hard, draws=500))
+    at = {name: estimate(p, method="fda", draws=500).draws["total"] for name, p in (("mix", ban), ("easy", easy), ("hard", hard))}
+    assert np.allclose(at["mix"], 0.37 * at["easy"] + 0.63 * at["hard"])
+    assert "Ingredient role: minor functional" in set(sensitivity(ban)["case"])
+    for wrong in ({"major": 0.5}, {"major": 1.5, "minor_functional": -0.5}, {"hard": 1.0}):
+        with pytest.raises(ValueError, match="role_mix"):
+            ban.with_(role_mix=wrong)
+    with pytest.raises(ValueError, match="role_mix"):
+        load_policy("sodium_targets_2024").with_(role_mix={"major": 1.0})
+
+
+def test_a_ban_not_checked_in_stores_gets_a_wider_range(dyes):
+    ban = Policy(name="t", compliance_months=24, ingredient_role="minor_functional", substances=dyes.substances)
+    assert dyes.checked_in_stores and not ban.checked_in_stores and load_policy("upf_label").checked_in_stores
+    spread = lambda p: (lambda s: s["p95"] / s["p5"])(estimate(p, draws=2000).summary().loc["ongoing"])
+    assert spread(ban) > spread(dyes)
+
+
+def _with_cannot(policy, share):
+    return policy.with_(product_groups=tuple(g | {"cannot_change": [share] * 3} for g in policy.product_groups))
+
+
+def test_products_that_cannot_be_made_safe_are_dropped():
+    group = {"name": "g", "category": "Dairy", "formulas": {"count": [80, 80, 80]}, "annual_sales": {"dollars": [1e12, 1e12, 1e12]}}
+    policy = Policy(name="t", compliance_months=24, ingredient_role="major", product_groups=(group,))
+    all_can, some, few_can = (estimate(_with_cannot(policy, s), draws=2000) for s in (0.0, 0.25, 0.999))
+    assert np.allclose(all_can.draws["total"], estimate(policy, draws=2000).draws["total"])
+    assert all_can.counts["cannot"] == 0 and all_can.counts["dropped"] < 1  # sales this large are always worth a new recipe
+    assert some.counts["cannot"] == pytest.approx(0.25 * some.counts["upcs"], rel=0.01)
+    staying = 0.91**2  # the rest were due to be retired within two years
+    assert some.counts["dropped"] == pytest.approx(0.25 * staying * some.counts["upcs"], rel=0.02)
+    assert np.allclose(few_can.draws["reformulation"], 0.001 * all_can.draws["reformulation"], rtol=0.02)
+    assert some.draws["reformulation"].median() == pytest.approx(0.75 * all_can.draws["reformulation"].median(), rel=0.02)
+
+
+def test_share_that_cannot_change_applies_only_where_it_should():
+    ban = load_policy("nitrite_ban_any_source")
+    assert estimate(ban, draws=500).counts["cannot"] > 0
+    assert estimate(ban, draws=500, without=("technical_limits",)).counts["cannot"] == 0
+    assert estimate(ban, draws=500, method="fda").counts["cannot"] == 0
+    assert "Without products that no recipe change can bring into line" in set(sensitivity(ban)["case"])
+    assert "Without products that no recipe change can bring into line" not in set(sensitivity(load_policy("nitrite_ban_added"))["case"])
+    for wrong in ([0.5, 0.2, 0.6], [0.1, 0.5, 1.2]):
+        with pytest.raises(ValueError, match="cannot_change"):
+            ban.with_(product_groups=(ban.product_groups[0] | {"cannot_change": wrong},))
+    no_sales = {k: v for k, v in ban.product_groups[0].items() if k != "annual_sales"}
+    with pytest.raises(ValueError, match="annual_sales"):
+        ban.with_(product_groups=(no_sales,))
+
+
+def nitrite_script():
+    spec = importlib.util.spec_from_file_location("nitrite_count", Path(__file__).parents[1] / "scripts" / "nitrite_count.py")
+    script = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(script)
+    return script
+
+
+def test_nitrite_products_are_sorted_by_what_they_are():
+    """The counts in both nitrite cases come from scripts/nitrite_count.py."""
+    script = nitrite_script()
+    rows = [  # name, USDA food group, ingredients, added nitrite, vegetable source, kind
+        ("smoked bacon", "Bacon, Sausages & Ribs", "pork, water, salt, sodium nitrite", True, False, "cured"),
+        ("uncured bacon", "Bacon, Sausages & Ribs", "pork, salt, celery powder. no nitrates or nitrites added", False, True, "cured"),
+        ("smoked sausage", "Cooked & Prepared", "pork, salt, spices, sodium nitrite", True, False, "cured"),
+        ("original steak strips", "Other Snacks", "beef, sugar, salt, sodium nitrite", True, False, "jerky"),
+        ("luncheon loaf", "Canned Meat", "pork, salt, sodium nitrite", True, False, "canned"),
+        ("pepperoni pizza", "Pizza", "crust, cheese, pepperoni (pork, sodium nitrite)", True, False, "contains"),
+        ("mild salsa", "Dips & Salsa", "tomatoes, onion, celery powder, salt", False, False, "contains"),
+        ("breaded chicken nuggets", "Frozen Patties and Burgers", "chicken, breading, celery powder", False, False, None),
+    ]
+    out = script.sort_products(pd.DataFrame([row[:3] for row in rows], columns=["name", "group", "ing"]))
+    for (name, *_, added, vegetable, kind), found in zip(rows, out.itertuples()):
+        assert (found.added, found.vegetable) == (added, vegetable), name
+        assert kind is None or found.kind == kind, name
+
+
+def test_closing_the_celery_route_costs_more():
+    """A ban that also covers vegetable sources reaches more products, and each is harder to change."""
+    added, any_source = (estimate(load_policy(f"nitrite_ban_{n}")) for n in ("added", "any_source"))
+    assert any_source.counts["upcs"] > added.counts["upcs"]
+    for row in ("total", "ongoing"):
+        assert any_source.summary().loc[row, "median"] > 1.5 * added.summary().loc[row, "median"]
+
+
+@pytest.mark.parametrize("group, name, ingredients, meat", [
+    ("Pepperoni, Salami & Cold Cuts", "turkey breast", "turkey breast, water, salt", True),
+    ("Pizza", "pepperoni pizza", "flour, water, tomato, cheese, yeast, oil, sugar, pepperoni (pork, beef, salt)", True),
+    ("Pizza", "four cheese pizza", "flour, water, cheese, salt", False),
+    ("Canned Soup", "chicken noodle soup", "chicken broth, noodles, carrots, cooked chicken meat, salt", True),
+    ("Canned Soup", "tomato soup", "tomatoes, chicken broth, salt", False),
+    ("Pasta by Shape & Type", "beef flavor ramen", "noodles, salt, beef extract, artificial beef flavor", False),
+    ("Prepared Subs & Sandwiches", "ham sandwich", "bread, ham, cheese", False),  # closed sandwiches are FDA's
+    ("Frozen Patties and Burgers", "plant-based burger", "water, pea protein", False),
+    ("Frozen Fish & Seafood", "cod fillets", "cod", False),
+    ("Candy", "gummy candy", "sugar, gelatin (pork), color", False),
+])
+def test_meat_foods_are_told_apart(group, name, ingredients, meat):
+    assert is_meat_food(group, name, ingredients) is meat
+
+
+def test_meat_foods_are_counted_apart():
+    """The count of meat foods is spread over categories as in USDA's file, and lands between USDA's own figures."""
+    p, table = load()["meat_foods"], products.nutrient_table()
+    assert sum(p["products"].values()) == p["count"]["value"]
+    listed = table[table["meat"]]["category"].value_counts()
+    for category, count in p["products"].items():
+        assert count == pytest.approx(listed[category] / listed.sum() * p["count"]["value"], abs=60)
+    fresh = 0.3064  # of the 56,905 labels USDA found in store data, and assumed for the 98,374 in the label database
+    assert p["count"]["low"] < 56_905 * (1 - fresh) < p["count"]["value"] < 98_374 * (1 - fresh) == pytest.approx(p["count"]["high"], rel=0.01)
+    others = table[~table["meat"]]["category"].value_counts()
+    fda = pd.Series(costs.products_on_market(meat=False))
+    assert (listed / others * fda).sum() == pytest.approx(p["count"]["value"], rel=0.02)  # each category's share, set against FDA's count
+
+
+def test_a_law_can_leave_out_meat():
+    sodium = load_policy("sodium_targets_2024")
+    with_, without = estimate(sodium, draws=3000), estimate(sodium.with_(covers_meat=False), draws=3000)
+    a, b = (r.by_group.set_index("group")["upcs"] for r in (with_, without))
+    assert a["Processed fish/meat/egg"] > 2.5 * b["Processed fish/meat/egg"] and a["Breakfast Cereal"] == pytest.approx(b["Breakfast Cereal"])
+    assert with_.draws["total"].median() > without.draws["total"].median()
+    box = load_policy("fda_nutrition_box_2025")
+    assert not box.covers_meat and estimate(box, draws=500).counts["upcs"] == pytest.approx(322_326, rel=0.01)
+
+
+def test_recipes_per_product_of_a_group():
+    """Restaurant packs: one recipe in many case sizes, so fewer recipes than products."""
+    table = estimate(load_policy("nitrite_ban_added"), draws=3000).by_group.set_index("group")
+    kitchens = table.loc["Cured meat sold to restaurants, schools and other kitchens"]
+    assert kitchens["formulas"] / kitchens["upcs"] == pytest.approx(0.38, abs=0.04)
+    others = table.drop(kitchens.name)
+    group = load_policy("nitrite_ban_added").product_groups[0]
+    for bad in ([0, 0.5, 1], [0.5, 0.4, 0.6], [0.5, 0.6]):
+        with pytest.raises(ValueError, match="recipes_per_product"):
+            load_policy("nitrite_ban_added").with_(product_groups=(group | {"recipes_per_product": bad},))
+    assert (others["formulas"] / others["upcs"]).between(0.75, 0.85).all()
+    assert (table["upcs"] * table["sales_per_product"])[kitchens.name] == pytest.approx(7.9e9, rel=0.1)
+
+
+def test_package_weights_are_read():
+    pounds = nitrite_script().pounds
+    assert pounds("15 LBR") == 15 and pounds("16 oz/454 g") == 1 and pounds("8 ONZ") == 0.5
+    assert pounds("453.6 g") == pytest.approx(1) and pounds("2 KGM") == pytest.approx(4.4, abs=0.1)
+    assert np.isnan(pounds(None)) and np.isnan(pounds("8 H87"))

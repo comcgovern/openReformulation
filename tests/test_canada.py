@@ -3,6 +3,7 @@ import pandas as pd
 import pytest
 
 from reformcost import Policy, canada, estimate, load_policy
+from reformcost.costs import products_on_market
 from reformcost.params import load
 from reformcost.products import EVERY_PRODUCT, HIGH_IN_CANADA, from_definition, labeled_products, nutrient_table
 
@@ -40,7 +41,7 @@ def test_exemptions():
 
 def test_share_matches_published_counts():
     """Health Canada: 57.5% of products. A Toronto study: 54%. Quebec's food observatory: 60% of 15 food types."""
-    counts = {k: v["upcs"] for k, v in load()["categories"]["values"].items()}
+    counts = products_on_market()
     share = labeled_products(HIGH_IN_CANADA).groupby(nutrient_table()["category"]).mean()
     assert 0.52 < sum(share[k] * n for k, n in counts.items()) / sum(counts.values()) < 0.62
 
@@ -48,9 +49,9 @@ def test_share_matches_published_counts():
 def test_market_size(rule):
     # The count range is centered a little above 1, because products are missed more often than wrongly counted.
     assert estimate(rule, draws=2000).counts["upcs"] == pytest.approx(
-        from_definition(HIGH_IN_CANADA)["upcs"].sum() * 80_000 / sum(v["upcs"] for v in load()["categories"]["values"].values()), rel=0.05)
+        from_definition(HIGH_IN_CANADA)["upcs"].sum() * 80_000 / sum(products_on_market().values()), rel=0.05)
     whole = Policy(name="x", compliance_months=36, ingredient_role="by_cut", definition=EVERY_PRODUCT)
-    third = whole.with_(products_on_market=whole.count_scale * 322_326 / 3)
+    third = whole.with_(products_on_market=sum(products_on_market().values()) / 3)
     a, b = (estimate(p, method="fda").summary().loc["total", "median"] for p in (whole, third))
     assert b == pytest.approx(a / 3, rel=0.02)
 
