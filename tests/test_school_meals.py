@@ -1,4 +1,7 @@
 """USDA's December 2026 proposed school meals rule: several limits in one market, with different deadlines."""
+import importlib.util
+from pathlib import Path
+
 import numpy as np
 import pytest
 
@@ -61,6 +64,17 @@ def test_independent_usda_reformulation_cost():
     policy = Policy(name="t", compliance_months=36, ingredient_role="major", label_change=False, product_groups=(recipes,))
     low, mid, high = estimate(policy).draws["total"].quantile([0.05, 0.5, 0.95]) / 1e6
     assert low < 12.1 < high and 3.4 < mid < 26.7
+
+
+def test_whole_grain_cost_fits_school_bids(rule):
+    """The high end is the middle gap between white and half whole grain. The center sits inside the half to 100% gaps."""
+    path = Path(__file__).parents[1] / "scripts" / "school_bread_prices.py"
+    spec = importlib.util.spec_from_file_location("school_bread_prices", path)
+    bids = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(bids)
+    low, center, high = next(g for g in rule.product_groups if g["name"] == GRAIN)["ongoing_cost_share"]
+    assert high == pytest.approx(np.median(bids.gaps(bids.WHITE_TO_HALF)), abs=0.01)
+    assert min(bids.gaps(bids.HALF_TO_WHOLE)) < low < center < np.median(bids.gaps(bids.HALF_TO_WHOLE))
 
 
 def test_most_sales_survive_where_a_recipe_change_works(rule):
