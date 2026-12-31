@@ -25,6 +25,7 @@ Last reviewed December 2026. Items marked **tested** were checked with data or a
 - **A preservative ban,** the first with a mix of easy and hard changes. [Results](methodology.md#testing-the-model-on-preservatives)
 - **A ban on nitrites in cured meat,** the first case about food safety. It is theoretical. Some products can now be set as impossible to make safely. [Results](methodology.md#testing-the-model-on-nitrites)
 - **Foods with meat,** which FDA's count leaves out, added to the count of products. Meat sold to restaurants and store delis added to the nitrite cases. [How](methodology.md#fdas-count-leaves-out-meat)
+- **A new allergen:** sesame since 2023, looking back, and a bill on gluten grains. Covers labels, controls on shared equipment, and adding the allergen on purpose. [Results](methodology.md#testing-the-model-on-allergens)
 - **A test against Canada's label rule.** [Results](methodology.md#testing-the-model-on-canada)
 
 ## Do first
@@ -105,6 +106,8 @@ The model now [reports costs for four sizes of company](methodology.md#cost-by-c
 | How many products have dyes | About 40,000 in 2025, [worked out four ways](methodology.md#how-many-products-have-dyes) that range from 37,000 to 44,000. Moves the dye estimate by about 10% either way | A printed total, or store data for 2026 |
 | How much small companies sell | Matched to FDA's 5% of sales. Census says 2.7%. Moves the dye estimate by 7%, but could nearly double one-time costs as a share of sales for small ones | Store sales by size of company |
 | Chance of failure | A judgment: 25% extra work. In a [UK industry survey](https://www.fdf.org.uk/fdf/resources/publications/reports/operational-realities-of-healthier-product-innovation/), 69% of companies had a reformulated product fail to launch or be pulled | A failure rate per project |
+| What allergen controls cost | FDA's figure for a plant leaves out lost production, and how many products share a line is a guess. Moves the sesame estimate from $46M to $76M | What a changeover costs, or a survey of plants after 2023 |
+| Hours to check a product for an allergen | A judgment, from 15 minutes to 2 hours. Moves the sesame estimate from $41M to $78M | Accounts from companies that checked spices and flavors for sesame |
 | Hours for each step | Mostly judgments. Half to twice the hours moves the dye estimate from -15% to +23% | Review by people who have run projects |
 
 The reported ranges cover some of these, but not the kind of change, the count of all products, or the staff hours as a whole. The app's test table now varies each of the largest ones on its own.
@@ -130,7 +133,7 @@ The reported ranges cover some of these, but not the kind of change, the count o
 
 - **Overlapping laws, further.** The model combines two national laws with one deadline. Next: more than two, different dates, and states.
 - **Best time to act.** FDA sets shared deadlines for label rules. The next is [January 1, 2030](https://public-inspection.federalregister.gov/2026-24517.pdf). The app could show what lining up with it would save.
-- **Other responses.** Smaller servings, paying a tax or fee, or [adding an allergen](https://www.cspi.org/article/sesame-allergy-food-manufacturing-shortcut-creates-new-risks) so it can be declared.
+- **Other responses.** Smaller servings, or paying a tax or fee.
 - **Unintended swaps.** Flag likely replacements, such as sweeteners for sugar or saturated fat for trans fat.
 - **Break-even output.** Show how large the cost or benefit would have to be to change the conclusion.
 - **When a state rule becomes a national one.** The model has each company decide alone. Add large stores that refuse products they cannot sell everywhere.
@@ -138,11 +141,10 @@ The reported ranges cover some of these, but not the kind of change, the count o
 
 ## Next test cases
 
-**No more work on dyes for now.** What is left there moves the total by 10% or less, or needs data that are not public. Dyes, school dairy, sodium, BHA, BHT and TBHQ, and nitrites exercise only part of the model. These would cover the rest:
+**No more work on dyes for now.** What is left there moves the total by 10% or less, or needs data that are not public. Dyes, school dairy, sodium, BHA, BHT and TBHQ, nitrites, and allergens exercise only part of the model. These would cover the rest:
 
 | Case | What it tests | Benchmark |
 |---|---|---|
-| A new allergen | Cleaning, separate production lines, adding the allergen | None found |
 | Selling limits on ultra-processed foods, as in schools | Several ingredients at once, with no option to add a label | None found |
 | USDA's [proposed school meals rule](https://www.govinfo.gov/content/pkg/FR-2026-12-04/html/2026-24643.htm), December 2026 | Overlapping limits in one market | USDA estimates $1.5 billion a year for the whole rule, which is not a cost to manufacturers |
 

@@ -1,0 +1,35 @@
+name: "H.R. 9048, Celiac Safety Act of 2026 (proposed)"
+description: >-
+  Makes gluten-containing grains a major food allergen: wheat, rye, barley and their hybrids. Wheat already is one,
+  so the main change is for barley, rye and malt. Oats are not included. Introduced May 29, 2026 and referred to
+  the House Energy and Commerce Committee.
+# The bill applies 18 months after enactment.
+compliance_months: 18
+ingredient_role: minor_nonfunctional
+covers_meat: false
+formulas_per_family: 7
+allergen:
+  name: barley, rye and malt
+  # Low: about 1% of people have celiac disease. High: 7% of adults say they ate gluten-free in the past year (ific2025).
+  # A product that has none of these grains now may sell more to them than that.
+  avoided_by: [0.01, 0.04, 0.07]
+  # Shares of the products FDA regulates in each category, posted since 2023 (scripts/allergen_count.py).
+  # `beside` leaves out products with wheat on either side, since wheat already has to be controlled.
+  products:
+    Bakery: {relabel: 0.3399, beside: 0.0064}
+    Beverages: {relabel: 0.0049, beside: 0.0120}
+    Breakfast Cereal: {relabel: 0.2132, beside: 0.3163}
+    Confectionary/Dessert/Sweeteners and Sugars: {relabel: 0.0476, beside: 0.2588}
+    Dairy: {relabel: 0.0151, beside: 0.0944}
+    Dressings/Sauce/Seasoning/Savory and Sweet Spreads: {relabel: 0.0096, beside: 0.0480}
+    Main Dishes and Meals: {relabel: 0.1246, beside: 0.0429}
+    Packaged fruit/vegetable: {relabel: 0.0097, beside: 0.0089}
+    Processed fish/meat/egg: {relabel: 0.0579, beside: 0.0072}
+    Snacks and Soup: {relabel: 0.1094, beside: 0.1427}
+sources: [hr9048, usc343, fdaallergenqa, fdagluten2026, namagluten2026, pchf2015, jackson2008, ific2025, fdc, offphotos, bvo, infant, alm2024, nca2026, oews2025]
+notes:
+  - "This reads the bill as adding barley, rye and malt to labels. Under current law a label gives an allergen the name that the statute uses, and the bill's name is \"gluten-containing grain\". If wheat had to be relabeled with that name too, about three times as many products would need new labels. See the sister case. Which reading is right is a legal question."
+  - "The costs of farms, grain elevators and mills are left out. Millers say treating gluten as an allergen adds cost all along the chain, but give no figure (namagluten2026)."
+  - "Oats are left out, as in the bill. They are often mixed with barley or wheat in the field, so a law that covered them would cost more."
+  - "Products already sold as gluten-free have controls today. Some are counted here as if they did not."
+  - "How companies split between controls and adding the grain is carried over from sesame. No one has yet had this choice for barley."

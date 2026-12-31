@@ -10,7 +10,7 @@ import numpy as np
 import pandas as pd
 import yaml
 
-from . import costs, products, steps
+from . import allergen, costs, products, steps
 from .params import inflate, load
 
 BASELINES = ("gross", "incremental")
@@ -126,6 +126,12 @@ class Policy:
     # Share of recipe work rushed into the last year, at the 12-month deadline cost. Zero by default: recipes do
     # change late, but nothing shows that the work started late or cost more. Expanded method only.
     rushed_recipe_share: float = 0.0
+    # A new major allergen. Reaches products that share equipment with it as well as those that contain it, so it has
+    # its own module, allergen.py. `avoided_by` is [low, central, high] share of sales that go to people who
+    # avoid it. `products` gives, by category, the share of products that need a new label (`relabel`) and the
+    # share made by a company that uses the allergen in the same kind of food (`beside`). Any input under
+    # allergen in parameters.yaml can be replaced here. `ingredient_role` is then the work of adding the allergen.
+    allergen: dict[str, Any] | None = None
     label_change: bool = True
     # Whether the law reaches foods with meat or poultry in them, which USDA regulates and FDA's count leaves out.
     covers_meat: bool = True
@@ -138,8 +144,12 @@ class Policy:
     notes: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
-        if bool(self.product_groups) + bool(self.substances or self.limits) + bool(self.definition) != 1:
-            raise ValueError("Give one of product_groups, definition, or substances, limits or both")
+        if bool(self.product_groups) + bool(self.substances or self.limits) + bool(self.definition) + bool(self.allergen) != 1:
+            raise ValueError("Give one of product_groups, definition, allergen, or substances, limits or both")
+        if self.allergen:
+            allergen.check(self.allergen)
+            if self.covers_meat or self.market_share < 1 or self.has_own_counts:
+                raise ValueError("An allergen policy covers foods FDA regulates, nationwide, with the general counts and sales. Set covers_meat to false")
         if self.definition and self.definition not in products.DEFINITIONS:
             raise ValueError(f"definition must be one of {products.DEFINITIONS}")
         if self.definition and self.market_share < 1:
@@ -477,6 +487,9 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
     sales figure have no exit, turnover or yearly cost. Name adjustments in `without` to
     leave them out. Without "step_costs", RTI's cost per recipe is used.
 
+    A policy with an `allergen` block is worked out in allergen.py. It uses only the adjustments for labels, turnover and
+    routine changes, and only the fixed inputs for what a product is worth.
+
     step_changes replaces central values in the step-by-step cost, by role and step:
     {"minor_functional": {"recipe": {"hours": 400}, "plant": {"bought": 20_000}}}.
     They are for a firm with $10M to $500M in sales. Ranges and other firm sizes scale with them.
@@ -508,6 +521,8 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
     if product_counts == "store" and policy.has_own_counts:
         raise ValueError("This policy already has its own count of products")
     active = set(ADJUSTMENTS) - set(without) if method == "expanded" else set()
+    if policy.allergen:
+        return allergen.estimate_allergen(policy, dollar_year, draws, seed, method, active, step_changes, fixed_at, product_counts)
     rng = np.random.default_rng(seed)
     reform = load()["reformulation"]
 
@@ -844,6 +859,14 @@ def sensitivity(policy: Policy, baseline: str = "incremental", dollar_year: int 
     """
     base = {"baseline": baseline, "method": method, "step_changes": step_changes}
     cases = {"Base case": (policy, base)}
+    if policy.allergen:
+        cases[f"Method: {'fda' if method == 'expanded' else 'expanded'}"] = (policy, base | {"method": "fda" if method == "expanded" else "expanded"})
+        cases |= {f"Compliance period: {m} months": (policy.with_(compliance_months=m), base) for m in (12, 24, 36, 48) if m != policy.compliance_months}
+        if method == "expanded":
+            cases |= {label: (case, base) for label, case in allergen.cases(policy).items()}
+            cases["Every company leaves labels to the last year"] = (policy.with_(late_label_share=(1.0, 1.0, 1.0)), base)
+        cases["Count of products from store data"] = (policy, base | {"product_counts": "store"})
+        return _run_cases(cases, dollar_year)
     if policy.definition:
         cases |= _label_cases(policy, base)
     if not policy.product_groups or any("annual_sales" in g for g in policy.product_groups):
@@ -892,6 +915,10 @@ def sensitivity(policy: Policy, baseline: str = "incremental", dollar_year: int 
     if policy.substances or policy.product_groups:  # there are no pledge data for nutrients
         other = "gross" if baseline == "incremental" else "incremental"
         cases[f"Baseline: {other}"] = (policy, base | {"baseline": other})
+    return _run_cases(cases, dollar_year)
+
+
+def _run_cases(cases: dict[str, tuple[Policy, dict]], dollar_year: int) -> pd.DataFrame:
     rows = []
     for label, (case, options) in cases.items():
         summary = estimate(case, dollar_year=dollar_year, **options).summary()
@@ -925,7 +952,7 @@ def overlap(first: Policy, second: Policy, baseline: str = "incremental", dollar
     they differ from each law's own estimate. Yearly cost is left out: one figure cannot
     stand for two kinds of change.
     """
-    if any(p.product_groups or p.definition or p.market_share < 1 for p in (first, second)):
+    if any(p.product_groups or p.definition or p.allergen or p.market_share < 1 for p in (first, second)):
         raise ValueError("Only national ingredient bans and nutrient limits can be combined")
     months = min(first.compliance_months, second.compliance_months)
 

@@ -132,6 +132,21 @@ sources:
   ppp: {title: "Small Business Administration, Paycheck Protection Program loan data (September 2024 release)", url: "https://data.sba.gov/dataset/ppp-foia"}
   hhs2003: {title: "HHS, Guidance on Proper Consideration of Small Entities in Rulemakings (2003)", url: "https://aspe.hhs.gov/sites/default/files/documents/dd6288d1b8db19ee8a1f37b3ce775003/guidance-proper-consideration-hhs-2003-rulemaking.pdf"}
   sbafop: {title: "SBA Office of Advocacy, comment letter on Front-of-Package Nutrition Information (July 15, 2025)", url: "https://advocacy.sba.gov/wp-content/uploads/2025/07/Comment-Letter-FDA25-Front-of-Package-Labeling_Final.pdf"}
+  fasteract: {title: "FASTER Act of 2021, Public Law 117-11", url: "https://www.govinfo.gov/content/pkg/PLAW-117publ11/html/PLAW-117publ11.htm"}
+  hr9048: {title: "H.R. 9048, Celiac Safety Act of 2026, as introduced May 29, 2026", url: "https://www.govinfo.gov/content/pkg/BILLS-119hr9048ih/html/BILLS-119hr9048ih.htm"}
+  usc343: {title: "21 U.S.C. 343, misbranded food, paragraph (w) on major food allergens", url: "https://www.law.cornell.edu/uscode/text/21/343"}
+  fdaallergenqa: {title: "FDA, Questions and Answers Regarding Food Allergens, Guidance for Industry (January 2025)", url: "https://www.fda.gov/media/117410/download"}
+  fdasesame: {title: "FDA, burden estimate for sesame labeling, 89 Federal Register 25634 (April 11, 2024)", url: "https://www.govinfo.gov/content/pkg/FR-2024-04-11/html/2024-07663.htm"}
+  fdagluten2026: {title: "FDA, Request for Information on gluten labeling and cross-contact, 91 Federal Register 2781 (January 22, 2026)", url: "https://www.govinfo.gov/content/pkg/FR-2026-01-22/html/2026-01121.htm"}
+  namagluten2026: {title: "North American Millers' Association, comment on FDA's gluten request (April 20, 2026)", url: "https://namamillers.org/wp-content/uploads/2026/06/4-20-26-NAMA-Comments-FDA-Gluten-RFI.pdf"}
+  pchf2015: {title: "FDA, Preventive Controls for Human Food, Final Regulatory Impact Analysis (2015), Table 27", url: "https://www.fda.gov/media/94731/download"}
+  jackson2008: {title: "Jackson et al., Cleaning and Other Control and Validation Strategies To Prevent Allergen Cross-Contact in Food-Processing Operations, Journal of Food Protection 71(2), 2008", url: "https://www.charm.com/wp-content/uploads/2018/06/EX-0191.pdf"}
+  choices2025: {title: "Kalaitzandonakes, Ridley and Endres, Unintended Consequences of Allergen Food Labeling, Choices, 2025", url: "https://www.choicesmagazine.org/choices-magazine/submitted-articles/unintended-consequences-of-allergen-food-labeling"}
+  warren2019: {title: "Warren et al., Prevalence and Severity of Sesame Allergy in the United States, JAMA Network Open, 2019", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC6681546/"}
+  ific2025: {title: "International Food Information Council, 2025 Food and Health Survey, full report", url: "https://ific.org/wp-content/uploads/2025-IFIC-Food-Health-Survey-Full-Report.pdf"}
+  canadaallergen2011: {title: "Canada, enhanced labelling for food allergen and gluten sources, SOR/2011-28, impact statement", url: "https://gazette.gc.ca/rp-pr/p2/2011/2011-02-16/html/sor-dors28-eng.html"}
+  fsanzp1044: {title: "Food Standards Australia New Zealand, P1044 Plain English Allergen Labelling, costs and benefits", url: "https://www.foodstandards.gov.au/sites/default/files/food-standards-code/proposals/Documents/P1044%20Report%20SD4%20-%20Consideration%20of%20costs%20and%20benefits.pdf"}
+  offphotos: {title: "Open Food Facts, photos of US product labels (read December 2026; CC BY-SA)", url: "https://world.openfoodfacts.org/data"}
   model: {title: "This project", url: ""}
 
 deflator:
@@ -488,6 +503,27 @@ exit:
   separate_version: {low: 0.01, value: 0.05, high: 0.2, source: policynav, grade: D, note: "Extra stock, shorter runs and separate shipping. The high end is an industry-funded study, which applies the full 20% of sales that distribution usually costs. The rest is judgment."}
   # Share of products on sale today that leave the market each year regardless of the rule.
   annual_turnover: {value: 0.09, source: alm2024, grade: C, note: "Of products on sale in early 2006, 60% were gone by the end of 2015. That is about 9% a year. Covers household goods in general. Treating them as the lowest sellers is a simplification: the products that left sold about a seventh as much as those that stayed."}
+
+# A new major allergen. See allergen.py.
+allergen:
+  dollar_year: 2013  # for plant_once and plant_yearly
+  years: 10          # over which a company weighs yearly costs against the one-time cost of adding the allergen
+  discount_rate: 0.07
+  # Share of products with a major allergen whose label has a "Contains" statement. FDA says it must then list every one.
+  statement_share: {low: 0.85, value: 0.95, high: 0.99, source: offphotos, grade: C, note: "Read from photos of US labels: 72 taken at random from products with wheat, milk or soy photographed since 2022. Of the 55 where the whole ingredient list could be seen, 53 had the statement. Five more were cut off right after the ingredients. If none of those had it, the share is 88%. Photos come from shoppers, so big brands are over-represented."}
+  # Hours to look at one product: its recipe, and what suppliers say is in spices and flavors.
+  review_hours: {low: 0.25, value: 0.5, high: 2.0, source: fdasesame, grade: D, note: "FDA's estimate for sesame is one hour for each of 77,500 companies, about 0.24 hours per product. It covers reading labels, not asking suppliers. The center and high end are judgment."}
+  review_step: records  # whose pay applies, from steps
+  # Of products whose company uses the allergen in the same kind of food, the share that really run on the same line.
+  shares_line: {low: 0.25, value: 0.5, high: 0.76, source: jackson2008, grade: D, note: "High: 76% of plants that control contact through equipment share it and clean in between. A third have dedicated equipment. That is a share of plants, and one company can have many plants, so the share of products is probably lower. The center and low end are judgment."}
+  plant_once: {low: 427, value: 650, high: 976, source: pchf2015, grade: C, note: "FDA's cost for one plant to write allergen procedures, by size of plant, from under 20 to over 500 employees."}
+  plant_yearly: {low: 1300, value: 2200, high: 7000, source: pchf2015, grade: D, note: "FDA's average yearly cost of allergen controls for a plant that has to add them: training, updates, containers and partitions. Low and high are plants with under 20 and over 500 employees. FDA leaves out lost production during longer cleaning."}
+  products_per_plant: {low: 4, value: 8, high: 16, source: pchf2015, grade: D, note: "Products that need protecting at a plant that has some. FDA counts 16,285 food plants under its preventive controls rule, or about 20 products for each. Many are imported, and only some at each plant are at risk. The range is judgment. Bigger plants spend more and have more to protect, so this is drawn together with the two costs above."}
+  control_error: {low: 0.4, value: 1.0, high: 2.5, source: model, grade: D, note: "How far FDA's figures may be off for a new allergen. Lower, because most plants already control others. Higher, because FDA leaves out lost production. Judgment."}
+  # How uneven control costs are between lines: standard deviation of the log. Set so that a sesame law makes companies
+  # add sesame as often as they did: 2.35% of at-risk bakery products and 0.08% of others (fdc). Dry seeds on
+  # bread are hard to clean away, which is why bakeries differ. Not independent evidence of cost.
+  spread: {Bakery: 1.2, default: 0.42, source: fdc, grade: D, note: "Calibrated on the median result. If the typical cost above is too low, the spread is too wide, and the average cost of controls moves less than the typical cost does."}
 
 # Used by companies.py to count small companies whose cost passes a share of their sales.
 small_companies:

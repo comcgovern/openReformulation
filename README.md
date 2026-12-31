@@ -11,6 +11,7 @@ It can model:
 - a state law, given the share of US sales it covers
 - a law that lets companies add a warning instead of changing the recipe
 - a label on the front of the package, for every product, for ultra-processed foods or for foods high in fat, sugars or sodium
+- a new major allergen, including products that only share equipment with it
 - two laws at once, without counting the same product twice
 - any other rule, if you supply the product counts
 
@@ -31,9 +32,12 @@ Cost to industry, 2025 dollars. Brackets show the 5th to 95th percentile. These 
 | 2024 school meals rule, added sugars limits on yogurt and flavored milk | $16M ($8M to $30M) | own count | $9M ($3M to $18M) | $234M ($137M to $374M) |
 | West Virginia's dye ban, if it takes effect | $19M ($8M to $40M) | already used | $2M ($0M to $7M) | $9.9B ($6.1B to $14.7B) |
 | *Theoretical:* a front-of-package label on [ultra-processed foods](docs/methodology.md#front-of-package-labels) | $2.5B ($1.5B to $4.5B) | $4.1B ($2.7B to $6.6B) | $0.9B ($0B to $3.3B) | $1.5B ($1.0B to $2.2B) |
+| H.R. 9048, proposed: [gluten grains as a major allergen](docs/methodology.md#testing-the-model-on-allergens) | $155M ($102M to $225M) | $299M ($196M to $438M) | $9M ($4M to $17M) | $177M ($113M to $260M) |
+| The same, if labels on wheat products had to change too | $418M ($266M to $625M) | $787M ($496M to $1,190M) | $9M ($4M to $17M) | $492M ($306M to $740M) |
+| Sesame as a major allergen, in force since 2023, looking back | $55M ($36M to $81M) | $101M ($67M to $149M) | $14M ($7M to $25M) | $48M ($31M to $69M) |
 | FDA's proposed front-of-package Nutrition Info box, labels only | $1.6B ($0.9B to $2.5B) | $2.7B ($1.6B to $4.3B) | none | $1.0B ($0.5B to $1.6B) |
 
-The base count is FDA's, plus about 40,000 foods with meat that FDA leaves out. FDA's own box covers only the foods FDA regulates.
+The base count is FDA's, plus about 40,000 foods with meat that FDA leaves out. FDA's own box and the allergen laws cover only the foods FDA regulates.
 
 Counting pledged changes too, the dye ban costs $1.7B once and $1.3B a year, and the school meals rule $22M once and $13M a year.
 
@@ -80,6 +84,8 @@ For scale, products with these dyes had about $57.8 billion in US retail sales i
 **Foods with meat are now counted.** FDA's count leaves them out, because USDA regulates them. The model adds about 40,000, and the true number could be 28,000 to 68,000. That raised the sodium estimate by 14% and the ultra-processed label by 12%. For the preservative ban, whether the bill would reach meat is a legal question. If not, it would cost $0.4B once. [Details](docs/methodology.md#fdas-count-leaves-out-meat)
 
 **West Virginia's cost is small because most companies would stop selling there,** not because the change is cheap. The model expects them to take products worth about 84% of affected sales out of the state and make separate versions of the rest. They would lose about $40M in profit to competitors there, which is not in the total. The FDA method assumes every product is changed nationwide. The law is [on hold in court](https://nationalaglawcenter.org/preliminary-injunction-halts-enforcement-of-west-virginias-food-dye-ban/).
+
+**Allergen laws are mostly about labels and equipment, not recipes.** The sesame law reached far more products than contain sesame. The model expects about 5,600 needed a new label, and about 27,000 more shared equipment with something that has sesame. Some bakers found it cheaper to add sesame on purpose: in USDA's file, 2.3% of the at-risk bakery products had it added, and 0.1% of other foods. The model was set to match that, so the match does not prove its costs right. For H.R. 9048, the wording matters most. If "wheat" on labels had to become "gluten-containing grain", three times as many labels would change. Recalls, lost production and restaurants are not counted. [Details](docs/methodology.md#testing-the-model-on-allergens)
 
 **No one has proposed the ultra-processed label.** It applies the December 2026 federal draft definition, which the agencies say is for research and should not be used in state laws. Read as drafted, the definition covers about four in five packaged foods, since sugar and spices count. Most companies would carry the label instead of changing the recipe. The result depends mostly on how much less a labeled product sells, which no study has measured. If the label moves no sales, the one-time cost is $2.1B and nothing after. If it costs 26% of sales, as Chile's warnings did for cereal, it is $3.9B and $2.1B a year.
 
@@ -161,6 +167,16 @@ A state law, or a law that allows a warning:
 policy = load_policy("hr5027_food_dyes").with_(market_share=0.09)                  # a state with 9% of US sales
 policy = load_policy("hr5027_food_dyes").with_(label_sales_loss=(0.0, 0.1, 0.26))  # share of sales a warning costs
 ```
+
+A new major allergen. `relabel` is the share of products that need a new label, and `beside` the share made by a company that uses the allergen in the same kind of food:
+
+```python
+policy = Policy(name="Mustard as a major allergen", compliance_months=24, ingredient_role="minor_nonfunctional", covers_meat=False,
+                allergen={"avoided_by": (0.001, 0.003, 0.01),
+                          "products": {"Dressings/Sauce/Seasoning/Savory and Sweet Spreads": {"relabel": 0.10, "beside": 0.40}}})
+```
+
+The shares above are made up. `scripts/allergen_count.py` shows how to measure them.
 
 A front-of-package label. `definition` can be `as_written`, `spices_exempt`, `additives` or `every_product`:
 
