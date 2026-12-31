@@ -86,6 +86,7 @@ class Policy:
     # Optional `sales_kept_on_exit`, [low, central, high]: see exit in parameters.yaml.
     # Optional `cannot_change`, [low, central, high]: the share of the group's products that no recipe change
     # can bring into line, for example because the food would not be safe. They are dropped. Needs `annual_sales`.
+    # Optional `months_earlier`: how long before the policy's own deadline this group must comply, for rules that phase in.
     # Optional `annual_sales`: factors that multiply to the affected products' yearly
     # sales in the regulated market. Needed for the expanded method's product exit.
     product_groups: tuple[dict[str, Any], ...] = ()
@@ -189,6 +190,8 @@ class Policy:
             raise ValueError("equipment_per_recipe cannot be negative")
         if self.compliance_months <= 0:
             raise ValueError("compliance_months must be positive")
+        if any(group.get("months_earlier", 0) < 0 for group in self.product_groups):
+            raise ValueError("months_earlier cannot be negative")
         if self.repeat_cost_share is not None and not 0 <= self.repeat_cost_share <= 1:
             raise ValueError("repeat_cost_share must be between 0 and 1")
         if self.retail_sales_per_upc is not None and "default" not in self.retail_sales_per_upc:
@@ -200,6 +203,11 @@ class Policy:
                 raise ValueError("role_mix is only for ingredient bans without limits")
             if set(self.role_mix) - set(costs.ROLES) or min(self.role_mix.values()) < 0 or abs(sum(self.role_mix.values()) - 1) > 1e-6:
                 raise ValueError(f"role_mix needs shares of {costs.ROLES} that add up to 1")
+
+    @property
+    def months_by_group(self) -> dict[str, int]:
+        """Months each product group has to comply. At least one, however short the policy's own deadline is."""
+        return {g["name"]: max(1, self.compliance_months - g.get("months_earlier", 0)) for g in self.product_groups}
 
     @property
     def family_size(self) -> float:
@@ -546,18 +554,19 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
 
     n = policy.family_size
     routine = load()["routine_changes"]
-    planned = 1 - (1 - _triangular(rng, _bounds(routine["per_year"]), draws)) ** (policy.compliance_months / 12)
-    folded_in = 1 - planned * _triangular(rng, _bounds(routine["saving"]), draws)
+    changes_a_year = _triangular(rng, _bounds(routine["per_year"]), draws)
+    combined_saving = _triangular(rng, _bounds(routine["saving"]), draws)
+    time_given = policy.months_by_group
 
-    def unit_cost(role: str, category: str, size: str) -> np.ndarray:
-        """Average cost per recipe in a product family, before any product is dropped."""
+    def unit_cost(role: str, category: str, size: str, given: int) -> np.ndarray:
+        """Average cost per recipe in a product family, before any product is dropped, with `given` months to comply."""
         if "step_costs" in active:
             cost = (sum(built.cost(role, size).values()) * costs.category_index(category)
-                    * costs.deadline_multiplier(policy.compliance_months, size))
+                    * costs.deadline_multiplier(given, size))
         else:
-            cost = costs.reformulation_cost(role, policy.compliance_months, dollar_year, category, size) * rti_error
-        if method == "expanded" and policy.compliance_months > LAST_YEAR:
-            on_time, rushed = (costs.deadline_multiplier(months, size) for months in (policy.compliance_months, LAST_YEAR))
+            cost = costs.reformulation_cost(role, given, dollar_year, category, size) * rti_error
+        if method == "expanded" and given > LAST_YEAR:
+            on_time, rushed = (costs.deadline_multiplier(months, size) for months in (given, LAST_YEAR))
             cost = cost * (1 + policy.rushed_recipe_share * (rushed / on_time - 1))
         if "shared_work" in active and n > 1:
             repeat = policy.repeat_cost_share
@@ -565,7 +574,7 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
                 repeat = built.repeat_share(role, size)
             cost = cost * (1 + (n - 1) * repeat) / n
         if "routine" in active:
-            cost = cost * folded_in
+            cost = cost * (1 - (1 - (1 - changes_a_year) ** (given / 12)) * combined_saving)
         if method == "expanded":
             cost = cost + policy.equipment_per_recipe * load()["steps"]["scale"]["values"][size]["other"][1]
         return cost
@@ -626,12 +635,13 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
         relative = costs.relative_sales(on_market, link)
         sales_mix = sum(shares[k] * relative[k] for k in shares)
         measured_mix = sum(measured[k] * relative[k] for k in shares)
-        unit = {k: unit_cost(role, category, k) for k in shares}
+        given = time_given.get(name, policy.compliance_months)
+        unit = {k: unit_cost(role, category, k, given) for k in shares}
         average_unit = sum(shares[k] * unit[k] for k in shares)
         per_upc = formulas / upcs
         on_time, rushed = (sum(share * costs.uncoordinated_share(months, store_brand, "label_cycle" in active)
                                for store_brand, share in ((True, private), (False, 1 - private)))
-                           for months in (policy.compliance_months, LAST_YEAR))
+                           for months in (given, LAST_YEAR))
         alone = (1 - late) * on_time + late * max(rushed, on_time)
         new_label = alone * label_unit["uncoordinated"] + (1 - alone) * label_unit["coordinated"]
         label_per_upc = new_label if policy.label_change else np.zeros(draws)
@@ -674,7 +684,7 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
                              for r in slopes} for k in shares}
                 retired = 0.0
                 if "turnover" in active:
-                    retired = 1 - (1 - exit_params["annual_turnover"]["value"]) ** (policy.compliance_months / 12)
+                    retired = 1 - (1 - exit_params["annual_turnover"]["value"]) ** (given / 12)
                 worth = sales * multiple
                 spans = costs.tier_spans(on_market)
                 picks = costs.choose_by_size([(shares[k], [(fixed[k][r], slopes[r]) for r in slopes]) for k in shares],

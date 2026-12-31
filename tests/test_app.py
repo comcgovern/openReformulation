@@ -8,13 +8,13 @@ from streamlit.testing.v1 import AppTest  # noqa: E402
 APP = str(Path(__file__).resolve().parents[1] / "app" / "streamlit_app.py")
 
 
-@pytest.mark.parametrize("scenario", range(14))
+@pytest.mark.parametrize("scenario", range(15))
 def test_each_scenario_renders(scenario):
     app = AppTest.from_file(APP, default_timeout=90).run()
     app.sidebar.selectbox[0].select_index(scenario).run()
     assert not app.exception
     assert len(app.metric) == 4
-    if scenario in (2, 4, 5, 6, 10, 11, 13):  # nutrient limits, labels and allergens have no voluntary baseline to choose
+    if scenario in (2, 4, 5, 6, 8, 9, 10, 11, 12, 14):  # these have no voluntary baseline to choose
         assert len(app.sidebar.radio) == 1
     else:
         app.sidebar.radio[0].set_value("gross").run()

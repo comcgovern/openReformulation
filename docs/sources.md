@@ -12,6 +12,10 @@ This is a plain account of what was used, not legal advice.
 | [FDA brominated vegetable oil analysis](https://www.fda.gov/media/179832/download) | Label cost, check on cost per formula | Same |
 | [FDA trans fat analysis](https://www.fda.gov/media/170845/download) | Check on the core cost, change in yearly costs over time | Same |
 | [USDA school meals final rule, 2024](https://www.govinfo.gov/content/pkg/FR-2024-04-25/html/2024-08098.htm) | School yogurt and milk | Same |
+| [USDA school meals proposal, December 2026](https://www.govinfo.gov/content/pkg/FR-2026-12-04/html/2026-24643.htm), its [impact analysis](https://downloads.regulations.gov/FNA-2026-0859-0002/content.pdf) and its [comment extension](https://www.govinfo.gov/content/pkg/FR-2026-12-21/html/2026-25892.htm) | Terms and deadlines, price gaps, USDA's own estimate | Same |
+| [USDA School Food Purchase Study III, appendices](https://fna-bwbufwdzbabpezgc.z01.azurefd.us/sites/default/files/SFSPIII_Appendices.pdf) | School spending by food, 2009-10 | Same |
+| [USDA Child Nutrition Label Verification Report, December 2026](https://www.fna.usda.gov/sites/default/files/resource-files/cnl-verificationreport-dec.xlsx) | Count of school main dishes. No names are kept | Same |
+| [Journal of Child Nutrition & Management, 2013](https://schoolnutrition.org/journal/fall-2013-healthier-us-schools-challenge-lunches-are-more-nutritious-than-lunches-brought-from-home/) | Cost of ten whole grain-rich products. Quoted from search results, since the site blocks automated reading | Copyrighted. A few facts cited |
 | [H.R. 5027](https://www.govinfo.gov/content/pkg/BILLS-119hr5027ih/html/BILLS-119hr5027ih.htm) | Dye ban scenario | Same |
 | [FDA dye pledge tracker](https://www.fda.gov/food/color-additives-information-consumers/tracking-food-industry-pledges-remove-petroleum-based-food-dyes) | Voluntary baseline, content as of October 16, 2026 | Same |
 | [BEA consumer spending, table 2.4.5U](https://apps.bea.gov/national/Release/XLS/Underlying/Section2All_xls.xlsx) | Sales per product of drinks, produce, meat, fish and eggs, scaled to store data | Same |
