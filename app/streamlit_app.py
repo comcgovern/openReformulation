@@ -165,7 +165,7 @@ with st.sidebar:
                  "could sell a version that is not fried. They then change the recipe where it is worth it. New equipment is not included."):
         policy = policy.with_(product_groups=tuple({k: v for k, v in g.items() if k != "cannot_change"} if g.get("replaced") else g
                                                    for g in policy.product_groups))
-    months = st.slider("Months to comply", 6, 60, policy.compliance_months, key=f"months-{preset}",
+    months = st.slider("Months to comply", max(6, policy.shortest_deadline), 60, policy.compliance_months, key=f"months-{preset}",
                        help="Costs rise as the deadline gets shorter: from 36 months for large firms and 24 months for others.")
     sooner = sorted({g["months_earlier"] for g in policy.product_groups if g.get("months_earlier")})
     if sooner:
@@ -530,7 +530,8 @@ with versions:
     kinds = {"deadline": "Time to comply"} | ({"limit": "How strict the limit is"} if policy.limits else {})
     vary = st.radio("Change", list(kinds)[::-1], format_func=kinds.get, horizontal=True) if len(kinds) > 1 else "deadline"
     if vary == "deadline":
-        options = {f"{m} months": policy.with_(compliance_months=m) for m in (12, 18, 24, 36, 48)}
+        options = {f"{m} months": policy.with_(compliance_months=m) for m in (12, 18, 24, 30, 36, 48)
+                   if m >= policy.shortest_deadline and (m != 30 or policy.shortest_deadline > 1)}
         st.write("The same law with different deadlines.")
     else:
         options = {name: scale_limits(policy, f) for name, f in {

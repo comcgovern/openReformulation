@@ -19,9 +19,14 @@ sources:
   schools2026: {title: "USDA, Child Nutrition Programs proposed rule, 91 FR 79788 (December 4, 2026)", url: "https://www.govinfo.gov/content/pkg/FR-2026-12-04/html/2026-24643.htm"}
   schoolsria: {title: "USDA, Regulatory Impact Analysis for the December 2026 proposed rule, docket FNA-2026-0859", url: "https://downloads.regulations.gov/FNA-2026-0859-0002/content.pdf"}
   sfps: {title: "USDA, School Food Purchase Study III, statistical appendices (school year 2009-10)", url: "https://fna-bwbufwdzbabpezgc.z01.azurefd.us/sites/default/files/SFSPIII_Appendices.pdf"}
+  npefs: {title: "NCES, Revenues and Expenditures for Public Elementary and Secondary Education, school year 2023-24, NCES 2026-008, Table 6", url: "https://eric.ed.gov/?id=ED679904"}
+  digest2013: {title: "NCES, Digest of Education Statistics 2013, Table 236.20, school food service spending to 2010-11", url: "https://nces.ed.gov/programs/digest/d13/tables/dt13_236.20.asp"}
   cnlabels: {title: "USDA, Child Nutrition Label Verification Report (December 2026)", url: "https://www.fna.usda.gov/sites/default/files/resource-files/cnl-verificationreport-dec.xlsx"}
   usdafoods: {title: "USDA Foods in Schools, List of Materials for school year 2027-28, estimated prices (December 1, 2026)", url: "https://www.fna.usda.gov/sites/default/files/resource-files/usdafis-ListofMaterials-sy27-28.xlsx"}
   nycfood: {title: "New York City, City Agency Food Procurement (Good Food Purchasing Initiative), 2019 to 2025", url: "https://data.cityofnewyork.us/d/usrf-za7k"}
+  breadbids: {title: "Southwestern Ohio Educational Purchasing Council, bakery bid results, 2023-24", url: "https://filecabinet12.eschoolview.com/A75A79A1-CC71-4C95-8409-1DF4E712833E/ec98f155-3e91-45c5-a629-580e25c52152.xlsx"}
+  breadbids2025: {title: "Southwestern Ohio Educational Purchasing Council, bakery bid results, 2024-25", url: "https://www.swepc.org/Downloads/24-25%20BAKERY%20RESULTS4.pdf"}
+  nfvbread: {title: "North Fayette Valley, Iowa, school board bread bid (seen only as a search excerpt)", url: "https://www.communitynewspapergroup.com/nfv-school-board-accepts-bids/article_b74b2080-a3a2-4202-bed0-44e1ff8771d4.html"}
   sna2013: {title: "Journal of Child Nutrition & Management, Fall 2013, study of ten whole grain-rich products", url: "https://schoolnutrition.org/journal/fall-2013-healthier-us-schools-challenge-lunches-are-more-nutritious-than-lunches-brought-from-home/"}
   hr5027: {title: "H.R. 5027, Ban Harmful Food Dyes Act, 119th Congress (as introduced)", url: "https://www.govinfo.gov/content/pkg/BILLS-119hr5027ih/html/BILLS-119hr5027ih.htm"}
   tracker: {title: "FDA, Tracking Food Industry Pledges to Remove Petroleum Based Food Dyes (content current as of 10/16/2026)", url: "https://www.fda.gov/food/color-additives-information-consumers/tracking-food-industry-pledges-remove-petroleum-based-food-dyes"}
