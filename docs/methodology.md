@@ -497,7 +497,7 @@ Both are label laws, which cost less to meet than a ban. If every company treate
 
 ### Counting state laws before a national one
 
-If states already have a rule, a national law adds less. The model can now take that off. Pick the states in the app under "Compare versions", or use `--states` on the command line. It subtracts:
+If states already have a rule, a national law adds less. The model can now take that off. Pick the states in the app under "More laws and states", or use `--states` on the command line. It subtracts:
 
 - recipes and labels already changed for those states
 - profit already lost there on products that are later dropped everywhere
@@ -940,7 +940,7 @@ A rush could cost more here. RTI charges 1.75 to 3 times as much for recipe work
 - Rushing is expensive, so a company with enough time has good reason to avoid it. Waiting a year saves perhaps 7% in financing. By RTI's figures, rushing adds 75% to 200%.
 - Twelve months may not be a rush. When FDA ended the use of partially hydrogenated oils, it noted that ["Industry has indicated that 12 months could be a reasonable timeframe for reformulation activities."](https://www.govinfo.gov/content/pkg/FR-2018-05-21/html/2018-10714.htm)
 
-**How the model uses it.** The base estimate has no rushed work when the law gives enough time. The app has a slider, and the "What changes the answer" tab shows a test at 60%. That is the UK's excess over an even pace, treated as if all of it were rushed, so it is an upper bound on the share. Rushed work is charged like work under a 12-month deadline:
+**How the model uses it.** The base estimate has no rushed work when the law gives enough time. The app has a slider, and the "What if" tab shows a test at 60%. That is the UK's excess over an even pace, treated as if all of it were rushed, so it is an upper bound on the share. Rushed work is charged like work under a 12-month deadline:
 
 | | Base | 60% rushed | All rushed |
 |---|---|---|---|
@@ -969,7 +969,7 @@ RTI's panel of food industry experts [set these factors](https://downloads.regul
 
 **How the model uses this.** RTI's factors set the most a short deadline can add, because nothing better gives numbers for food at each deadline. The expanded method then charges only part of the extra cost. The part is drawn from 0% to 100% in each simulation, most likely 50%. So the range runs from "a deadline costs nothing extra" to "RTI is right". The two ends come from the evidence above. The middle is a judgment, because nothing shows where the truth lies between them. The FDA method keeps RTI's factors in full.
 
-This table shows the middle estimate if the part were fixed instead. The "What changes the answer" tab has the same tests:
+This table shows the middle estimate if the part were fixed instead. The "What if" tab has the same tests:
 
 | | Months | No extra cost | **Used here** | All of RTI's extra | Twice RTI's extra |
 |---|---|---|---|---|---|

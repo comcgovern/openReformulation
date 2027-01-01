@@ -113,6 +113,10 @@ pip install -e ".[app]"
 streamlit run app/streamlit_app.py
 ```
 
+Pick a law and the app shows its one-time cost, its yearly cost and how many products it touches. Tabs break that down by food and by company size, test other versions of the law, combine laws, and give a rough cost to society. Less common settings are under "More settings".
+
+Every chart can be saved as an image (PNG), an image you can edit (SVG) or a table of its numbers (CSV). Saved files name the law and any settings you changed.
+
 Command line:
 
 ```bash

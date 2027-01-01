@@ -1,0 +1,12 @@
+[client]
+toolbarMode = "viewer"  # hides the Deploy button
+
+# The backgrounds match the chart colors in src/reformcost/charts.py
+[theme.light]
+primaryColor = "#257de0"
+backgroundColor = "#ffffff"
+
+[theme.dark]
+primaryColor = "#338ced"
+backgroundColor = "#191919"
+secondaryBackgroundColor = "#262626"
