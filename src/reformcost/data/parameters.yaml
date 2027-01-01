@@ -137,6 +137,10 @@ sources:
   uklevy: {title: "Scarborough et al., Impact of the UK Soft Drinks Industry Levy on sugar content, price, product size and number of available soft drinks, PLoS Medicine 17(2), 2020 (via PubMed)", url: "https://doi.org/10.1371/journal.pmed.1003025"}
   stockouts: {title: "Helm and Hegenbart, Customer reactions to real out-of-stocks, University of Regensburg working paper 458, 2011, Table 1 (summarizes earlier studies)", url: "https://epub.uni-regensburg.de/21309/1/Diskussionsbeitrag_Stock-out__management.pdf"}
   andreyeva2010: {title: "Andreyeva, Long and Brownell, The Impact of Food Prices on Consumption: A Systematic Review of Research on the Price Elasticity of Demand for Food, American Journal of Public Health 100(2), 2010", url: "https://media.ruddcenter.uconn.edu/wp-content/uploads/sites/2909/2024/06/FoodPricesElasticity_AJPH_2_10.pdf"}
+  hhl2019: {title: "Hitsch, Hortacsu and Lin, Prices and Promotions in U.S. Retail Markets: Evidence from Big Data, Becker Friedman Institute Working Paper 2019-117", url: "https://bfi.uchicago.edu/wp-content/uploads/BFI_WP_2019117.pdf"}
+  omba4: {title: "Office of Management and Budget, Circular A-4, Regulatory Analysis, September 17, 2003", url: "https://obamawhitehouse.archives.gov/sites/default/files/omb/assets/regulatory_matters_pdf/a-4.pdf"}
+  zancheta2021: {title: "Zancheta Ricardo, Corvalan, Smith Taillie, Quitral and Reyes, Changes in the Use of Non-nutritive Sweeteners in the Chilean Food and Beverage Supply, Frontiers in Nutrition 8, 2021 (abstract, PubMed)", url: "https://doi.org/10.3389/fnut.2021.773450"}
+  salgado2025: {title: "Salgado, Pedraza, Contreras-Manzano, Aburto, Tolentino-Mayo and Barquera, Product reformulation after front-of-pack warning labels in Mexico, PLoS Medicine 22(3), 2025 (abstract, PubMed)", url: "https://doi.org/10.1371/journal.pmed.1004533"}
   bijmolt2005: {title: "Bijmolt, van Heerde and Pieters, New Empirical Generalizations on the Determinants of Price Elasticity, Journal of Marketing Research 42(2), 2005 (abstract)", url: "https://doi.org/10.1509/jmkr.42.2.141.62288"}
   southafrica2017: {title: "Peters et al., The Sodium Content of Processed Foods in South Africa during the Introduction of Mandatory Sodium Limits, Nutrients 9(4), 2017 (via PubMed)", url: "https://doi.org/10.3390/nu9040404"}
   southafrica2023: {title: "van der Westhuizen et al., Determining food industry compliance to mandatory sodium limits, Public Health Nutrition 26, 2023 (via PubMed)", url: "https://doi.org/10.1017/S1368980023000757"}
@@ -523,6 +527,13 @@ exit:
   separate_version: {low: 0.01, value: 0.05, high: 0.2, source: policynav, grade: D, note: "Extra stock, shorter runs and separate shipping. The high end is an industry-funded study, which applies the full 20% of sales that distribution usually costs. The rest is judgment."}
   # Share of products on sale today that leave the market each year regardless of the rule.
   annual_turnover: {value: 0.09, source: alm2024, grade: C, note: "Of products on sale in early 2006, 60% were gone by the end of 2015. That is about 9% a year. Covers household goods in general. Treating them as the lowest sellers is a simplification: the products that left sold about a seventh as much as those that stayed."}
+
+# Social cost. See social.py. Nothing here changes the cost to industry.
+social:
+  # What shoppers lose when a product disappears, as a share of a year of its store sales.
+  shopper_loss: {low: 0.0, value: 0.19, high: 0.52, source: bijmolt2005, grade: D, note: "Worked out from how strongly shoppers react to price. Center: half of 1 / 2.62, the average across 1,851 estimates, which fits a straight-line demand curve. High: 1 / 1.93, the median brand in hhl2019, under a logit model of choice. Low: none, if stores fill the space with something shoppers like as much. All three are judgments about how to use those figures."}
+  # How fast the sales of a product would have fallen anyway.
+  sales_decline: {value: 0.17, source: alm2024, grade: C, note: "A year. The pace implied by the finding that a product's sales halve in four years, as in loss_multiple."}
 
 # A new major allergen. See allergen.py.
 allergen:

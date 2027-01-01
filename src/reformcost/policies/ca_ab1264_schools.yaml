@@ -16,6 +16,7 @@ ingredient_role: major
 # law's two ways out: take out every listed substance, or get under all three nutrient lines. One kind of substance is a
 # functional change and several are a major one. `ongoing_cost_share` is the model's general flat share.
 # `cannot_change` is a judgment, guided by how many products of each kind already comply. `annual_sales` is national.
+bought_by_shoppers: false  # schools choose the food
 product_groups:
   - name: Pizza, burritos, sandwiches and other meals
     category: Main Dishes and Meals

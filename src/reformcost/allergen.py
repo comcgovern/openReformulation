@@ -219,7 +219,8 @@ def estimate_allergen(policy, dollar_year: int, draws: int, seed: int, method: s
               "at_risk": float(np.median(sum(part["exposed"] for part in parts))),
               "added": float(np.median(sum(part["n_add"] for part in parts)))}
     by_response = pd.DataFrame(answers, columns=["response", "upcs", "share_of_products", "share_of_sales"])
-    return Result(policy, "gross", method, dollar_year, frame, by_group, by_role, by_response, counts, size_draws, {})
+    return Result(policy, "gross", method, dollar_year, frame, by_group, by_role, by_response, counts, size_draws,
+                  {"sales_ended": sum(part["s_leave"] for part in parts)})
 
 
 def cases(policy) -> dict[str, Any]:

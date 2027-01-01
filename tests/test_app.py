@@ -14,7 +14,7 @@ def test_each_scenario_renders(scenario):
     app.sidebar.selectbox[0].select_index(scenario).run()
     assert not app.exception
     assert len(app.metric) == 4
-    if scenario in (2, 4, 5, 6, 8, 9, 10, 11, 12, 14):  # these have no voluntary baseline to choose
+    if scenario in (2, 4, 5, 6, 8, 9, 10, 11, 12, 13, 15):  # these have no voluntary baseline to choose
         assert len(app.sidebar.radio) == 1
     else:
         app.sidebar.radio[0].set_value("gross").run()
@@ -55,9 +55,12 @@ def test_meat_switch_changes_the_count():
 
 def test_second_law_shows_the_overlap():
     app = AppTest.from_file(APP, default_timeout=60).run()
-    app.main.selectbox[0].select_index(1).run()
+    laws = next(m for m in app.main.multiselect if m.label == "Other laws")
+    laws.set_value(laws.options[:2]).run()
     assert not app.exception
-    assert any("Done together" in m.value for m in app.markdown)
+    assert any("the 3 laws cost" in m.value for m in app.markdown)
+    assert any("waited for the later deadline" in m.value for m in app.markdown)
+    assert any("Break-even" in m.value for m in app.markdown)
 
 
 def test_label_controls():

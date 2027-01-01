@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import argparse
 
-from . import companies, products, states, steps
+from . import companies, products, social, states, steps
 from .engine import BASELINES, METHODS, estimate, load_policy, overlap, sensitivity
 
 
@@ -15,7 +15,8 @@ def main() -> None:
     parser.add_argument("--method", choices=METHODS, default="expanded")
     parser.add_argument("--sensitivity", action="store_true")
     parser.add_argument("--steps", action="store_true", help="show the hours and costs behind one recipe change")
-    parser.add_argument("--with", dest="other", metavar="POLICY", help="a second law, to see what the two cost together")
+    parser.add_argument("--with", dest="other", metavar="POLICY", nargs="+", help="other laws, to see what they all cost together")
+    parser.add_argument("--social", action="store_true", help="show a rough cost to society, and the benefits that would cover it")
     parser.add_argument("--states", metavar="NAMES", help="states that already have the same rule, separated by commas, to see what a national law adds")
     parser.add_argument("--companies", action="store_true", help="count small companies whose cost passes 1%%, 3%% and 5%% of sales")
     parser.add_argument("--extra-months", type=int, default=0, metavar="MONTHS",
@@ -83,10 +84,20 @@ def main() -> None:
         print(f"\nOver-limit products that no recipe change could fix: {cannot:,.0f} ({cannot / result.counts['upcs']:.0%})"
               + (f", mostly {', '.join(foods[:5])}" if cannot >= 1 and foods else ""))
     if args.other:
-        both = overlap(policy, load_policy(args.other), args.baseline, args.dollars, args.method).set_index("case")
-        both[["p5", "median", "p95"]] /= 1e6
-        print("\nOne-time cost of two laws, both due at the sooner deadline. General assumptions on counts and sales.")
-        print(both.round(0).to_string())
+        others = [load_policy(name) for name in args.other]
+        for deadline in ("sooner", "later"):
+            both = overlap(policy, others[0], args.baseline, args.dollars, args.method, tuple(others[1:]), deadline).set_index("case")
+            both[["p5", "median", "p95"]] /= 1e6
+            print(f"\nOne-time cost of these laws, all due at the {deadline} deadline. General assumptions on counts and sales.")
+            print(both.round(0).to_string())
+    if args.social and social.can_estimate(result):
+        seen, needed = social.table(result), social.break_even(result)
+        seen[["p5", "median", "p95"]] /= 1e6
+        print("\nRough cost to society, per year over 10 years at 7%. Do not add this to the cost to industry.")
+        print(seen.round(1).to_string(index=False))
+        print(f"Benefits of {needed['yearly'] / 1e6:,.0f} a year, or ${needed['per_person']:.2f} for each US resident, would cover it.")
+    elif args.social:
+        print("\nSocial cost needs the expanded method and a US policy.")
     if args.states:
         found = states.after_state_laws(policy, [name.strip() for name in args.states.split(",")],
                                         baseline=args.baseline, dollar_year=args.dollars, method=args.method)

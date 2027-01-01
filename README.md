@@ -12,10 +12,11 @@ It can model:
 - a law that lets companies add a warning instead of changing the recipe
 - a label on the front of the package, for every product, for ultra-processed foods or for foods high in fat, sugars or sodium
 - a new major allergen, including products that only share equipment with it
-- two laws at once, without counting the same product twice
+- several laws at once, without counting the same product twice
+- a rule on food sold to schools, in one state or the whole country
 - any other rule, if you supply the product counts
 
-**Status:** early version, not peer reviewed. It is not endorsed by FDA, USDA or RTI. It estimates compliance cost only.
+**Status:** early version, not peer reviewed. It is not endorsed by FDA, USDA or RTI. It estimates the cost to industry. A [cost to society](docs/methodology.md#cost-to-society) is shown apart, as a rough first version. Benefits are not estimated.
 
 ## Results so far
 
@@ -73,6 +74,10 @@ Few small companies use synthetic dyes, but a ban would hit those that do hard. 
 
 **Estimates for a ban built in the app are rougher.** The dye and preservative bans have settings checked against outside counts. Any other ban uses general settings, which were tested against store data for eight other ingredients. Counts came out about a fifth too high and are now scaled down. Sales per product had been about twice too high, and that is fixed. With general settings the dye ban would still cost $1.8B, not $1.2B, so read such an estimate as good to within a factor of about two. The app says when a ban has not been checked. [Details](docs/methodology.md#settings-for-any-ban)
 
+**California's school law reaches most school foods, but costs little,** because most makers would stop selling those products there and not change them. About 80% of products sold to schools meet the law's definition. The state has until June 2028 to decide which ones must go, and the cost falls in step if it names fewer.
+
+**Do not add the school rules together.** They cover many of the same foods.
+
 **About 40,000 products had these dyes in 2025.** No public source prints the number. It is worked out from store data and USDA's file, and could be 36,000 to 44,000. [How](docs/methodology.md#how-many-products-have-dyes)
 
 **New equipment is not counted,** because no public figure was found. You can add your own in the app.
@@ -121,7 +126,9 @@ reformcost wv_hb2354
 reformcost upf_label --sensitivity
 reformcost fda_nutrition_box_2025
 reformcost canada_front_label
-reformcost hr5027_food_dyes --with sodium_targets_2024    # two laws together
+reformcost ca_ab1264_schools
+reformcost hr5027_food_dyes --with sodium_targets_2024    # laws together, with one or more named
+reformcost hr5027_food_dyes --social    # rough cost to society, and break-even benefits
 reformcost hr5027_food_dyes --companies    # small companies over 1%, 3% and 5% of sales
 reformcost hr5027_food_dyes --steps    # hours and costs behind one recipe change
 ```

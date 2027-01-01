@@ -110,6 +110,15 @@ def market_by_maker(covers_meat: bool = True) -> dict[str, dict[str, float]]:
             for c, n in products_on_market(covers_meat).items()}
 
 
+@lru_cache(maxsize=None)
+def sales_group_makers(category: str) -> dict[str, float]:
+    """Share of products from each size of company, in the group of foods whose store sales set `category`'s average."""
+    makers = market_by_maker()
+    group = next(g["categories"] for g in load()["exit"]["retail_sales"]["groups"] if category in g["categories"])
+    counts = {k: sum(makers[c][k] for c in group) for k in EXPANDED_SIZES}
+    return {k: v / sum(counts.values()) for k, v in counts.items()}
+
+
 def _count_makers(products: pd.DataFrame, keys: list[str], upcs: str | None = None) -> pd.DataFrame:
     """Products from each size of company, one column per size, by the given keys."""
     counts = [(products[upcs] if upcs else 1) * (products["maker"] == size) for size in EXPANDED_SIZES]

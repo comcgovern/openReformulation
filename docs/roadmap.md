@@ -125,7 +125,7 @@ The reported ranges cover some of these, but not the kind of change, the count o
 
 - **RTI's costs** are from 2014, and its product counts from 2012. The expanded method no longer uses the costs, but it still uses RTI's mix of firm sizes, and its deadline multipliers as an upper limit.
 - **Product turnover and sales patterns** end in 2015, before the pandemic and recent inflation.
-- **Pledges and state laws** change often. The dye pledge list needs a date and a regular update.
+- **Pledges and state laws** change often. The dye pledge list is from October 16, 2026, which was still FDA's latest version on January 1, 2027.
 - **USDA's product file** is reissued regularly. The model uses the October 2026 release.
 
 ## What needs deeper research
@@ -140,13 +140,13 @@ The reported ranges cover some of these, but not the kind of change, the count o
 
 ## New ideas
 
-- **Overlapping laws, further.** The model combines two national laws with one deadline. Next: more than two, different dates, and states.
-- **Best time to act.** FDA sets shared deadlines for label rules. The next is [January 1, 2030](https://public-inspection.federalregister.gov/2026-24517.pdf). The app could show what lining up with it would save.
-- **Other responses.** Smaller servings, or paying a tax or fee.
-- **Unintended swaps.** Flag likely replacements, such as sweeteners for sugar or saturated fat for trans fat.
-- **Break-even output.** Show how large the cost or benefit would have to be to change the conclusion.
-- **When a state rule becomes a national one.** The app now shows how this changes as more states join. The model still has each company decide alone. Add large stores that refuse products they cannot sell everywhere.
-- **Outside review.** Invite food scientists and economists to challenge the assumptions in public, on the repository.
+**Done:** [any number of overlapping laws, with different deadlines](methodology.md#overlapping-laws), what lining up label dates would save, [notes on likely swaps](methodology.md#what-companies-may-use-instead), and [break-even benefits](methodology.md#cost-to-society).
+
+**Left out on purpose:** [smaller servings and paying a fee](methodology.md#responses-the-model-leaves-out). Neither is a real way out under the laws tested here.
+
+- **Overlap with state laws and school rules.** Only national bans and limits can be combined
+- **When a state rule becomes a national one.** The app shows how this changes as more states join. The model still has each company decide alone. Add large stores that refuse products they cannot sell everywhere
+- **Outside review.** Invite food scientists and economists to challenge the assumptions in public, on the repository
 
 ## Next test cases
 
@@ -172,18 +172,17 @@ The federal [draft definition of ultra-processed food](https://www.traceone.com/
 
 ## Social cost
 
-The model answers "what does this cost companies to comply?" Social cost asks what society gives up, which is a different number. It needs:
+A [rough first version](methodology.md#cost-to-society) is done and kept apart from the cost to industry. It separates real costs from money that changes hands, shows who pays, and gives the benefits needed to break even. Next:
 
-1. **Price pass-through.** How much of the cost reaches shoppers, by category.
-2. **Changes in purchases.** What shoppers lose when prices rise or products disappear.
-3. **Transfers.** Some costs only move money. USDA estimated the 2024 school meals limits on cereal, yogurt and milk would cost programs about $107 million a year. Part of that pays manufacturers for the reformulation this model counts, so adding the two would double count.
-4. **Lost profit from dropped products.** Much of it goes to competitors, so it is a cost to one company but not to society. The model now takes that part out, using weak evidence. What shoppers lose when a product disappears is still not counted.
-5. **Government costs,** such as enforcement.
-6. **Benefits.** Health effects belong in a separate module with their own evidence review.
+1. **What shoppers lose when a product disappears.** The weakest figure. It needs estimates by food, and evidence on what stores put in the empty space
+2. **Price increases by food,** and the small loss when people buy less
+3. **Government costs,** such as enforcement. None was found for these laws
+4. **Suppliers** that lose or gain sales
+5. **Benefits.** Health effects belong in a separate module with their own evidence review
 
 ## Smaller fixes
 
-- Add trans fat and fiber. Few labels still show trans fat, and fiber needs a minimum, not a maximum
+- Fiber would need a minimum, not a maximum. No law in view sets one for packaged food, so it was not built. Trans fat was not added either, because few labels still show any
 - Weight FDA's average targets by sales, if public sales data turn up
-- Add separate costs for simple and complex foods, which would close two known gaps
-- Replace school milk and yogurt judgments with district bids. [Park Hill, MO](https://boe.parkhill.k12.mo.us/attachments/bf23e34e-3247-47c3-83a1-d23104a9ee23.pdf) and [Northern Tioga, PA](https://www.ntiogasd.org/wp-content/uploads/2025/05/NTSD-Milk-Bid-25-26.pdf) post quantities by flavor
+- Separate costs for simple and complex foods would close two known gaps. No public source says how many products are in each group, or how their costs differ outside RTI's model, so the model [keeps an average](methodology.md#comparison-with-published-figures)
+- Replace school milk and yogurt judgments with district bids. [Park Hill, MO](https://boe.parkhill.k12.mo.us/attachments/bf23e34e-3247-47c3-83a1-d23104a9ee23.pdf) and [Northern Tioga, PA](https://www.ntiogasd.org/wp-content/uploads/2025/05/NTSD-Milk-Bid-25-26.pdf) post quantities by flavor. A Minnesota district's [July 2026 minutes](https://content.myconnectsuite.com/api/documents/2c0113345bf2490b835d3f52e7ff9d74.pdf) price a half pint of 1% chocolate milk at $0.42, and white at $0.41. Single districts do not show the national market, and the whole 2024 rule costs $12M, so this is low priority

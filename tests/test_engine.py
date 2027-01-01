@@ -583,6 +583,18 @@ def test_two_laws_cost_less_together_than_apart():
     assert same.loc["Both together", "median"] == pytest.approx(same.loc["First law alone", "median"])
 
 
+def test_three_laws_and_two_deadlines():
+    dyes, sodium, oils = (load_policy(n) for n in ("hr5027_food_dyes", "sodium_targets_2024", "hr10913_preservatives"))
+    two = overlap(dyes, sodium)["median"]
+    three = overlap(dyes, sodium, more=(oils,))
+    assert list(three["case"]) == ["First law alone", "Second law alone", "Third law alone", "All together"]
+    assert two.iloc[-1] < three["median"].iloc[-1] < three["median"][:-1].sum()
+    later = overlap(dyes, sodium, more=(oils,), deadline="later")["median"]
+    assert later.iloc[-1] < three["median"].iloc[-1]
+    with pytest.raises(ValueError):
+        overlap(dyes, sodium, deadline="never")
+
+
 def test_overlap_needs_two_national_laws():
     with pytest.raises(ValueError):
         overlap(load_policy("hr5027_food_dyes"), load_policy("wv_hb2354"))

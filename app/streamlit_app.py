@@ -5,7 +5,7 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from reformcost import Policy, companies, estimate, load_policy, overlap, scale_limits, sensitivity, states, steps
+from reformcost import Policy, companies, estimate, load_policy, overlap, scale_limits, sensitivity, social, states, steps, swaps
 from reformcost.engine import READING_NAMES
 from reformcost.ingredients import SUBSTANCES
 from reformcost.costs import products_on_market
@@ -82,8 +82,8 @@ def run_sensitivity(policy: Policy, baseline: str, method: str, year: int, chang
 
 
 @st.cache_data(show_spinner="Comparing laws")
-def run_overlap(first: Policy, second: Policy, baseline: str, method: str, year: int):
-    return overlap(first, second, baseline, year, method)
+def run_overlap(first: Policy, others: list[Policy], baseline: str, method: str, year: int, deadline: str):
+    return overlap(first, others[0], baseline, year, method, tuple(others[1:]), deadline)
 
 
 @st.cache_data(show_spinner="Working out state laws")
@@ -576,21 +576,45 @@ with versions:
                                           "p95": "95th percentile ($M)", "ongoing": "Each year after ($M)",
                                           "upcs": "Products"}).style.format(precision=0, thousands=","),
                  hide_index=True, width="stretch")
-    others = {k: v for k, v in PRESETS.items() if v in ("hr5027_food_dyes", "sodium_targets_2024") and v != preset}
+    others = {k: v for k, v in PRESETS.items() if v in ("hr5027_food_dyes", "sodium_targets_2024", "hr10913_preservatives") and v != preset}
     if not policy.product_groups and not policy.definition and not policy.allergen and policy.market_share == 1 and policy.ingredient_role in ("by_cut", "minor_functional"):
-        st.subheader("Two laws at once")
+        st.subheader("Several laws at once")
         st.write("A product that breaks two rules can be changed once for both. Adding up separate estimates counts it twice.")
-        second = st.selectbox("Second law", [None, *others], format_func=lambda k: k or "None")
-        if second:
-            pair = run_overlap(policy, load_policy(others[second]), baseline, method, year)
-            alone, both = pair["median"][:2].sum(), pair["median"][2]
-            st.write(f"Separate estimates add up to {money(alone)}. Done together, the two laws cost **{money(both)}**, "
+        chosen = st.multiselect("Other laws", list(others), placeholder="None")
+        if chosen:
+            pair = run_overlap(policy, [load_policy(others[name]) for name in chosen], baseline, method, year, "sooner")
+            alone, both = pair["median"][:-1].sum(), pair["median"].iloc[-1]
+            st.write(f"Separate estimates add up to {money(alone)}. Done together, the {len(chosen) + 1} laws cost **{money(both)}**, "
                      f"or {1 - both / alone:.0%} less.")
+            if len({policy.compliance_months, *(load_policy(others[name]).compliance_months for name in chosen)}) > 1:
+                later = run_overlap(policy, [load_policy(others[name]) for name in chosen], baseline, method, year, "later")
+                st.write(f"If everything waited for the later deadline, it would be {money(later['median'].iloc[-1])}.")
             pair[["p5", "median", "p95"]] /= 1e6
             st.altair_chart(ranges(pair), width="stretch")
-            st.caption("Both laws are due at the sooner of the two deadlines. These figures use general assumptions about product "
+            st.caption("The chart treats every law as due at the soonest deadline. These figures use general assumptions about product "
                        "counts and sales, so they differ from the estimates above. Yearly costs and any edits to the cost of "
                        "one recipe are left out.")
+
+    if social.can_estimate(result):
+        st.subheader("Cost to society, a rough first version")
+        st.write("The figures above are what the law costs food companies. This view asks what everyone gives up. It sets apart money that "
+                 "only changes hands, and adds what shoppers lose when a product disappears. Do not add it to the figures above: "
+                 "it counts the same work and ingredients again.")
+        spent = st.number_input("Government cost a year, such as enforcement ($M)", min_value=0.0, value=0.0,
+                                help="None is assumed, because no public figure was found.") * 1e6
+        seen, needed = social.table(result, government=spent), social.break_even(result, government=spent)
+        st.dataframe(pd.DataFrame({"Each year, over 10 years at 7%": seen["item"], "Median ($M)": seen["median"] / 1e6,
+                                   "5th percentile ($M)": seen["p5"] / 1e6, "95th percentile ($M)": seen["p95"] / 1e6,
+                                   "In the total": seen["in_total"].map({True: "Yes", False: "No, it changes hands"})})
+                     .style.format(precision=1, thousands=","), hide_index=True, width="stretch")
+        st.write(f"**Break-even:** benefits would have to reach about {money(needed['yearly'])} a year, or \\${needed['per_person']:.2f} for each US "
+                 "resident, to cover this cost. The model does not estimate benefits.")
+        st.caption("What shoppers lose is the weakest figure here. It could be nothing, if stores fill the space with something "
+                   "people like as much." if policy.bought_by_shoppers else
+                   "Schools choose these foods, so no loss to shoppers is counted. Prices are paid by schools and the programs that fund them.")
+
+    for note in swaps.likely(policy):
+        st.info(f"**Possible side effect.** {note['text']} [Source]({load()['sources'][note['source']]['url']})")
 
     if states.can_add_states(policy) and method == "expanded":
         st.subheader("State laws")

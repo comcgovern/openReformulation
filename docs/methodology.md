@@ -1695,13 +1695,72 @@ For the sodium targets and the label, the first column is from the earlier versi
 
 ## Overlapping laws
 
-A product that breaks two rules can be changed once for both. The model can combine two national laws and count each product once, using the harder of the two changes. Both are treated as due at the sooner deadline.
+A product that breaks several rules can be changed once for all of them. The model can combine any number of national bans and nutrient limits. It counts each product once and uses the hardest of its changes.
 
-The dye ban and the sodium targets overlap little. Together they cost about $3.66B, against $3.75B for separate estimates on the same assumptions, a saving of 2%. Those figures use general assumptions on product counts and sales, so they are higher than the dye ban's own estimate. Laws aimed at the same foods would overlap more.
+| One-time cost, general assumptions | Separate estimates, added up | Done together | Saving |
+|---|---|---|---|
+| Dye ban and sodium targets | $3.75B | $3.66B | 2% |
+| Those two and the preservative ban | $4.67B | $4.30B | 8% |
+
+These laws overlap little. Laws aimed at the same foods would overlap more. The figures use general assumptions on product counts and sales, so they are higher than the dye ban's own estimate.
+
+**Different deadlines.** The table treats every law as due at the soonest date. With everything due at the latest date, the three laws would cost $3.97B, not $4.30B. The true figure is in between. Yearly costs are left out, because one figure cannot stand for several kinds of change.
+
+**Lining up label dates.** FDA sets [shared dates](https://public-inspection.federalregister.gov/2026-24517.pdf) for label rules, and the next is January 1, 2030. If every label had to change that day anyway, a second law's own label cost would vanish. That is worth at most $43M of the dye ban's $1.2B, $73M of the sodium targets' $1.5B, and $42M of the preservative and nitrite bans' $0.5B to $0.6B. It matters far more for a label law. About $1.4B of the ultra-processed label's $2.5B is label work.
+
+## Responses the model leaves out
+
+**Smaller servings.** For most foods this is not a way out of a limit set per serving, because federal rules, not companies, [set serving sizes](https://www.ecfr.gov/current/title-21/section-101.12). It does nothing for a limit per 100 grams or per 100 calories.
+
+**Paying a fee.** No US law in this model offers that. The United Kingdom's charge on sugary drinks shows what it could do. The share of drinks over its sugar threshold "[fell from an expected level of 49% to 15%](https://doi.org/10.1371/journal.pmed.1003025)" (Scarborough and others, 2020). So about seven in ten were changed, and the rest paid. Prices of the most sugary drinks rose by 31% of the charge, and sizes of branded drinks "barely changed". The model was not built for this. Its rule for passing on costs comes from ingredient prices, and would be wrong for a charge that large.
+
+## What companies may use instead
+
+A law can push companies toward something else people would rather avoid. The app shows a note when evidence points to a likely swap. It changes no figure.
+
+- **Sweeteners for sugar.** In Chile, the share of sweet foods and drinks with a low- or no-calorie sweetener [rose from 37.9% to 43.6%](https://doi.org/10.3389/fnut.2021.773450) after its label law. Mexico's law also flags sweeteners, and [their use fell](https://doi.org/10.1371/journal.pmed.1004533) in some foods, by up to 29 points in solid dairy. Both studies were read as abstracts on PubMed.
+- **Saturated fat for trans fat.** This was a common worry, and did not happen in most products. A [2010 study](https://www.nejm.org/doi/full/10.1056/NEJMc1001841) found saturated fat was lower, the same or only slightly higher in 65% of supermarket products after trans fat came out. In [Poland](https://doi.org/10.3390/nu17061057), 48 of 84 products with partially hydrogenated oil were still sold four to five years later, and all had been reformulated, about half of them with palm oil.
+- **Celery powder for nitrite.** A ban on added nitrite alone would allow it. [That case](#testing-the-model-on-nitrites) measures the difference.
+
+## Cost to society
+
+This is a rough first version, kept apart from everything above. **Do not add it to the cost to industry.** It counts the same work and ingredients again, sorted differently.
+
+The main model asks what a law costs food companies. Social cost asks what everyone gives up. The federal guide to this, [Circular A-4](https://obamawhitehouse.archives.gov/sites/default/files/omb/assets/regulatory_matters_pdf/a-4.pdf), says the cost of banning a product is "lost consumer and producer surplus" on it, "taking into account the mitigating effects of potential substitutes". That means lost value to shoppers and lost profit. So `social.py` does three things:
+
+1. **Keeps the real costs:** recipe, label and checking work, costlier ingredients, and profit that no rival wins.
+2. **Sets apart money that changes hands:** profit that moves to rivals. It is listed but not counted. Higher prices also move a cost from companies to buyers, so the table shows who pays. The cost is counted once.
+3. **Adds what shoppers lose when a product disappears.** The main model leaves this out.
+
+Millions of dollars a year, over 10 years at 7%:
+
+| | Dye ban | Sodium targets | Preservative ban | Ultra-processed label |
+|---|---|---|---|---|
+| Recipe, label and checking work | $131 | $153 | $59 | $311 |
+| Costlier recipes, paid by buyers through prices | $560 | $75 | $52 | $375 |
+| Costlier recipes, paid by companies | $125 | $16 | $11 | $73 |
+| Profit on dropped products that no rival wins | $22 | $23 | $5 | under $1 |
+| What shoppers lose when products disappear | $187 | $193 | $43 | $3 |
+| **Total** (5th to 95th percentile) | **$1,102** ($695 to $1,673) | **$505** ($248 to $1,322) | **$193** ($87 to $414) | **$839** ($229 to $2,389) |
+| The same, without the loss to shoppers | $870 | $293 | $137 | $810 |
+| *Not counted:* profit that moves to rivals | $56 | $60 | $13 | $275 |
+| **Benefits that would cover it, for each US resident** | $3.22 | $1.48 | $0.56 | $2.45 |
+
+The rows are medians, so they do not quite add up. In every draw of the model they do, and a test checks it.
+
+**The loss to shoppers is the weakest number on this page.** When a product goes, a shopper buys the next best thing. How much worse off they are depends on how close that is, which shows in how they react to prices. Across 1,851 estimates, a 1% price rise cuts a product's sales by [2.62%](https://doi.org/10.1509/jmkr.42.2.141.62288) on average. On a straight-line demand curve, that makes the loss 19% of a year's store sales. A newer study of US stores puts the middle brand at [1.93%](https://bfi.uchicago.edu/wp-content/uploads/BFI_WP_2019117.pdf), which gives 52% under a different curve. The loss could also be near zero, if stores fill the shelf with something people like as much. The model uses all three as its center, high and low. Each year's loss is 17% smaller than the last, because the product's sales would have shrunk anyway.
+
+- *It decides the answer for tight limits.* If the sodium limits were 40% lower, many foods would leave. The loss to shoppers would be about $9B of an $11B total each year, and $2B to $23B is possible. Treat that as a sign that such limits could hurt shoppers a lot, not as an estimate.
+- *It is not counted for school food,* because schools do the choosing.
+- *It leaves out* the smaller loss when prices rise and people buy a little less, and any change in taste.
+
+**What is missing.** Government costs are zero unless you enter them, because no public figure was found for these laws. Suppliers of a banned ingredient lose sales and sellers of its replacement gain. That mostly moves money, and the model already counts the replacement at its full price. Public programs may pay part of the cost through higher prices. USDA put the 2024 school limits on cereal, yogurt and milk at about $107 million a year. Part of that pays companies back for the changes counted here, so the two should not be added.
+
+**Benefits are not estimated.** The last row of the table says how large they must be. A-4 calls this a break-even analysis.
 
 ## Two baselines
 
-**Added by the policy** leaves out changes companies have already pledged to make. For dyes, that means companies on [FDA's tracker](https://www.fda.gov/food/color-additives-information-consumers/tracking-food-industry-pledges-remove-petroleum-based-food-dyes) whose pledge covers their retail portfolio. For school milk, it means the 37 processors in the 2023 industry commitment. Pledges are treated as fully kept, which understates the policy's cost if some are not.
+**Added by the policy** leaves out changes companies have already pledged to make. For dyes, that means companies on the October 16, 2026 version of [FDA's tracker](https://www.fda.gov/food/color-additives-information-consumers/tracking-food-industry-pledges-remove-petroleum-based-food-dyes) whose pledge covers their retail portfolio. For school milk, it means the 37 processors in the 2023 industry commitment. Pledges are treated as fully kept, which understates the policy's cost if some are not.
 
 **All changes** counts them.
 
