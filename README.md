@@ -1,4 +1,4 @@
-# reformulation
+# Open Reformulation
 
 An open model of what it costs industry to reformulate and relabel food when a law or regulation requires it.
 
