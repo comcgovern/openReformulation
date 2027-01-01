@@ -19,6 +19,7 @@ ingredient_role: major
 # Grain foods that already comply, such as whole grain cereals, are left out of sales: about $73M of $1.16B in 2009-10.
 # `cannot_change`: stores sell 100% whole grain versions of every kind of grain food checked except croissants, but few of them (fdc).
 # `lost_to_industry`: schools must still serve a meal, so other food makers win most of the sales that a company loses. Judgment.
+bought_by_shoppers: false  # schools choose the food
 product_groups:
   - name: Grain foods over the sugar limit
     category: Bakery

@@ -31,7 +31,7 @@ Our likely hours, with likely outside costs in brackets:
 
 1. Which number is furthest off, and what was it on a real project?
 2. Out of 10 projects, how many fail or have to start over?
-3. What does it cost to stop a production line for a trial?
+3. How many shifts on a production line did the trials take, and could any of that food be sold?
 4. If you change five similar recipes at once, how much work repeats for each one?
 
 ## How to reply

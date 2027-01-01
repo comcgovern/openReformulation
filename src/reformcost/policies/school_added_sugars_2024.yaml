@@ -15,6 +15,7 @@ ingredient_role: major
 # dollars. A company that stops selling to schools keeps its other business, so this
 # is all it stands to lose. A factor named in both lists gets the same draw in both.
 # `lost_to_industry` is low because schools must still serve a meal, as in school_meals_2026.yaml. Judgment.
+bought_by_shoppers: false  # schools choose the food
 product_groups:
   - name: School yogurt
     category: Dairy

@@ -24,6 +24,7 @@ ADJUSTMENTS = {
     "maker_mix": "which sizes of company make the affected products",
     "product_exit": "dropping products not worth fixing",
     "rivals": "competitors winning a dropped product's sales",
+    "fewer_rivals": "fewer rivals left to buy from when much of a food goes",
     "technical_limits": "products that no recipe change can bring into line",
     "turnover": "products due to be retired anyway",
     "routine": "recipe changes already planned",
@@ -86,6 +87,7 @@ class Policy:
     # Optional `sales_kept_on_exit`, [low, central, high]: see exit in parameters.yaml.
     # Optional `cannot_change`, [low, central, high]: the share of the group's products that no recipe change
     # can bring into line, for example because the food would not be safe. They are dropped. Needs `annual_sales`.
+    # Optional `roles`: a mix of difficulties in place of one `role`, as shares that add up to 1.
     # Optional `lost_to_industry`, [low, central, high]: see exit in parameters.yaml. Low where buyers must buy something else.
     # Optional `replaced: true` says that is because a version that complies would be a different product, such as grilled
     # chicken for nuggets. The app then offers to assume the food could be changed after all.
@@ -130,6 +132,9 @@ class Policy:
     # Share of recipe work rushed into the last year, at the 12-month deadline cost. Zero by default: recipes do
     # change late, but nothing shows that the work started late or cost more. Expanded method only.
     rushed_recipe_share: float = 0.0
+    # How much of RTI's extra cost for a short deadline to charge: 1 is all of it, 0 none, 2 twice as much.
+    # None draws from parameters.yaml, from none to all, since research points both ways. Expanded method only.
+    deadline_cost_share: float | None = None
     # A new major allergen. Reaches products that share equipment with it as well as those that contain it, so it has
     # its own module, allergen.py. `avoided_by` is [low, central, high] share of sales that go to people who
     # avoid it. `products` gives, by category, the share of products that need a new label (`relabel`) and the
@@ -137,6 +142,8 @@ class Policy:
     # allergen in parameters.yaml can be replaced here. `ingredient_role` is then the work of adding the allergen.
     allergen: dict[str, Any] | None = None
     label_change: bool = True
+    # Whether shoppers choose these products themselves. False for school food. Only social.py uses it.
+    bought_by_shoppers: bool = True
     # Whether the law reaches foods with meat or poultry in them, which USDA regulates and FDA's count leaves out.
     covers_meat: bool = True
     # Recipes a company changes together: similar products under the same rule, which share some of the work.
@@ -165,6 +172,8 @@ class Policy:
             raise ValueError("late_label_share must be low <= central <= high, between 0 and 1")
         if not 0 <= self.rushed_recipe_share <= 1:
             raise ValueError("rushed_recipe_share must be between 0 and 1")
+        if self.deadline_cost_share is not None and self.deadline_cost_share < 0:
+            raise ValueError("deadline_cost_share cannot be negative")
         if (self.products_on_market is not None or self.market_size != 1) and not self.definition:
             raise ValueError("products_on_market and market_size need a definition")
         if not (self.products_on_market is None or self.products_on_market > 0) or self.market_size <= 0:
@@ -184,6 +193,9 @@ class Policy:
         for group in self.product_groups:
             if group.get("role", self.ingredient_role) not in costs.ROLES:
                 raise ValueError(f"role must be one of {costs.ROLES}")
+            if (mix := group.get("roles")) is not None and (
+                    "role" in group or set(mix) - set(costs.ROLES) or min(mix.values(), default=0) <= 0 or abs(sum(mix.values()) - 1) > 1e-6):
+                raise ValueError(f"roles needs shares of {costs.ROLES}, each above 0, that add up to 1, and no role beside it")
             recipes = group.get("recipes_per_product")
             if recipes is not None and not (len(recipes) == 3 and 0 < recipes[0] <= recipes[1] <= recipes[2] <= 1):
                 raise ValueError("recipes_per_product must be [low, central, high], above 0 and up to 1")
@@ -256,7 +268,7 @@ class Policy:
 
     def with_role(self, role: str) -> "Policy":
         """Use one ingredient role for every product, dropping any set group by group."""
-        groups = tuple({k: v for k, v in g.items() if k != "role"} for g in self.product_groups)
+        groups = tuple({k: v for k, v in g.items() if k not in ("role", "roles")} for g in self.product_groups)
         return replace(self, ingredient_role=role, product_groups=groups, role_mix=None)
 
 
@@ -409,11 +421,13 @@ def _groups(policy: Policy, baseline: str, dollar_year: int, rng: np.random.Gene
             if technical_limits and group.get("cannot_change"):
                 cannot = _triangular(rng, tuple(group["cannot_change"]), n)
             # A tiny floor instead of zero, so that averages per product stay defined.
-            for can, part in ((True, 1 - cannot), (False, np.maximum(cannot, 1e-9))):
-                if can or cannot.any():
-                    yield (group["name"], group["category"], group.get("role", policy.ingredient_role), group.get("size"),
-                           private, formulas * part / recipes, formulas * part, sales, group.get("ongoing_cost_share"),
-                           group.get("sales_kept_on_exit"), can, 0.0, None, None)
+            for role, mixed in group.get("roles", {group.get("role", policy.ingredient_role): 1.0}).items():
+                for can, part in ((True, 1 - cannot), (False, np.maximum(cannot, 1e-9))):
+                    if can or cannot.any():
+                        part = part * mixed
+                        yield (group["name"], group["category"], role, group.get("size"),
+                               private, formulas * part / recipes, formulas * part, sales, group.get("ongoing_cost_share"),
+                               group.get("sales_kept_on_exit"), can, 0.0, None, None)
         return
     ban = policy.substances and not policy.limits
     share = _triangular(rng, policy.count_adjustment or _bounds(p["ban_count_uncertainty" if ban else "prevalence_uncertainty"]), n)
@@ -461,8 +475,10 @@ def _groups(policy: Policy, baseline: str, dollar_year: int, rng: np.random.Gene
         upcs = upcs * (np.minimum(share, 1 / in_category[category]) if policy.definition else share) * (1 - in_meat + in_meat * meat)
         labeled = np.average(rows["labeled"], weights=rows["upcs"])
         makers = products.maker_mix(rows, costs.size_shares(split_medium=True))
-        # Store sales per affected product already reflect who makes them, pledged products included.
-        sold_by = products.maker_mix(everyone[everyone["category"] == category], costs.size_shares(split_medium=True)) if retail else None
+        # Whose products the sales figure was measured on. With a figure for the affected products, theirs, pledged
+        # ones included. Otherwise all products in the group of foods that the store sales cover.
+        sold_by = (products.maker_mix(everyone[everyone["category"] == category], costs.size_shares(split_medium=True)) if retail
+                   else products.sales_group_makers(category))
         parts = [(can_change, upcs)]
         if followed is not None:
             needed = np.sort(np.concatenate(rows["needed"].to_list()))
@@ -565,16 +581,19 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
     changes_a_year = _triangular(rng, _bounds(routine["per_year"]), draws)
     combined_saving = _triangular(rng, _bounds(routine["saving"]), draws)
     time_given = policy.months_by_group
+    deadline_share = 1.0 if method == "fda" else policy.deadline_cost_share
+    if deadline_share is None:
+        deadline_share = _triangular(np.random.default_rng([seed, 10]), _bounds(reform["short_deadline"]["share"]), draws)
 
     def unit_cost(role: str, category: str, size: str, given: int) -> np.ndarray:
         """Average cost per recipe in a product family, before any product is dropped, with `given` months to comply."""
         if "step_costs" in active:
             cost = (sum(built.cost(role, size).values()) * costs.category_index(category)
-                    * costs.deadline_multiplier(given, size))
+                    * costs.deadline_multiplier(given, size, deadline_share))
         else:
-            cost = costs.reformulation_cost(role, given, dollar_year, category, size) * rti_error
+            cost = costs.reformulation_cost(role, given, dollar_year, category, size, deadline_share) * rti_error
         if method == "expanded" and given > LAST_YEAR:
-            on_time, rushed = (costs.deadline_multiplier(months, size) for months in (given, LAST_YEAR))
+            on_time, rushed = (costs.deadline_multiplier(months, size, deadline_share) for months in (given, LAST_YEAR))
             cost = cost * (1 + policy.rushed_recipe_share * (rushed / on_time - 1))
         if "shared_work" in active and n > 1:
             repeat = policy.repeat_cost_share
@@ -597,11 +616,14 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
     unrecovered = 1 - uncertain("pass_through", rng)
     drift = _triangular(rng, _bounds(ongoing_params["change_after_10_years"]), draws)
     store_gap = uncertain("store_gap", np.random.default_rng([seed, 7]))
+    all_foods_gap = store_gap
     if policy.substances and not policy.limits and not policy.retail_sales_per_upc:  # one ingredient's products are not average
         store_gap = store_gap * np.exp(exit_params["ban_sales_error"]["value"] * np.random.default_rng([seed, 8]).standard_normal(draws))
     by_cut = {}
     if policy.limits and not policy.substances:
         by_cut = products.yearly_cost_shares(policy.active_limits)
+    elif policy.definition:
+        by_cut = products.label_yearly_shares(policy.definition)
 
     def ongoing_share(category: str, role: str, own: tuple[float, float, float] | None) -> np.ndarray:
         if method != "expanded":
@@ -645,7 +667,7 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
             shares, measured = ({k: mix[k] + (mix["lower_medium"] if k == "medium" and "lower_medium" not in on_market else 0) for k in on_market}
                                 if mix else on_market for mix in (makers, sold_by))
         # Bigger companies' products sell more, so the mix of makers also moves average sales. The average given
-        # is for the `measured` mix: all products on the market, or the affected ones where stores measured those.
+        # is for the `measured` mix: every product in the same group of foods, or the affected ones where stores measured those.
         relative = costs.relative_sales(on_market, link)
         sales_mix = sum(shares[k] * relative[k] for k in shares)
         measured_mix = sum(measured[k] * relative[k] for k in shares)
@@ -761,6 +783,26 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
                              "taken": taken, "sold": sold, "by_size": by_size, "on_market": on_market,
                              "offer": offer, "can_change": can_change})
 
+    if {"rivals", "fewer_rivals", "product_exit"} <= active and not policy.product_groups:
+        # The more of a food leaves, the fewer rivals are left to win its sales. If a share `first` of the sales of
+        # one dropped product is lost to the industry, then a share first / (1 - gone * (1 - first)) is lost when a
+        # share `gone` of the food's sales leaves. This follows from a logit model of what shoppers choose.
+        for category in {part["group"] for part in parts}:
+            same = [part for part in parts if part["group"] == category]
+            # All sales of the food, worked out the same way as sales of the affected products.
+            relative = costs.relative_sales(on_market, link)
+            in_food, in_group = (sum(makers.get(k, 0) * relative[k] for k in relative) / sum(makers.values())
+                                 for makers in (products.market_by_maker()[category], products.sales_group_makers(category)))
+            whole = (costs.sales_per_upc(category, dollar_year) * (in_food / in_group if "maker_mix" in active else 1.0) * all_foods_gap
+                     * costs.products_on_market(policy.covers_meat)[category] * policy.market_size)
+            gone = np.minimum(sum(part["dropped_sales"] for part in same) / whole, 1.0)
+            lost_now = everywhere / (1 - gone * (1 - everywhere))
+            for part in same:
+                for row in (part, *part["by_size"].values()):
+                    both = row["lost_products"] + row["won_by_rivals"]
+                    row["total"] = row["total"] + both * lost_now - row["lost_products"]
+                    row["lost_products"], row["won_by_rivals"] = both * lost_now, both * (1 - lost_now)
+
     check = np.zeros(draws)
     if policy.check_every_product:
         # A draw of its own, so that adding it leaves every other figure as it was.
@@ -846,6 +888,8 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
               for role in {part["role"] for part in parts} for k in ("small", "lower_medium")}
     prices = trimmed({"offers": {(part["group"], part["role"], part["can_change"]): part["offer"] for part in parts if part["offer"]},
                       "check": check, "followed": followed, "drift": drift, "family": n if "shared_work" in active else 1.0, "repeat": repeat})
+    # Yearly manufacturer sales that stop because products leave the regulated market, for social.py.
+    prices["sales_ended"] = market * sum((part["dropped_sales"] for part in parts), np.zeros(draws))
     return Result(policy, baseline, method, dollar_year, frame, by_group, by_role, by_response, counts, size_draws, prices)
 
 
@@ -874,6 +918,16 @@ def _label_cases(policy: Policy, options: dict) -> dict[str, tuple[Policy, dict]
     return cases
 
 
+def _deadline_cases(policy: Policy) -> dict[str, Policy]:
+    """Other views of what a short deadline adds, for laws short enough to matter."""
+    soonest = min([policy.compliance_months, *policy.months_by_group.values()])
+    if costs.deadline_multiplier(soonest, "large") == 1:
+        return {}
+    return {"Short deadlines add no cost": policy.with_(deadline_cost_share=0.0),
+            "Short deadlines add all of RTI's extra cost": policy.with_(deadline_cost_share=1.0),
+            "Short deadlines add twice RTI's extra cost": policy.with_(deadline_cost_share=2.0)}
+
+
 def sensitivity(policy: Policy, baseline: str = "incremental", dollar_year: int = 2025,
                 method: str = "expanded", step_changes: dict | None = None) -> pd.DataFrame:
     """One-time and yearly cost when one assumption at a time is changed.
@@ -887,7 +941,7 @@ def sensitivity(policy: Policy, baseline: str = "incremental", dollar_year: int 
         cases[f"Method: {'fda' if method == 'expanded' else 'expanded'}"] = (policy, base | {"method": "fda" if method == "expanded" else "expanded"})
         cases |= {f"Compliance period: {m} months": (policy.with_(compliance_months=m), base) for m in (12, 24, 36, 48) if m != policy.compliance_months}
         if method == "expanded":
-            cases |= {label: (case, base) for label, case in allergen.cases(policy).items()}
+            cases |= {label: (case, base) for label, case in (_deadline_cases(policy) | allergen.cases(policy)).items()}
             cases["Every company leaves labels to the last year"] = (policy.with_(late_label_share=(1.0, 1.0, 1.0)), base)
         cases["Count of products from store data"] = (policy, base | {"product_counts": "store"})
         return _run_cases(cases, dollar_year)
@@ -903,6 +957,7 @@ def sensitivity(policy: Policy, baseline: str = "incremental", dollar_year: int 
         if months != policy.compliance_months and months >= policy.shortest_deadline:
             cases[f"Compliance period: {months} months"] = (policy.with_(compliance_months=months), base)
     if method == "expanded":
+        cases |= {label: (case, base) for label, case in _deadline_cases(policy).items()}
         has_sales = not policy.product_groups or any("annual_sales" in g for g in policy.product_groups)
         for key, label in ADJUSTMENTS.items():
             if (key == "shared_work" and policy.family_size == 1) or (key in ("product_exit", "rivals", "turnover", "ongoing", "responses") and not has_sales) or (
@@ -980,38 +1035,43 @@ def scale_limits(policy: Policy, factor: float) -> Policy:
 
 
 def overlap(first: Policy, second: Policy, baseline: str = "incremental", dollar_year: int = 2025,
-            method: str = "expanded") -> pd.DataFrame:
-    """Cost of two national laws alone, and of both when each product is changed once for both.
+            method: str = "expanded", more: tuple[Policy, ...] = (), deadline: str = "sooner") -> pd.DataFrame:
+    """Cost of national laws alone, and of all of them when each product is changed once.
 
-    The two must be ingredient bans or nutrient limits. All three rows use the sooner of the
-    two deadlines and the general assumptions on product counts, sales and yearly cost, so
-    they differ from each law's own estimate. Yearly cost is left out: one figure cannot
+    The laws must be ingredient bans or nutrient limits. `more` adds a third law and beyond. Every row
+    uses one deadline, the sooner or the later of the laws' own, and the general assumptions on product
+    counts, sales and yearly cost, so the rows differ from each law's own estimate. Where deadlines
+    differ, the true figure lies between the two settings. Yearly cost is left out: one figure cannot
     stand for two kinds of change.
     """
-    if any(p.product_groups or p.definition or p.allergen or p.market_share < 1 for p in (first, second)):
+    laws = (first, second, *more)
+    if any(p.product_groups or p.definition or p.allergen or p.market_share < 1 for p in laws):
         raise ValueError("Only national ingredient bans and nutrient limits can be combined")
-    months = min(first.compliance_months, second.compliance_months)
+    if deadline not in ("sooner", "later"):
+        raise ValueError("deadline must be 'sooner' or 'later'")
+    months = (min if deadline == "sooner" else max)(p.compliance_months for p in laws)
 
-    def plain(p: Policy, **more: Any) -> Policy:
+    def plain(p: Policy, **changes: Any) -> Policy:
         return p.with_(compliance_months=months, count_adjustment=_bounds(load()["prevalence_uncertainty"]), retail_sales_per_upc=None,
-                       file_mix=False, ongoing_cost_share=None, role_mix=None, **more)
+                       file_mix=False, ongoing_cost_share=None, role_mix=None, **changes)
 
     def ban_role(p: Policy) -> str:
         return p.ban_role if p.ingredient_role == BY_CUT else p.ingredient_role
 
-    bans = [p for p in (first, second) if p.substances]
-    limited = [p for p in (first, second) if p.limits]
+    bans = [p for p in laws if p.substances]
+    limited = [p for p in laws if p.limits]
     if len({p.ingredient_role for p in limited}) > 1:
-        raise ValueError("Two nutrient limits need the same ingredient_role")
+        raise ValueError("Nutrient limits need the same ingredient_role")
     both = plain(
-        first, name=f"{first.name} + {second.name}",
+        first, name=" + ".join(p.name for p in laws),
         substances=tuple(dict.fromkeys(s for p in bans for s in p.substances)),
         already_banned=tuple(dict.fromkeys(s for p in bans for s in p.already_banned)),
         limits=tuple(limit for p in limited for limit in p.active_limits), meet_averages=True,
         ingredient_role=limited[0].ingredient_role if limited else max((ban_role(p) for p in bans), key=costs.ROLES.index),
         ban_role=max((ban_role(p) for p in bans), key=costs.ROLES.index) if bans else "minor_functional",
         formulas_per_family=None)
-    results = [estimate(p, baseline, dollar_year, method=method) for p in (plain(first), plain(second), both)]
+    results = [estimate(p, baseline, dollar_year, method=method) for p in (*map(plain, laws), both)]
+    names = ["First", "Second", "Third", *(f"{i}th" for i in range(4, len(laws) + 1))][:len(laws)]
     rows = [{"case": label, "upcs": r.counts["upcs"], **r.summary().loc["total", ["p5", "median", "p95"]]}
-            for label, r in zip(("First law alone", "Second law alone", "Both together"), results)]
+            for label, r in zip([f"{n} law alone" for n in names] + ["All together" if more else "Both together"], results)]
     return pd.DataFrame(rows)

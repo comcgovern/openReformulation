@@ -110,6 +110,15 @@ def market_by_maker(covers_meat: bool = True) -> dict[str, dict[str, float]]:
             for c, n in products_on_market(covers_meat).items()}
 
 
+@lru_cache(maxsize=None)
+def sales_group_makers(category: str) -> dict[str, float]:
+    """Share of products from each size of company, in the group of foods whose store sales set `category`'s average."""
+    makers = market_by_maker()
+    group = next(g["categories"] for g in load()["exit"]["retail_sales"]["groups"] if category in g["categories"])
+    counts = {k: sum(makers[c][k] for c in group) for k in EXPANDED_SIZES}
+    return {k: v / sum(counts.values()) for k, v in counts.items()}
+
+
 def _count_makers(products: pd.DataFrame, keys: list[str], upcs: str | None = None) -> pd.DataFrame:
     """Products from each size of company, one column per size, by the given keys."""
     counts = [(products[upcs] if upcs else 1) * (products["maker"] == size) for size in EXPANDED_SIZES]
@@ -439,16 +448,58 @@ def _yearly_cost_shares(limits_json: str) -> dict[tuple[str, str], tuple[float, 
     table, limits = nutrient_table(), json.loads(limits_json)
     level = _hardest_change(limits, table)
     over = level > 0
-    removed = grams_removed(limits)[over]
-    category, role = table["category"][over].astype(str), np.array(ROLES)[level[over] - 1]
+    shares = _ingredient_shares(grams_removed(limits)[over], table["category"][over].astype(str))
+    other = load()["ongoing"]["nutrients"]["other"]
+    return _typical_shares(shares, table["category"][over], np.array(ROLES)[level[over] - 1], other)
+
+
+def _ingredient_shares(removed: pd.DataFrame, category: pd.Series) -> np.ndarray:
+    """Cost of replacing the grams removed, as a share of each product's price: low, central, high."""
     shares = np.zeros((len(removed), 3))
     for kind in removed:
         rates = {c: _extra_per_gram(kind, c) for c in category.unique()}
         shares += removed[kind].to_numpy()[:, None] * np.array([rates[c] for c in category]).reshape(-1, 3)
-    middle = pd.DataFrame(shares).groupby([category.to_numpy(), role]).median()
-    other = load()["ongoing"]["nutrients"]["other"]
+    return shares
+
+
+def _typical_shares(shares: np.ndarray, category: pd.Series, role: np.ndarray, other: dict) -> dict[tuple[str, str], tuple[float, float, float]]:
+    """The median product of each category and kind of change, plus a flat allowance."""
+    middle = pd.DataFrame(shares).groupby([category.astype(str).to_numpy(), role]).median()
     return {key: tuple(float(x) + other[end][key[1]] for x, end in zip(row, ("low", "value", "high")))
             for key, row in zip(middle.index, middle.to_numpy())}
+
+
+@lru_cache(maxsize=8)
+def label_yearly_shares(definition: str) -> dict[tuple[str, str], tuple[float, float, float]]:
+    """Added yearly cost of a recipe that escapes a front-of-package label, by category and kind of change.
+
+    Only products that could escape it count. For Canada's symbol, it is the cost of what must come out. For
+    ultra-processed foods, it is the cost of replacing all added sugar, where sugar counts, plus a flat share
+    for the other ingredients that have to go.
+    """
+    if definition == EVERY_PRODUCT:
+        return {}
+    table, over = nutrient_table(), _over_definition(definition)
+    over = over[over["can_change"]]
+    rows = table.loc[over.index]
+    if definition == HIGH_IN_CANADA:
+        cuts = canada.required_cuts(table).loc[over.index]
+        removed = pd.DataFrame({
+            "sodium": np.nan_to_num(cuts["sodium_mg"] * rows["sodium_mg"]) * 0.01,
+            "sugar": np.nan_to_num(cuts["total_sugars_g"] * rows["total_sugars_g"]) * 10,
+            "saturated_fat": np.nan_to_num(cuts["saturated_fat_g"] * rows["saturated_fat_g"]) * 10}, index=rows.index)
+        other = load()["ongoing"]["nutrients"]["other"]
+    else:
+        sugar_counts = np.array(["sugar" in t & READINGS[definition] for t in rows["triggers"]], dtype=bool)
+        removed = pd.DataFrame({"sugar": np.nan_to_num(rows["added_sugars_g"].to_numpy(dtype=float)) * 10 * sugar_counts}, index=rows.index)
+        other = {end: dict.fromkeys(ROLES, 0.0) for end in ("low", "value", "high")}
+    shares = _ingredient_shares(removed, rows["category"].astype(str))
+    if definition != HIGH_IN_CANADA:
+        flat = load()["ongoing"]["cost_share"]
+        # The flat share for a major change is itself mostly the cost of replacing sugar, so it is not added to that cost.
+        alone = np.where((removed["sugar"] > 0) & (over["role"] == "major"), "minor_functional", over["role"])
+        shares += np.array([[flat[end][role] for end in ("low", "value", "high")] for role in alone]).reshape(-1, 3)
+    return _typical_shares(shares, rows["category"], over["role"].to_numpy(), other)
 
 
 def _hardest_change(limits: Iterable[dict], table: pd.DataFrame) -> np.ndarray:

@@ -21,6 +21,9 @@ sources:
   sfps: {title: "USDA, School Food Purchase Study III, statistical appendices (school year 2009-10)", url: "https://fna-bwbufwdzbabpezgc.z01.azurefd.us/sites/default/files/SFSPIII_Appendices.pdf"}
   npefs: {title: "NCES, Revenues and Expenditures for Public Elementary and Secondary Education, school year 2023-24, NCES 2026-008, Table 6", url: "https://eric.ed.gov/?id=ED679904"}
   digest2013: {title: "NCES, Digest of Education Statistics 2013, Table 236.20, school food service spending to 2010-11", url: "https://nces.ed.gov/programs/digest/d13/tables/dt13_236.20.asp"}
+  ab1264: {title: "California Assembly Bill 1264, chapter 467 of 2025, limits on ultra-processed foods in schools", url: "https://aglaw.psu.edu/wp-content/uploads/2025/10/05-CA-AB-1264-10.8.25.pdf"}
+  slmeals: {title: "USDA, National School Lunch Program: Total Lunches Served, by state, fiscal 2020 to 2024. Search excerpt read", url: "https://fns-prod.azureedge.us/sites/default/files/resource-files/05slmeals-6.pdf"}
+  stanford2026: {title: "Stanford Medicine, Cutting ultra-processed food from school menus will be tricky (September 28, 2026)", url: "https://med.stanford.edu/news/all-news/2026/09/ultra-processed-school-food.html"}
   cnlabels: {title: "USDA, Child Nutrition Label Verification Report (December 2026)", url: "https://www.fna.usda.gov/sites/default/files/resource-files/cnl-verificationreport-dec.xlsx"}
   usdafoods: {title: "USDA Foods in Schools, List of Materials for school year 2027-28, estimated prices (December 1, 2026)", url: "https://www.fna.usda.gov/sites/default/files/resource-files/usdafis-ListofMaterials-sy27-28.xlsx"}
   nycfood: {title: "New York City, City Agency Food Procurement (Good Food Purchasing Initiative), 2019 to 2025", url: "https://data.cityofnewyork.us/d/usrf-za7k"}
@@ -51,6 +54,7 @@ sources:
   chilebest: {title: "Rebolledo et al., best-selling packaged foods in Chile after full implementation of its label law, BMC Medicine 23:46, 2025 (via PubMed)", url: "https://doi.org/10.1186/s12916-025-03878-6"}
   upftrial: {title: "Trial of ultra-processed food warnings with 4,107 US Latino adults, American Journal of Preventive Medicine (via PubMed)", url: "https://doi.org/10.1016/j.amepre.2026.108643"}
   upfbrazil: {title: "Trial of adding an ultra-processed food warning to nutrient warnings in Brazil (via PubMed)", url: "https://doi.org/10.1186/s12966-024-01664-w"}
+  belgium2025: {title: "Van Criekingen, Freel and Czarnitzki, Open innovation deficiency: evidence on project abandonment and delay, Journal of Technology Transfer, 2025 (working paper, Table 8)", url: "https://www.ecoom.be/downloads/publications/722"}
   fdf2026: {title: "Argon & Co for the Food and Drink Federation, Operational Realities of Healthier Product Innovation (UK, September 2026)", url: "https://www.fdf.org.uk/fdf/resources/publications/reports/operational-realities-of-healthier-product-innovation/"}
   milkbids: {title: "Park Hill School District (MO), Dairy/Juice Pricing 2025-2026", url: "https://boe.parkhill.k12.mo.us/attachments/bf23e34e-3247-47c3-83a1-d23104a9ee23.pdf"}
   hr10913: {title: "H.R. 10913, Eliminating Dangerous Preservatives Act, 119th Congress", url: "https://www.congress.gov/119/bills/hr10913/BILLS-119hr10913ih.htm"}
@@ -132,6 +136,12 @@ sources:
   mexico2025: {title: "Salgado et al., Product reformulation in non-alcoholic beverages and foods after the implementation of front-of-pack warning labels in Mexico, PLoS Medicine 22(3), 2025 (via PubMed)", url: "https://doi.org/10.1371/journal.pmed.1004533"}
   uklevy: {title: "Scarborough et al., Impact of the UK Soft Drinks Industry Levy on sugar content, price, product size and number of available soft drinks, PLoS Medicine 17(2), 2020 (via PubMed)", url: "https://doi.org/10.1371/journal.pmed.1003025"}
   stockouts: {title: "Helm and Hegenbart, Customer reactions to real out-of-stocks, University of Regensburg working paper 458, 2011, Table 1 (summarizes earlier studies)", url: "https://epub.uni-regensburg.de/21309/1/Diskussionsbeitrag_Stock-out__management.pdf"}
+  andreyeva2010: {title: "Andreyeva, Long and Brownell, The Impact of Food Prices on Consumption: A Systematic Review of Research on the Price Elasticity of Demand for Food, American Journal of Public Health 100(2), 2010", url: "https://media.ruddcenter.uconn.edu/wp-content/uploads/sites/2909/2024/06/FoodPricesElasticity_AJPH_2_10.pdf"}
+  hhl2019: {title: "Hitsch, Hortacsu and Lin, Prices and Promotions in U.S. Retail Markets: Evidence from Big Data, Becker Friedman Institute Working Paper 2019-117", url: "https://bfi.uchicago.edu/wp-content/uploads/BFI_WP_2019117.pdf"}
+  omba4: {title: "Office of Management and Budget, Circular A-4, Regulatory Analysis, September 17, 2003", url: "https://obamawhitehouse.archives.gov/sites/default/files/omb/assets/regulatory_matters_pdf/a-4.pdf"}
+  zancheta2021: {title: "Zancheta Ricardo, Corvalan, Smith Taillie, Quitral and Reyes, Changes in the Use of Non-nutritive Sweeteners in the Chilean Food and Beverage Supply, Frontiers in Nutrition 8, 2021 (abstract, PubMed)", url: "https://doi.org/10.3389/fnut.2021.773450"}
+  salgado2025: {title: "Salgado, Pedraza, Contreras-Manzano, Aburto, Tolentino-Mayo and Barquera, Product reformulation after front-of-pack warning labels in Mexico, PLoS Medicine 22(3), 2025 (abstract, PubMed)", url: "https://doi.org/10.1371/journal.pmed.1004533"}
+  bijmolt2005: {title: "Bijmolt, van Heerde and Pieters, New Empirical Generalizations on the Determinants of Price Elasticity, Journal of Marketing Research 42(2), 2005 (abstract)", url: "https://doi.org/10.1509/jmkr.42.2.141.62288"}
   southafrica2017: {title: "Peters et al., The Sodium Content of Processed Foods in South Africa during the Introduction of Mandatory Sodium Limits, Nutrients 9(4), 2017 (via PubMed)", url: "https://doi.org/10.3390/nu9040404"}
   southafrica2023: {title: "van der Westhuizen et al., Determining food industry compliance to mandatory sodium limits, Public Health Nutrition 26, 2023 (via PubMed)", url: "https://doi.org/10.1017/S1368980023000757"}
   uksugar: {title: "UK Office for Health Improvement and Disparities, Sugar Reduction and Reformulation Progress Report 2015 to 2020 (2022)", url: "https://assets.publishing.service.gov.uk/media/6388cd71d3bf7f328c0ded27/Sugar-reduction-and-reformulation-progress-report-2015-to-2020.pdf"}
@@ -151,6 +161,7 @@ sources:
   fdasesame: {title: "FDA, burden estimate for sesame labeling, 89 Federal Register 25634 (April 11, 2024)", url: "https://www.govinfo.gov/content/pkg/FR-2024-04-11/html/2024-07663.htm"}
   fdagluten2026: {title: "FDA, Request for Information on gluten labeling and cross-contact, 91 Federal Register 2781 (January 22, 2026)", url: "https://www.govinfo.gov/content/pkg/FR-2026-01-22/html/2026-01121.htm"}
   namagluten2026: {title: "North American Millers' Association, comment on FDA's gluten request (April 20, 2026)", url: "https://namamillers.org/wp-content/uploads/2026/06/4-20-26-NAMA-Comments-FDA-Gluten-RFI.pdf"}
+  census2022plants: {title: "Census Bureau, 2022 Economic Census, food plants by number of employees (EC2200SIZEEMPEST). See scripts/line_hour.py", url: "https://www2.census.gov/programs-surveys/economic-census/data/2022/sector00/EC2200SIZEEMPEST.zip"}
   pchf2015: {title: "FDA, Preventive Controls for Human Food, Final Regulatory Impact Analysis (2015), Table 27", url: "https://www.fda.gov/media/94731/download"}
   jackson2008: {title: "Jackson et al., Cleaning and Other Control and Validation Strategies To Prevent Allergen Cross-Contact in Food-Processing Operations, Journal of Food Protection 71(2), 2008", url: "https://www.charm.com/wp-content/uploads/2018/06/EX-0191.pdf"}
   choices2025: {title: "Kalaitzandonakes, Ridley and Endres, Unintended Consequences of Allergen Food Labeling, Choices, 2025", url: "https://www.choicesmagazine.org/choices-magazine/submitted-articles/unintended-consequences-of-allergen-food-labeling"}
@@ -208,9 +219,10 @@ reformulation:
   short_deadline:
     source: rcm2015
     grade: B
-    note: "Cost multiplier at 12, 24 and 36 months. The model draws straight lines between them and holds the 12-month value below that. FDA has also applied the large-firm 1.5 to every firm size."
+    note: "Cost multiplier at 12, 24 and 36 months. The model draws straight lines between them and holds the 12-month value below that. FDA has also applied the large-firm 1.5 to every firm size. From an expert panel, with no data shown. Older studies of industrial projects agree, but a larger one and the one rushed food case found point lower. See docs/methodology.md, What a short deadline costs."
     months: [12, 24, 36]
     values: {small: [1.75, 1.0, 1.0], medium: [2.25, 1.0, 1.0], large: [3.0, 1.5, 1.0]}
+    share: {low: 0.0, value: 0.5, high: 1.0, source: model, grade: D, note: "Expanded method only. How much of the extra cost above to charge. The evidence runs from no extra cost (oil and gas projects, and the one rushed food case found) to all of it (RTI's panel, and older studies of industrial projects). Nothing shows where in between, so the center is halfway. Judgment. See docs/methodology.md, What a short deadline costs."}
     # Used only as a sensitivity test. The base estimate has no rushed work when the law gives enough time.
     most_rushed: {value: 0.6, source: scarborough2020, grade: D, note: "Upper bound on the share of recipe work rushed into the last year. About 80% of UK soft drinks that got under the 2018 sugar levy's limit before it started did so in its last 12 months, read off a chart. An even pace over the 25 months would put about half there, which leaves about 60%. It is an upper bound because recipes that change late may have been started on time."}
 
@@ -231,7 +243,7 @@ steps:
   # Errors that all steps share, as a correlation. 0 would treat each step's error as unrelated, which makes the range too narrow.
   shared_error: {value: 0.5, source: model, grade: D, note: "Judgment."}
   # Extra rounds because a project fails or has to start again. 0.25 means a quarter more work on average.
-  redo: {low: 0.0, value: 0.25, high: 1.0, source: fdf2026, grade: D, note: "Judgment. In a UK survey, 69% of companies had a reformulated product fail to launch or be pulled, but the share of projects is not reported. RTI leaves this out."}
+  redo: {low: 0.0, value: 0.25, high: 1.0, source: belgium2025, grade: C, note: "At 129 Belgian food, drink and tobacco companies, 14% of innovation projects were dropped and 57% finished, or 0.25 dropped for each one finished. It covers all innovation, not only recipes. The range is judgment: dropped projects often stop early, but the survey misses repeat work inside projects that succeed. In a UK survey (fdf2026), 69% of companies had a reformulated product fail to launch or be pulled. RTI leaves this out."}
   scale:
     source: fsanz2026
     grade: D
@@ -292,7 +304,7 @@ steps:
     plant:
       source: osufic
       grade: C
-      note: "Pilot runs, plant trials and scale-up, including lost product and line time. Oregon State charges $5,000 to $15,000 for a pilot run and $8,000 to $35,000 or more for several days. A vendor (joi) puts a first run at a contract plant at $10,000 to $50,000. Lost production on a company's own line can cost more. Staff hours are judgment."
+      note: "Pilot runs, plant trials and scale-up, including lost product and line time. Oregon State charges $5,000 to $15,000 for a pilot run and $8,000 to $35,000 or more for several days. A vendor (joi) puts a first run at a contract plant at $10,000 to $50,000. Census plant data (census2022plants) put an 8-hour shift on one line at about $3,000 to $19,000 at medium plants, so the major change fits a pilot run and about two shifts. How many shifts a change needs is judgment, and so are staff hours."
       staff: {production: 0.6, scientist: 0.4}
       hours: {minor_nonfunctional: [8, 24, 160], minor_functional: [24, 100, 1200], major: [60, 250, 2400]}
       bought: {minor_nonfunctional: [500, 3000, 15000], minor_functional: [5000, 15000, 50000], major: [10000, 35000, 120000]}
@@ -510,11 +522,18 @@ exit:
   # Share of a dropped product's sales that the company's other products win back.
   sales_kept_on_exit: {low: 0.0, value: 0.25, high: 0.5, source: removals, grade: C, note: "Across 87,844 removals of peanut butter from US stores, the brand kept about half of the sales of products with at least 5% of the category, and about 8% at the median of all removals. The center sits between the two. One food, and removals were chosen by the store or brand rather than forced by a law."}
   # Of the sales a company cannot keep, the share that no competitor wins.
-  lost_to_industry: {low: 0.08, value: 0.26, high: 0.52, source: stockouts, grade: D, note: "From three studies of what shoppers do when a product is out of stock. Of those who neither stayed with the brand, waited nor went to another store, the share who bought nothing was 8% (2005, groceries), 26% (2002, a review across products) and 52% (1979, groceries). An empty shelf is temporary and affects one product. A law can remove many similar products at once, which would push the share up. People who buy a different food instead would push it down."}
+  lost_to_industry: {low: 0.08, value: 0.26, high: 0.52, source: stockouts, grade: C, note: "For one product leaving on its own; the model raises it as more of a food leaves. Price studies give 13% to 30% (andreyeva2010, bijmolt2005), which agrees with the center. The range is from three studies of what shoppers do when a product is out of stock. Of those who neither stayed with the brand, waited nor went to another store, the share who bought nothing was 8% (2005, groceries), 26% (2002, a review across products) and 52% (1979, groceries). An empty shelf is temporary and affects one product. People who buy a different food instead would push it down."}
   # Yearly cost of keeping a separate version for one market, as a share of sales in that market.
   separate_version: {low: 0.01, value: 0.05, high: 0.2, source: policynav, grade: D, note: "Extra stock, shorter runs and separate shipping. The high end is an industry-funded study, which applies the full 20% of sales that distribution usually costs. The rest is judgment."}
   # Share of products on sale today that leave the market each year regardless of the rule.
   annual_turnover: {value: 0.09, source: alm2024, grade: C, note: "Of products on sale in early 2006, 60% were gone by the end of 2015. That is about 9% a year. Covers household goods in general. Treating them as the lowest sellers is a simplification: the products that left sold about a seventh as much as those that stayed."}
+
+# Social cost. See social.py. Nothing here changes the cost to industry.
+social:
+  # What shoppers lose when a product disappears, as a share of a year of its store sales.
+  shopper_loss: {low: 0.0, value: 0.19, high: 0.52, source: bijmolt2005, grade: D, note: "Worked out from how strongly shoppers react to price. Center: half of 1 / 2.62, the average across 1,851 estimates, which fits a straight-line demand curve. High: 1 / 1.93, the median brand in hhl2019, under a logit model of choice. Low: none, if stores fill the space with something shoppers like as much. All three are judgments about how to use those figures."}
+  # How fast the sales of a product would have fallen anyway.
+  sales_decline: {value: 0.17, source: alm2024, grade: C, note: "A year. The pace implied by the finding that a product's sales halve in four years, as in loss_multiple."}
 
 # A new major allergen. See allergen.py.
 allergen:
@@ -535,7 +554,7 @@ allergen:
   # How uneven control costs are between lines: standard deviation of the log. Set so that a sesame law makes companies
   # add sesame as often as they did: 2.35% of at-risk bakery products and 0.08% of others (fdc). Dry seeds on
   # bread are hard to clean away, which is why bakeries differ. Not independent evidence of cost.
-  spread: {Bakery: 1.2, default: 0.42, source: fdc, grade: D, note: "Calibrated on the median result. If the typical cost above is too low, the spread is too wide, and the average cost of controls moves less than the typical cost does."}
+  spread: {Bakery: 1.1, default: 0.40, source: fdc, grade: D, note: "Calibrated on the median result. If the typical cost above is too low, the spread is too wide, and the average cost of controls moves less than the typical cost does."}
 
 # Used by companies.py to count small companies whose cost passes a share of their sales.
 small_companies:
@@ -545,5 +564,7 @@ small_companies:
     source: susb2022
     grade: A
     note: "Firms with employees by yearly sales, starting at the figure given in thousands of dollars. Food and soft drink makers without animal food, retail bakeries, meat packing, mills, and raw sugar and oil."
-  products_per_listed: {low: 1.0, value: 1.5, high: 2.0, source: model, grade: D, note: "How many products a company has for each one in USDA's file, which is voluntary. Small companies there have 6 on average. FDA's example of a small company has 10 (fop). FDA's count of products on the market is about twice the file's."}
+  # Census counts a company as a food maker only if it has a plant. Others own a brand and hire someone else to make it.
+  brands_without_plant: {small: 0.24, lower_medium: 0.33, source: ppp, grade: C, note: "Companies to add for each food maker with employees. Among small brand owners matched to one federal loan, 124 food wholesalers for 515 makers under $1M, and 270 for 815 from $1M to $10M. Brand owners filed under other industries are left out, because many of those matches are wrong. So are companies with no employees."}
+  products_per_listed: {low: 1.5, value: 2.5, high: 3.3, source: model, grade: D, note: "How many products a company has for each one posted to USDA's file since 2023. Companies under $1M have 3 of those on average and list 7.9 going back to 2019. About 6 would still be sold if 9% leave the market each year. FDA's example of a small company has 10 (fop). The low end is RTI's 4.3 products for each company under $1M in the stores it covers (rcm2015)."}
   sales_spread: {low: 1.1, value: 1.4, high: 1.7, source: hrw2016, grade: C, note: "Spread of sales among one company's products, as a log standard deviation. Table 4 of hrw2016 gives 1.29 for firms with 2 to 5 products and 1.56 with 11 to 20."}

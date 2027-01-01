@@ -42,25 +42,27 @@ def size_factor(role: str, size: str) -> float:
     return values[size]
 
 
-def deadline_multiplier(months: int, size: str) -> float:
+def deadline_multiplier(months: int, size: str, share: float | np.ndarray = 1.0) -> float | np.ndarray:
+    """How much more a recipe change costs with `months` to do it. `share` is how much of RTI's extra cost to charge."""
     p = load()["reformulation"]["short_deadline"]
-    return float(np.interp(months, p["months"], p["values"]["medium" if size == "lower_medium" else size]))
+    full = float(np.interp(months, p["months"], p["values"]["medium" if size == "lower_medium" else size]))
+    return 1 + share * (full - 1)
 
 
 def reformulation_cost(role: str, months: int, dollar_year: int, category: str | None = None,
-                       size: str | None = None) -> float:
+                       size: str | None = None, deadline_share: float | np.ndarray = 1.0) -> float | np.ndarray:
     """Central one-time cost per formula. With no size, the average over RTI's three firm sizes."""
     p = load()["reformulation"]
     if role not in p["role_factor"]["values"]:
         raise ValueError(f"Unknown ingredient role {role!r}; expected one of {ROLES}")
     if size is None:
-        return sum(share * reformulation_cost(role, months, dollar_year, category, k)
+        return sum(share * reformulation_cost(role, months, dollar_year, category, k, deadline_share)
                    for k, share in size_shares().items())
     cost = inflate(p["blended_cost"]["value"], p["blended_cost"]["dollar_year"], dollar_year)
     cost *= p["role_factor"]["values"][role]
     if category is not None:
         cost *= category_index(category)
-    return cost * size_factor(role, size) * deadline_multiplier(months, size)
+    return cost * size_factor(role, size) * deadline_multiplier(months, size, deadline_share)
 
 
 def uncoordinated_share(months: int, private_label: bool, cycle: bool = False) -> float:

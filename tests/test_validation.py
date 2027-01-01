@@ -101,6 +101,33 @@ def test_step_costs_against_reported_costs(built, source):
         assert low < reported < high
 
 
+def test_major_change_against_outside_figures(built):
+    """Outside figures for a major change, in 2025 US dollars. None was used to set the major-change hours or prices,
+    except that the Australian study informed the time spent deciding. It is below the model, and the industry's are above."""
+    medium, large = (sum(built.cost("major", size).values()) for size in ("medium", "large"))
+    study = 142_920 / 1.195 * 122.362 / 81.943  # A$ in 2007, at that year's exchange rate, then US prices
+    snacks = [x * 122.362 / 93.227 for x in (500_000, 700_000)]  # trade group, 2016
+    assert np.percentile(medium, 5) < study < np.median(medium)
+    assert 250_000 < np.median(medium) < np.median(large) < 1_000_000  # school food manufacturer, 2026
+    assert np.median(medium) < snacks[0] < snacks[1] < np.percentile(large, 95)
+
+
+def test_major_change_covers_about_two_shifts_on_the_line():
+    """Two 8-hour shifts, 2025 dollars, from Census plant data (scripts/line_hour.py).
+
+    Low: only materials are lost, at the smaller plants a company of that size runs. High: the margin too, at the bigger ones.
+    """
+    shift = {"medium": (2_960, 19_464), "large": (12_236, 47_692)}
+    for size, (low, high) in shift.items():
+        bought = steps.table("major", size, redo=False).set_index("step").loc["plant", "bought"]
+        assert 2 * low < bought < 2 * high + 15_000  # up to $15,000 for a pilot run
+
+
+def test_extra_rounds_match_dropped_projects():
+    """Belgian food, drink and tobacco companies dropped 14% of innovation projects and finished 57% (2010 to 2014)."""
+    assert load()["steps"]["redo"]["value"] == pytest.approx(0.14 / 0.57, abs=0.01)
+
+
 def test_step_costs_split_like_the_uk_survey(built):
     """A 2026 UK survey: indirect costs, mainly staff time, are "around half the total cost"."""
     table = steps.table("minor_functional")

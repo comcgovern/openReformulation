@@ -270,6 +270,28 @@ def test_rushing_everything_matches_a_12_month_deadline_per_recipe():
     assert rushed == pytest.approx(short)
 
 
+def test_share_of_the_deadline_cost():
+    dyes = load_policy("hr5027_food_dyes")  # 24 months, which RTI calls short only for large companies
+    none, full, twice = (estimate(dyes.with_(deadline_cost_share=s)).draws["total"].median() for s in (0, 1, 2))
+    assert none < full < twice
+    drawn = estimate(dyes).draws["total"]
+    assert none < drawn.median() < full  # by default, somewhere between none and all of it
+    year = dyes.with_(compliance_months=12)
+    wide, narrow = (np.log(estimate(q).draws["total"]).std() for q in (year, year.with_(deadline_cost_share=0.5)))
+    assert wide > narrow
+    a, b = (estimate(dyes.with_(deadline_cost_share=s), method="fda").draws["total"] for s in (0, 1))
+    assert (a == b).all()
+    assert costs.deadline_multiplier(12, "medium", 0) == 1 and costs.deadline_multiplier(12, "medium", 0.5) == 1.625
+    with pytest.raises(ValueError):
+        dyes.with_(deadline_cost_share=-0.1)
+
+
+def test_only_short_deadlines_show_the_deadline_cases(dyes):
+    label = "Short deadlines add no cost"
+    assert label in set(sensitivity(dyes)["case"])
+    assert label not in set(sensitivity(dyes.with_(compliance_months=36))["case"])
+
+
 def test_rushed_share_leaves_fdas_method_and_short_deadlines_alone():
     dyes = load_policy("hr5027_food_dyes")
     for policy, method in ((dyes, "fda"), (dyes.with_(compliance_months=12), "expanded")):
@@ -561,6 +583,18 @@ def test_two_laws_cost_less_together_than_apart():
     assert same.loc["Both together", "median"] == pytest.approx(same.loc["First law alone", "median"])
 
 
+def test_three_laws_and_two_deadlines():
+    dyes, sodium, oils = (load_policy(n) for n in ("hr5027_food_dyes", "sodium_targets_2024", "hr10913_preservatives"))
+    two = overlap(dyes, sodium)["median"]
+    three = overlap(dyes, sodium, more=(oils,))
+    assert list(three["case"]) == ["First law alone", "Second law alone", "Third law alone", "All together"]
+    assert two.iloc[-1] < three["median"].iloc[-1] < three["median"][:-1].sum()
+    later = overlap(dyes, sodium, more=(oils,), deadline="later")["median"]
+    assert later.iloc[-1] < three["median"].iloc[-1]
+    with pytest.raises(ValueError):
+        overlap(dyes, sodium, deadline="never")
+
+
 def test_overlap_needs_two_national_laws():
     with pytest.raises(ValueError):
         overlap(load_policy("hr5027_food_dyes"), load_policy("wv_hb2354"))
@@ -614,10 +648,28 @@ def test_profit_won_by_rivals_is_left_out_of_the_total(dyes):
     # What companies do depends on their own loss, so only the accounting changes.
     assert result.counts == all_lost.counts
     assert np.allclose(d["total"] + d["won_by_rivals"], all_lost.draws["total"])
+    # Few products go, so the share lost barely rises above the one drawn for a single product.
     p, share = load()["exit"]["lost_to_industry"], d["lost_products"] / (d["lost_products"] + d["won_by_rivals"])
-    assert p["low"] <= share.min() and share.max() <= p["high"]
+    assert p["low"] <= share.min() and share.max() <= 1.05 * p["high"]
     assert result.by_group["won_by_rivals"].sum() > 0
     assert (estimate(dyes, method="fda").draws["won_by_rivals"] == 0).all()
+
+
+def test_industry_loses_more_when_most_of_a_food_goes():
+    sodium = load_policy("sodium_targets_2024")
+
+    def share(policy, **options):
+        d = estimate(policy, draws=1000, **options).draws
+        return np.median(d["lost_products"] / (d["lost_products"] + d["won_by_rivals"]))
+
+    off = {"without": ("fewer_rivals",)}
+    mild, tight = scale_limits(sodium, 1.2), scale_limits(sodium, 0.6)
+    assert share(mild) == pytest.approx(share(mild, **off), rel=0.01)
+    assert share(tight, **off) < 0.9 * share(tight) < 0.9
+    # It only moves profit between the industry and competitors; what companies do is unchanged.
+    a, b = estimate(tight, draws=500, **off), estimate(tight, draws=500)
+    assert a.counts == b.counts
+    assert np.allclose(a.draws["total"] + a.draws["won_by_rivals"], b.draws["total"] + b.draws["won_by_rivals"])
 
 
 def test_a_product_that_cannot_change_is_not_changed():

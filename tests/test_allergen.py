@@ -122,7 +122,7 @@ def test_sesame_was_added_as_often_as_seen(sesame):
     for bakery, seen in ((True, 91 / 3874), (False, 15 / 19087)):
         some = {c: v for c, v in sesame.allergen["products"].items() if (c == "Bakery") == bakery}
         beside = sum(n[c] * v["beside"] for c, v in some.items())
-        assert estimate(change(sesame, products=some)).counts["added"] / beside == pytest.approx(seen, rel=0.35)
+        assert estimate(change(sesame, products=some)).counts["added"] / beside == pytest.approx(seen, rel=0.1)
 
 
 def test_plants_needing_controls_are_plausible(sesame):
