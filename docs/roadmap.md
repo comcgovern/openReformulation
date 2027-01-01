@@ -49,6 +49,7 @@ Prices and pay come from public sources. Most of the hours do not, because no pu
 - **Find how long plant trials take.** An hour on a line is now [priced from Census data](methodology.md#lost-production), and the model's figure fits about two shifts. No study says how many shifts a recipe change needs. Doubling the cost of trials adds 4% to 10%
 - Find the 2025 FoodSouth report behind Australia's figures, and the survey behind Canada's. Neither was found online
 - **Settle whether the model uses too many staff hours.** Comments, filings and press reports were [searched](methodology.md#what-companies-reported-themselves). Most reported hours are below the model's, and the staff share of cost is probably nearer 50% than 58%. But moving cost from staff time to outside spending changes no total by more than 7%, so this matters less than the cost per product itself. Public sources look close to used up. Next: read the comments on USDA rules when the comment website's limit allows, and look for any company or university that logged both hours and spending for finished recipe changes
+- **Find what a simple change costs.** Outside figures run from a few hours of work to about $106,000, and the highest come from RTI's model. The model uses $29,000 for a medium company. [Halving it](methodology.md#small-companies-and-simple-changes) lowers the preservative and sodium totals by 6%. Next: find out how often a supplier's replacement leaves the food maker with almost no work
 - **Find what a rushed recipe change really costs.** RTI's experts say two to three times as much with a year to go. Newer evidence says perhaps no more at all. The model's range now [covers both](methodology.md#what-a-short-deadline-costs), centered halfway, which is a judgment. For a dye ban due in a year, that alone runs from $1.2B to $1.8B. Next: find the cost of the same food change done at two speeds
 
 ### 2. Some products cannot meet a limit
@@ -82,6 +83,7 @@ The model now [reports costs for four sizes of company](methodology.md#cost-by-c
 - **Find sales per product for small food companies.** This would settle the gap between FDA and Census
 - **Size more brand owners by loan records or store data.** Dyes [now use loan records](methodology.md#cost-by-company-size), and so does the count of small companies over 3% of sales. The other laws still rank companies by number of products
 - **Find what small companies pay** for labels and ingredients compared with large ones. The model uses one price for all
+- **Find a small company's full cost of a finished recipe change.** A [search](methodology.md#small-companies-and-simple-changes) found only partial figures, from almost nothing to about $13,000. The model uses $29,000 for a functional change, which may be somewhat high. Halving the cost for companies under $10 million lowers the totals tested by 2% at most, and the sodium share of small companies over 3% of sales from 1.4% to 0.9%. How much they sell matters as much or more, so that comes first
 - **Show what a longer deadline would save** small companies. An exemption by product sales can now be tested
 
 ## What is flimsy

@@ -81,7 +81,7 @@ The likely values add up to about $98,000, including the extra rounds described 
 - *Pay* is the [Bureau of Labor Statistics](https://www.bls.gov/oes/) average for each job in food manufacturing in May 2025, doubled for benefits and overhead. Doubling is FDA's convention.
 - *Recipe hours* come from prices. Oregon State charges $7,500 to $30,000 for a standard development project. The [University of Minnesota](https://fscn.cfans.umn.edu/research/pilot-plant) charges up to $111 an hour for pilot plant staff. Together those imply roughly 70 to 340 hours.
 - *Extra rounds.* Recipe work, tests and trials get 0 to 100% more work, most likely 25%, for projects that fail or start again. [Why 25%](#how-often-projects-fail).
-- *Firm size.* Costs scale by 0.3 for firms under $1 million, 0.5 up to $10 million, and 2 above $500 million. The smallest firms run no paid taste tests. Australia's figures put a large firm at 1.5 times a medium one. RTI puts it at 2.4 times.
+- *Firm size.* Costs scale by 0.3 for firms under $1 million, 0.5 up to $10 million, and 2 above $500 million. The smallest firms run no paid taste tests. Australia's figures put a large firm at 1.5 times a medium one. RTI puts it at 2.4 times. [How this compares with what small companies report](#small-companies-and-simple-changes).
 - *Records.* RTI gives a medium firm 960 hours for this step. The likely value here is 16, and the high end is 160. Even ten times the hours would raise the dye estimate by only 6%.
 - *Uncertainty.* Errors in the steps are partly linked. If one was guessed too low, the others probably were too. Treating them as unrelated would make the range too narrow.
 
@@ -243,6 +243,59 @@ So even a large error in the hours lowers the totals by 19% to 29%, which is wel
 **Limits of this search.** It was repeated more widely in January 2027. All 89 USDA notices and 330 FDA, trade and environmental notices that a Federal Register search returned for reformulation were scanned for amounts and hours. USDA's gave one reported cost, already used [above](#major-changes). A search of court opinions and filings found no company's hours for a recipe.
 
 Gaps remain. The comment website blocks automated reading of letters, so comments marked regulations.gov were read only as search excerpts, and its search limit ran out before USDA's comments could be checked. The Vermont companies' sworn statements are not free to read, so their figures come from the court's opinion. Companies commenting on a rule have a reason to report high costs. No source is an accounting of hours and spending for a set of finished recipe changes, which is what would settle this.
+
+#### Small companies and simple changes
+
+These two costs rest on the least evidence, so they were checked on their own in January 2027. A small company here sells under $1 million a year. A simple change swaps an ingredient that does little in the recipe.
+
+**Small companies.** The model's median for a functional change is $29,000 ($11,000 to $76,000), and $6,400 ($2,400 to $17,000) for an easy one. In 2025 US dollars:
+
+| Source | What it says | Against the model |
+|---|---|---|
+| A small US cookie bakery, [2017](https://www.atlasobscura.com/articles/berger-cookie-baltimore-health-regulations) | "I have spent $10,000 trying to get this worked out," after about a year of failed trials without trans fat. About $13,000 today | Low end of a functional change, but the work was not finished. Its sales are not given |
+| A small Austrian bakery, in an [EU study](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX%3A52019SC0162), 2018 | Costs "were minimal." Its supplier carried them, and "only a few man hours were needed" | Below the range |
+| [Scottish grants](https://www.fdf.org.uk/wales/fdf/news-media/press-releases/2025/scottish-food-producers-awarded-funding-to-make-their-recipes-healthier/) for companies with fewer than 250 employees, 2025 | Up to £5,000, and applicants "must provide at least 50% of the total project costs." A full grant means a project of at least $13,000 | Near the low end of a functional change |
+| [Earlier rounds](https://www.fdf.org.uk/globalassets/resources/case-studies/fdf-scotland/reformulation-case-study-compilation.pdf) of the same grants | About £1,100 to £4,200 a company on average. If the same rule applied, projects cost at least $3,000 to $11,000 | Between an easy and a functional change |
+| [UK industry survey](https://www.fdf.org.uk/fdf/resources/publications/reports/operational-realities-of-healthier-product-innovation/), 2026 | Four of the five small and mid-size companies that answered put a project below £50,000, or $66,000 | Fits, but it is a wide bracket |
+
+**Why small companies can pay less.** Canadian officials told the [EU study](https://food.ec.europa.eu/system/files/2019-04/fs_labelling-nutrition_transfats_is-study-report.pdf) that small companies tended "to copy these reformulated products rather than spending money on their own research and development." The EU also expected many to switch by "accepting alternative ingredients developed by their suppliers." The US bakery's problem ended the same way: its [fudge supplier](https://www.overlawyered.com/2017/11/baltimore-cookie-drama-two-acts/) had already replaced the fat. Against that, the head of Canada's baking association said small companies' costs "were not out of line with those of larger producers."
+
+**Simple changes.** The model's median for a medium company is $29,000 ($12,000 to $61,000):
+
+| Source | What it says | Independent of RTI? |
+|---|---|---|
+| [FDA on trans fat](https://www.fda.gov/media/170845/download), 2023 | About $50,000 for "a relatively simple ingredient substitution," before updating for inflation | No, from RTI's model |
+| [FDA on brominated vegetable oil](https://www.fda.gov/media/179832/download), 2024 | About $106,000, though replacements "have been in place for decades" | No, from RTI's model |
+| [Canada's supplemented food proposal](https://gazette.gc.ca/rp-pr/p1/2021/2021-06-26/html/reg3-eng.html), 2021, for products over its new maximum levels | C$75,000 to C$100,000 a product, or about $68,000 to $91,000 | Yes. Companies' own estimates |
+| [Packaging vendor's guide](https://perishly.com/blog/clean-label-compliance-fda-synthetic-dye-bans/), 2026 | $5,000 to $25,000 to swap a color, as 30% to 50% of the total. $3,000 to $15,000 more for shelf-life tests | Yes, but no method is given |
+| Australian sports foods, 2020, [above](#what-companies-reported-themselves) | 16 hours, or about A$1,400 of staff time | Yes, but staff time only |
+
+The model sits inside this spread, below FDA and Canada and above the Australian figure.
+
+**What this means for the model.** Nothing was changed. The small-company cost may be somewhat high, perhaps by up to half, but each source that suggests so leaves something out. The bakery had not finished, the grants give a minimum, and the Austrian bakery's supplier paid. The evidence on simple changes points both ways.
+
+It would also matter little for most results:
+
+| Case | Now | Companies under $10M pay half | Easy changes cost half | Easy changes cost double | Easy changes cost nothing |
+|---|---|---|---|---|---|
+| Dye ban | $1.20B | $1.19B | same | same | same |
+| Preservative ban | $498M | $494M | $468M | $548M | $432M |
+| Nitrite ban, any source | $1.52B | $1.50B | same | same | same |
+| 2026 school meals proposal | $233M | $231M | same | same | same |
+| Sodium targets | $1.49B | $1.46B | $1.40B | $1.63B | $1.30B |
+
+The dye, nitrite and school cases have no easy changes in them. The last column is a limit on what supplier-made replacements could save. It applies most to the preservative ban, where over a third of affected products hold the preservative only inside another ingredient.
+
+Small companies' own results move more. This is the share of all small companies that would pay [over 3% of sales](#how-many-small-companies-would-pay-more-than-3-of-sales):
+
+| Case | Now | Half the cost | 1.6 to 2 times the cost |
+|---|---|---|---|
+| Dye ban | 2.0% | 1.7% | 2.1% |
+| Sodium targets | 1.4% | 0.9% | 2.0% |
+
+How much these companies sell matters as much or more. Halving their sales takes the sodium figure from 1.4% to 2.3%.
+
+**Limits.** No source gives a finished project's full cost at a company known to sell under $1 million. The two bakeries are single cases, and the US one is what its owner told a reporter. News, grant programs, government analyses in the US, Canada, the UK, the EU and Australia, and medical journals were searched. The journals gave four papers on small food makers, none with a cost. State hearing records were searched only through a general web search.
 
 #### Lost production
 
