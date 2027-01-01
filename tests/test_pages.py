@@ -38,3 +38,12 @@ def test_build_pages_creates_complete_bundle(tmp_path):
     assert "reformcost/data/fdc_nutrients.csv.gz" in names
     assert "reformcost/policies/hr5027_food_dyes.yaml" in names
     assert not any("__pycache__" in n or n.endswith(".pyc") for n in names)
+
+
+def test_toml_fallback_matches_tomllib(monkeypatch):
+    builder = _load_builder()
+    expected = builder._streamlit_config()
+    monkeypatch.setattr(builder, "tomllib", None)
+    assert builder._streamlit_config() == expected
+    assert expected["theme.light.primaryColor"].startswith("#")
+

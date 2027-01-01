@@ -33,6 +33,22 @@ def _flatten_toml(data: dict, prefix: str = "") -> dict:
     return out
 
 
+def _strip_toml_comment(line: str) -> str:
+    in_quotes = False
+    escaped = False
+    for i, ch in enumerate(line):
+        if escaped:
+            escaped = False
+            continue
+        if ch == "\\" and in_quotes:
+            escaped = True
+        elif ch == '"':
+            in_quotes = not in_quotes
+        elif ch == "#" and not in_quotes:
+            return line[:i].strip()
+    return line.strip()
+
+
 def _streamlit_config() -> dict:
     path = ROOT / ".streamlit" / "config.toml"
     if not path.exists():
@@ -44,7 +60,7 @@ def _streamlit_config() -> dict:
     out: dict = {}
     section = ""
     for raw in text.splitlines():
-        line = raw.split("#", 1)[0].strip()
+        line = _strip_toml_comment(raw)
         if not line:
             continue
         if line.startswith("[") and line.endswith("]"):

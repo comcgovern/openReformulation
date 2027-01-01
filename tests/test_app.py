@@ -243,7 +243,9 @@ def test_discount_rate_selection():
     app.run()
     assert not app.exception and said(app, "a year at 2%")
 
-    find(app.sidebar.multiselect, "Annualized discount rates").set_value([0.02, 0.03, 0.07]).run()
+    find(app.sidebar.multiselect, "Annualized discount rates").set_value([0.02, 0.03, 0.07])
+    app.session_state["tab"] = "Cost to society"  # older versions of AppTest reset the open tab between runs
+    app.run()
     assert not app.exception and said(app, "Other selected discount rates:")
 
     # Clearing all rates falls back cleanly without error.
