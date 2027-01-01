@@ -32,7 +32,7 @@ Cost to industry, 2025 dollars. Brackets show the 5th to 95th percentile. These 
 | 2024 school meals rule, added sugars limits on yogurt and flavored milk | $12M ($6M to $24M) | own count | $9M ($3M to $19M) | $234M ($137M to $374M) |
 | USDA's December 2026 [school meals proposal](docs/methodology.md#testing-the-model-on-school-meals): sugar, whole grain, fried food and snack limits | $233M ($117M to $447M) | own count | $101M ($32M to $195M) | $3.9B ($2.4B to $5.7B) |
 | West Virginia's dye ban, if it takes effect | $19M ($8M to $40M) | already used | $2M ($0M to $7M) | $10.1B ($6.2B to $15.0B) |
-| *Theoretical:* a front-of-package label on [ultra-processed foods](docs/methodology.md#front-of-package-labels) | $2.5B ($1.5B to $4.5B) | $4.1B ($2.7B to $6.6B) | $0.9B ($0B to $3.3B) | $1.5B ($1.0B to $2.2B) |
+| *Theoretical:* a front-of-package label on [ultra-processed foods](docs/methodology.md#front-of-package-labels) | $2.5B ($1.5B to $4.4B) | $4.1B ($2.7B to $6.5B) | $0.8B ($0B to $3.2B) | $1.5B ($1.0B to $2.2B) |
 | H.R. 9048, proposed: [gluten grains as a major allergen](docs/methodology.md#testing-the-model-on-allergens) | $155M ($102M to $225M) | $299M ($196M to $438M) | $9M ($4M to $17M) | $177M ($113M to $260M) |
 | The same, if labels on wheat products had to change too | $418M ($266M to $625M) | $787M ($497M to $1,190M) | $9M ($4M to $17M) | $492M ($306M to $740M) |
 | Sesame as a major allergen, in force since 2023, looking back | $55M ($36M to $80M) | $101M ($66M to $147M) | $13M ($7M to $25M) | $48M ($31M to $69M) |
@@ -96,7 +96,7 @@ For scale, products with these dyes had about $57.8 billion in US retail sales i
 
 **Tested against Canada's front-of-package symbol, the model looks right on recipes and less sure on labels.** Canada's government assumed 20% of affected products would be reformulated. The model says about 1%, and surveys up to 2025 found little change. The model puts the cost at $0.2B, against the government's $1.9B in US dollars. If every company left its labels to the last year, as the government expected, the model says $0.4B. No one has published what companies actually paid. [Details](docs/methodology.md#testing-the-model-on-canada)
 
-**Small changes in a limit can matter a lot.** If FDA's sodium limits were 20% lower, the one-time cost would be about three times as high, at $4.5B. Nearly half of that is profit the industry loses on dropped products, including the 16% or so that [could not comply](docs/methodology.md#products-that-cannot-meet-a-limit) at any price. Another $5.1B in profit would move to competitors and is not in the total. How many products could comply is uncertain.
+**Small changes in a limit can matter a lot.** If FDA's sodium limits were 20% lower, the one-time cost would be about three times as high, at $4.7B. Nearly half of that is profit the industry loses on dropped products, including the 16% or so that [could not comply](docs/methodology.md#products-that-cannot-meet-a-limit) at any price. Another $5.0B in profit would move to competitors and is not in the total. How many products could comply is uncertain.
 
 The 2024 school meals estimate rests on judgments about how many processors and products are affected. Treat it as an order of magnitude. It is lower under the expanded method because many products sell too little to schools to justify the change. [Methodology](docs/methodology.md#rules-that-cover-only-part-of-a-market) explains the break-even test.
 
@@ -167,6 +167,12 @@ A state law, or a law that allows a warning:
 ```python
 policy = load_policy("hr5027_food_dyes").with_(market_share=0.09)                  # a state with 9% of US sales
 policy = load_policy("hr5027_food_dyes").with_(label_sales_loss=(0.0, 0.1, 0.26))  # share of sales a warning costs
+```
+
+What a national law adds when some states already have the same rule:
+
+```
+reformcost hr5027_food_dyes --states "West Virginia, Texas"
 ```
 
 A new major allergen. `relabel` is the share of products that need a new label, and `beside` the share made by a company that uses the allergen in the same kind of food:

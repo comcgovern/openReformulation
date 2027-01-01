@@ -24,6 +24,7 @@ ADJUSTMENTS = {
     "maker_mix": "which sizes of company make the affected products",
     "product_exit": "dropping products not worth fixing",
     "rivals": "competitors winning a dropped product's sales",
+    "fewer_rivals": "fewer rivals left to buy from when much of a food goes",
     "technical_limits": "products that no recipe change can bring into line",
     "turnover": "products due to be retired anyway",
     "routine": "recipe changes already planned",
@@ -610,6 +611,8 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
     by_cut = {}
     if policy.limits and not policy.substances:
         by_cut = products.yearly_cost_shares(policy.active_limits)
+    elif policy.definition:
+        by_cut = products.label_yearly_shares(policy.definition)
 
     def ongoing_share(category: str, role: str, own: tuple[float, float, float] | None) -> np.ndarray:
         if method != "expanded":
@@ -768,6 +771,21 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
                              "breakeven": breakeven, "saveable": saveable, "cannot": np.zeros(draws) if can_change else upcs,
                              "taken": taken, "sold": sold, "by_size": by_size, "on_market": on_market,
                              "offer": offer, "can_change": can_change})
+
+    if {"rivals", "fewer_rivals", "product_exit"} <= active and not policy.product_groups:
+        # The more of a food leaves, the fewer rivals are left to win its sales. If a share `first` of the sales of
+        # one dropped product is lost to the industry, then a share first / (1 - gone * (1 - first)) is lost when a
+        # share `gone` of the food's sales leaves. This follows from a logit model of what shoppers choose.
+        for category in {part["group"] for part in parts}:
+            same = [part for part in parts if part["group"] == category]
+            whole = costs.sales_per_upc(category, dollar_year) * costs.products_on_market(policy.covers_meat)[category] * policy.market_size
+            gone = np.minimum(sum(part["dropped_sales"] for part in same) / whole, 1.0)
+            lost_now = everywhere / (1 - gone * (1 - everywhere))
+            for part in same:
+                for row in (part, *part["by_size"].values()):
+                    both = row["lost_products"] + row["won_by_rivals"]
+                    row["total"] = row["total"] + both * lost_now - row["lost_products"]
+                    row["lost_products"], row["won_by_rivals"] = both * lost_now, both * (1 - lost_now)
 
     check = np.zeros(draws)
     if policy.check_every_product:

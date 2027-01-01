@@ -148,3 +148,16 @@ def test_sensitivity_covers_readings_and_sales_effect(upf):
 def test_bad_label_policies_rejected(bad):
     with pytest.raises(ValueError):
         Policy(**{"name": "x", "compliance_months": 24, "ingredient_role": "major"} | bad)
+
+
+def test_escaping_a_label_pays_for_what_comes_out():
+    sugar_counts = products.label_yearly_shares("as_written")
+    sugar_off = products.label_yearly_shares("additives")
+    flat = load()["ongoing"]["cost_share"]["value"]
+    candy = ("Confectionary/Dessert/Sweeteners and Sugars", "major")
+    assert sugar_counts[candy][1] > 0.1 > sugar_off[candy][1]
+    # With sugar off the list, only the flat share is left. Never both for the same sugar.
+    assert all(v[1] == pytest.approx(flat[role]) for (_, role), v in sugar_off.items())
+    assert sugar_counts[("Beverages", "minor_functional")][1] == pytest.approx(flat["minor_functional"])
+    assert all(low <= mid <= high for low, mid, high in sugar_counts.values())
+    assert products.label_yearly_shares("every_product") == {}

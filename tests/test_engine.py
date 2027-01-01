@@ -636,10 +636,28 @@ def test_profit_won_by_rivals_is_left_out_of_the_total(dyes):
     # What companies do depends on their own loss, so only the accounting changes.
     assert result.counts == all_lost.counts
     assert np.allclose(d["total"] + d["won_by_rivals"], all_lost.draws["total"])
+    # Few products go, so the share lost barely rises above the one drawn for a single product.
     p, share = load()["exit"]["lost_to_industry"], d["lost_products"] / (d["lost_products"] + d["won_by_rivals"])
-    assert p["low"] <= share.min() and share.max() <= p["high"]
+    assert p["low"] <= share.min() and share.max() <= 1.05 * p["high"]
     assert result.by_group["won_by_rivals"].sum() > 0
     assert (estimate(dyes, method="fda").draws["won_by_rivals"] == 0).all()
+
+
+def test_industry_loses_more_when_most_of_a_food_goes():
+    sodium = load_policy("sodium_targets_2024")
+
+    def share(policy, **options):
+        d = estimate(policy, draws=1000, **options).draws
+        return np.median(d["lost_products"] / (d["lost_products"] + d["won_by_rivals"]))
+
+    off = {"without": ("fewer_rivals",)}
+    mild, tight = scale_limits(sodium, 1.2), scale_limits(sodium, 0.6)
+    assert share(mild) == pytest.approx(share(mild, **off), rel=0.01)
+    assert share(tight, **off) < 0.9 * share(tight) < 0.9
+    # It only moves profit between the industry and competitors; what companies do is unchanged.
+    a, b = estimate(tight, draws=500, **off), estimate(tight, draws=500)
+    assert a.counts == b.counts
+    assert np.allclose(a.draws["total"] + a.draws["won_by_rivals"], b.draws["total"] + b.draws["won_by_rivals"])
 
 
 def test_a_product_that_cannot_change_is_not_changed():

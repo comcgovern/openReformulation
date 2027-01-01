@@ -11,7 +11,7 @@ Last reviewed December 2026. Items marked **tested** were checked with data or a
 - **Tests run automatically** on GitHub for every change
 - **Nutrient limits** matched to foods by product name, with total sugars, average targets and exemptions. [How](methodology.md#nutrient-limits)
 - **More ways to respond:** separate versions, warnings, and sales kept after dropping a product. [How](methodology.md#what-companies-can-do)
-- **State laws,** with West Virginia's dye ban as the test case
+- **State laws,** with West Virginia's dye ban as the test case. You can also pick states that already have a rule, to see [what a national one adds](methodology.md#counting-state-laws-before-a-national-one)
 - **Recipe changes already planned** measured from USDA's product history. The effect is small. [How](methodology.md#recipe-changes-already-planned)
 - **Overlapping laws** and **versions of a rule** can be compared in the app. [How](methodology.md#overlapping-laws)
 - **Sugar and fat** now have yearly costs built from ingredient prices, as sodium did. [How](methodology.md#yearly-costs)
@@ -36,7 +36,7 @@ Last reviewed December 2026. Items marked **tested** were checked with data or a
 | 1 | [Get the hours checked](#1-the-core-cost-is-still-a-judgment) | Doubling them raises the dye estimate by 23% | **People** who have run reformulation projects |
 | 2 | [Refine which products cannot comply](#2-some-products-cannot-meet-a-limit) | At tight limits, it sets most of the total | Evidence on fat, food safety and what shoppers buy instead |
 | 3 | [Firm up yearly costs](#3-yearly-costs-rest-on-thin-evidence) | For dyes, they add up to more than the one-time cost | Public prices |
-| 4 | [Put state laws in the baseline](#4-state-laws-are-not-in-the-baseline) | Counting them would lower the cost of a federal ban | **A choice** about laws that are in court |
+| 4 | [Keep state laws current](#4-state-laws-are-an-option) | Counting them would lower the cost of a federal ban | Court rulings expected in 2027 |
 | 5 | [Firm up costs for small companies](#5-costs-for-small-companies-are-uncertain) | Agencies need them for small business analysis | Public data on what small food companies make and sell |
 
 ### 1. The core cost is still a judgment
@@ -54,27 +54,32 @@ Prices and pay come from public sources. Most of the hours do not, because no pu
 
 ### 2. Some products cannot meet a limit
 
-The model now [estimates how many](methodology.md#products-that-cannot-meet-a-limit), from how many similar products meet the limit today and what happened in Chile, Mexico, South Africa and the UK. FDA's draft sodium limits stay mostly within reach. Profit that competitors win is now left out of the total and shown separately. Tighter ones cost much more. What is left:
+The model now [estimates how many](methodology.md#products-that-cannot-meet-a-limit), from how many similar products meet the limit today and what happened in Chile, Mexico, South Africa and the UK. FDA's draft sodium limits stay mostly within reach. Tighter ones cost much more. Profit that competitors win is left out of the total and shown separately. The industry's share of lost profit now rises as more of a food leaves. [How](methodology.md#profit-that-competitors-win) Public sources on these points look used up. What is left:
 
-- **Find what shoppers do when a law removes products.** The split between competitors and the industry comes from studies of empty shelves. A Dutch study of a store that cut its range suggests less is lost when most rivals stay. The share should also rise when most of a food goes. For sodium limits 20% below FDA's draft, it moves the estimate from $2.9B to $6.3B
+- **Find what shoppers do when a law removes products.** The split between competitors and the industry comes from studies of empty shelves, and price studies agree with the center. Neither is about a law. For sodium limits 20% below FDA's draft, it moves the estimate from $3.0B to $6.5B
 - **Test the multiple on more strict laws.** Only South Africa's ban on sale and the UK's tax gave a strong reason to change. The rule misses by 29 points on a typical food, barely better than a flat share. A study that follows the same products over time would help
-- Find how far saturated fat can fall. Chile gives little to go on
-- **Find how many cured meats could be made safely without nitrite.** The model uses judgments. Going from none to half moves the one-time cost of a full ban from $1.1B to $2.8B. In France, 14% of newer dry sausages and 29% of newer cooked hams list no added nitrite
-- Find safe minimums for salt by food
-- Use the same rule for front-of-package labels, which now rule out a recipe change only where fewer than 1 in 20 products avoid the label
+- **Find how far saturated fat can fall, product by product.** Averages fell 19% to 30% in cookies in four European countries, and hardly at all in most foods
+- **Find how many cured meats could be made safely without nitrite.** The model uses judgments. Going from none to half moves the one-time cost of a full ban from $1.1B to $2.8B. In France, 14% of newer dry sausages and 29% of newer cooked hams list no added nitrite. Safety studies were found for single recipes only
+
+**Closed.** No table of safe salt minimums exists: the UK's expert committee says each food must be judged separately. Using this rule for front-of-package labels was tested. It lowers the ultra-processed label from $2.5B to as little as $2.2B, and was not adopted
 
 ### 3. Yearly costs rest on thin evidence
 
-- **Find what synthetic dye costs food makers.** Two rival suppliers now agree that natural colors cost about 10 times as much. What they are multiplied by is less certain
-- **Find a measurement for sugar outside cereal.** The center now follows [Chile's cereal makers](methodology.md#yearly-costs), and US census data give a similar figure. No measured cost was found for baked goods, candy or yogurt
-- **Find the price of a commercial firm fat** that is low in saturated fat. The model uses oil set with wax, which works in the lab. Lower yields from low-fat cheese are not counted either
-- **Extend this to labels.** Companies that change recipes to escape a label still get a flat share
-- **Find what equipment costs.** No public figure was found in federal analyses, a UK industry survey or RTI's reports
-- **Check the allowance for flavor and shelf life** in low-sodium foods, which is judgment and larger than the cost of the substitute
+Recipes changed to escape a label now [pay for the sugar, salt or fat they take out](methodology.md#yearly-costs). Public prices have been searched twice. What is left needs data that companies or suppliers hold:
 
-### 4. State laws are not in the baseline
+- **What synthetic dye costs food makers.** Two rival suppliers agree that natural colors cost about 10 times as much. What they are multiplied by is less certain
+- **A measured cost for cutting sugar outside cereal.** The center follows Chile's cereal makers. Market prices for two sugar replacements fall on either side of it
+- **The price of a commercial firm fat** that is low in saturated fat. The model uses oil set with wax, which works in the lab. Only contradictory buying guides were found. Lower yields from low-fat cheese are not counted either
+- **What equipment costs.** No public figure was found in federal analyses, a UK industry survey, RTI's reports or the trade press. You can add your own in the app
+- **The allowance for flavor and shelf life** in low-sodium foods, which is judgment and larger than the cost of the substitute
 
-The model can estimate a state law on its own. It does not subtract state laws from the cost of a federal one. Doing that means deciding which laws to count. West Virginia's is on hold, and others are being challenged or delayed.
+### 4. State laws are an option
+
+You can now [pick states](methodology.md#counting-state-laws-before-a-national-one) that already have a rule. None is picked at the start, because no statewide limit on the main dyes is clearly in force. What is left:
+
+- **Recheck the status** when two appeals courts rule on West Virginia's ban and the Texas warning. Both were argued in December 2026
+- **Let states have different lists and dates.** The option treats each state as having the national rule
+- **Find how many products really leave a small state.** Vermont's 2016 label law suggests fewer than the model expects
 
 ### 5. Costs for small companies are uncertain
 
@@ -97,10 +102,10 @@ The model now [reports costs for four sizes of company](methodology.md#cost-by-c
 | Cured meat sold to restaurants | [Sales are pieced together](methodology.md#restaurants-and-store-delis), from $5B to $11B. The number of products is a judgment, from 2,200 to 8,800 | A distributor's or trade group's count of products |
 | Yearly cost of curing without nitrite | Pieced together from a few prices. From 3% to 18% of sales. At 6% or 12.5% for cured meat, a full ban costs $1.3B or $2.5B a year | Bulk prices for celery powder and other replacements, and how much more food is thrown out |
 | Sales per product, for laws without their own store data | Typical error of about 40% for eight ingredients. How much store data miss is a guess: 15%, from 0% to 33% | Store sales for more ingredients |
-| How companies respond to state laws | Depends on the cost of a separate version, which is a judgment | Accounts from companies that sell state versions |
+| How companies respond to state laws | Depends on the cost of a separate version, which is a judgment. [Vermont's label law](methodology.md#what-companies-can-do) suggests fewer products leave, and more change nationwide. West Virginia's ban costs $19M here, but would cost $1.2B if every company treated it as national | Counts of products pulled from a state after a ban |
 | Sales kept after dropping a product | From peanut butter. Moves the dye estimate by 16% to 19% either way | The same study for other foods |
-| Profit that competitors win | From studies of empty shelves. Moves the dye estimate by about 10% either way, and tight limits far more | Sales after a product was banned or recalled |
-| Sales lost to an ultra-processed label | No study of real sales. Moves the one-time cost from $2.1B to $3.9B | A study of real purchases |
+| Profit that competitors win | From studies of empty shelves, and price studies agree. Moves the dye estimate by about 10% either way, and tight limits far more | Sales after a product was banned or recalled |
+| Sales lost to an ultra-processed label | No study of real sales. Moves the one-time cost from $2.1B to $3.8B | A study of real purchases |
 | Which foods could avoid that label | A rule of thumb: at least 1 in 20 products does today | Food science evidence by food |
 | School products | For milk, fries, chips and frozen desserts, mostly judgments. Sales by food are from 2009-10, scaled up by all school food service spending | Published district bids and state contracts, or a newer USDA purchase study |
 | What replaces fried school foods, and who sells it | Partly checked. In New York City's purchase records, 5% of roasted and grilled chicken came from the makers of its breaded chicken. If companies kept 25% of sales, the proposal would cost $245M once. At 80%, $191M | Records from a district that stopped buying breaded foods, or from several more cities |
@@ -139,7 +144,7 @@ The reported ranges cover some of these, but not the kind of change, the count o
 - **Other responses.** Smaller servings, or paying a tax or fee.
 - **Unintended swaps.** Flag likely replacements, such as sweeteners for sugar or saturated fat for trans fat.
 - **Break-even output.** Show how large the cost or benefit would have to be to change the conclusion.
-- **When a state rule becomes a national one.** The model has each company decide alone. Add large stores that refuse products they cannot sell everywhere.
+- **When a state rule becomes a national one.** The app now shows how this changes as more states join. The model still has each company decide alone. Add large stores that refuse products they cannot sell everywhere.
 - **Outside review.** Invite food scientists and economists to challenge the assumptions in public, on the repository.
 
 ## Next test cases
