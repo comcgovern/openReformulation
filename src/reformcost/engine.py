@@ -64,7 +64,7 @@ class Policy:
     substances: tuple[str, ...] = ()
     already_banned: tuple[str, ...] = ()
     # Limits on a nutrient, counted from USDA label data. Each is a dict with `nutrient`
-    # (sodium_mg, added_sugars_g or saturated_fat_g), `per` (serving, 100g or 100kcal) and
+    # (sodium_mg, added_sugars_g, total_sugars_g or saturated_fat_g), `per` (serving, 100g or 100kcal) and
     # either `max`, optionally with `foods` (USDA or model categories), or `max_by_food`.
     # `exempt` lists foods the limit leaves out.
     # `max_by_food` can come with `mean_by_food`, targets for the average of each food. They
@@ -216,7 +216,7 @@ class Policy:
         if self.role_mix is not None:
             if not self.substances or self.limits:
                 raise ValueError("role_mix is only for ingredient bans without limits")
-            if set(self.role_mix) - set(costs.ROLES) or min(self.role_mix.values()) < 0 or abs(sum(self.role_mix.values()) - 1) > 1e-6:
+            if set(self.role_mix) - set(costs.ROLES) or min(self.role_mix.values(), default=0) < 0 or abs(sum(self.role_mix.values()) - 1) > 1e-6:
                 raise ValueError(f"role_mix needs shares of {costs.ROLES} that add up to 1")
 
     @property
@@ -368,7 +368,7 @@ def load_policy(name_or_path: str | Path) -> Policy:
     raw = yaml.safe_load(text)
     for key in ("substances", "already_banned", "limits", "product_groups", "sources", "notes"):
         raw[key] = tuple(raw.get(key) or ())
-    for key in ("count_adjustment", "ongoing_cost_share", "label_sales_loss"):
+    for key in ("count_adjustment", "ongoing_cost_share", "label_sales_loss", "late_label_share"):
         if raw.get(key):
             raw[key] = tuple(raw[key])
     return Policy(**raw)
@@ -791,8 +791,9 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
             same = [part for part in parts if part["group"] == category]
             # All sales of the food, worked out the same way as sales of the affected products.
             relative = costs.relative_sales(on_market, link)
-            in_food, in_group = (sum(makers.get(k, 0) * relative[k] for k in relative) / sum(makers.values())
-                                 for makers in (products.market_by_maker()[category], products.sales_group_makers(category)))
+            in_food, in_group = (sum((makers.get(k, 0) + (makers.get("lower_medium", 0) if k == "medium" and "lower_medium" not in relative else 0))
+                                     * relative[k] for k in relative) / sum(makers.values())
+                                 for makers in (products.market_by_maker(policy.covers_meat)[category], products.sales_group_makers(category)))
             whole = (costs.sales_per_upc(category, dollar_year) * (in_food / in_group if "maker_mix" in active else 1.0) * all_foods_gap
                      * costs.products_on_market(policy.covers_meat)[category] * policy.market_size)
             gone = np.minimum(sum(part["dropped_sales"] for part in same) / whole, 1.0)
@@ -951,7 +952,7 @@ def sensitivity(policy: Policy, baseline: str = "incremental", dollar_year: int 
         other = "fda" if method == "expanded" else "expanded"
         cases[f"Method: {other}"] = (policy, base | {"method": other})
     for role in costs.ROLES:
-        if role != policy.ingredient_role or policy.role_mix or any("role" in g for g in policy.product_groups):
+        if role != policy.ingredient_role or policy.role_mix or any("role" in g or "roles" in g for g in policy.product_groups):
             cases[f"Ingredient role: {role.replace('_', ' ')}"] = (policy.with_role(role), base)
     for months in (12, 24, 36, 48):
         if months != policy.compliance_months and months >= policy.shortest_deadline:
@@ -971,7 +972,7 @@ def sensitivity(policy: Policy, baseline: str = "incremental", dollar_year: int 
     if method == "expanded":
         for label, kind, factor in (("Half the staff hours", "hours", 0.5), ("Twice the staff hours", "hours", 2),
                                     ("Twice the bought-in costs", "bought", 2)):
-            cases[label] = (policy, base | {"step_changes": steps.scaled(kind, factor)})
+            cases[label] = (policy, base | {"step_changes": steps.scaled(kind, factor, dollar_year)})
         if has_sales:
             for label, name in (("What a product is worth to its owner", "loss_multiple"), ("How uneven sales are", "sales_spread"),
                                 ("How much more big companies' products sell", "size_link"),

@@ -1053,3 +1053,49 @@ def test_package_weights_are_read():
     assert pounds("15 LBR") == 15 and pounds("16 oz/454 g") == 1 and pounds("8 ONZ") == 0.5
     assert pounds("453.6 g") == pytest.approx(1) and pounds("2 KGM") == pytest.approx(4.4, abs=0.1)
     assert np.isnan(pounds(None)) and np.isnan(pounds("8 H87"))
+
+
+def test_file_mix_updates_share_of_category():
+    policy = load_policy("hr5027_food_dyes")
+    table = products.from_ingredients(policy.substances, policy.already_banned, file_mix=True, covers_meat=policy.covers_meat)
+    market = costs.products_on_market(policy.covers_meat)
+    for cat, rows in table.groupby("category"):
+        assert rows["share_of_category"].sum() == pytest.approx(rows["upcs"].sum() / market[cat])
+
+
+def test_empty_role_mix_rejected(dyes):
+    with pytest.raises(ValueError, match="role_mix"):
+        dyes.with_(role_mix={})
+
+
+def test_fewer_rivals_without_firm_sizes_stays_consistent():
+    """Turning off firm_sizes folds lower_medium into medium inside fewer_rivals, so total sales are not understated."""
+    sodium = load_policy("sodium_targets_2024")
+    base = estimate(sodium, draws=500)
+    no_split = estimate(sodium, draws=500, without=("firm_sizes",))
+    # Without the fold bug, turning off firm_sizes barely changes lost_products (it only changes the 3-tier vs 4-tier split).
+    assert no_split.summary().loc["lost_products", "median"] == pytest.approx(base.summary().loc["lost_products", "median"], rel=0.15)
+
+
+def test_scaled_bought_respects_dollar_year():
+    from reformcost import steps
+    base_2023 = steps.table("minor_functional", "medium", 2023)["bought"].sum()
+    doubled_2023 = steps.table("minor_functional", "medium", 2023, steps.scaled("bought", 2, 2023)["minor_functional"])["bought"].sum()
+    assert doubled_2023 == pytest.approx(2 * base_2023)
+
+
+def test_sensitivity_includes_all_roles_when_groups_use_roles():
+    cases = set(sensitivity(load_policy("ca_ab1264_schools"))["case"])
+    assert {"Ingredient role: minor nonfunctional", "Ingredient role: minor functional", "Ingredient role: major"} <= cases
+
+
+def test_cli_discount_rates():
+    import subprocess
+    import sys
+    out = subprocess.run(
+        [sys.executable, "-m", "reformcost.cli", "school_added_sugars_2024", "--discount-rates", "2", "3", "7", "--social"],
+        capture_output=True, text=True, check=True,
+    ).stdout
+    for pct in ("2%", "3%", "7%"):
+        assert f"over 10 years at {pct}:" in out
+        assert f"At {pct}: benefits of" in out

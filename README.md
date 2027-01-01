@@ -117,6 +117,13 @@ Pick a law and the app shows its one-time cost, its yearly cost and how many pro
 
 Every chart can be saved as an image (PNG), an image you can edit (SVG) or a table of its numbers (CSV). Saved files name the law and any settings you changed.
 
+To publish the app on **GitHub Pages** (running fully in the browser via [Stlite](https://stlite.net/) / Pyodide with no server), enable **Settings → Pages → Source: GitHub Actions**; `.github/workflows/pages.yml` builds and deploys it automatically on pushes to `main`. To test the static bundle locally:
+
+```bash
+python scripts/build_pages.py _site
+python -m http.server --directory _site 8000
+```
+
 Command line:
 
 ```bash
@@ -197,7 +204,7 @@ policy = Policy(name="Mustard as a major allergen", compliance_months=24, ingred
 
 The shares above are made up. `scripts/allergen_count.py` shows how to measure them.
 
-A front-of-package label. `definition` can be `as_written`, `spices_exempt`, `additives` or `every_product`:
+A front-of-package label. `definition` can be `as_written`, `spices_exempt`, `additives`, `every_product` or `high_in_canada`:
 
 ```python
 policy = load_policy("upf_label").with_(definition="additives", label_sales_loss=(0.0, 0.05, 0.1))
@@ -223,6 +230,18 @@ pytest
 GitHub runs the same tests on every push and pull request, on Python 3.10 and 3.13.
 
 One test is marked as an expected failure. It records a known gap: the FDA method is about a third below FDA's cost figure for small infant formula firms.
+
+## Attribution
+
+This project builds on and extends the regulatory cost modeling framework developed by **RTI International** under contract to the U.S. Food and Drug Administration:
+
+- Muth et al., [*Reformulation Cost Model*](https://downloads.regulations.gov/FDA-2012-N-1210-0882/content.pdf), RTI International for FDA, August 2015.
+- Muth et al., [*2014 FDA Labeling Cost Model*](https://downloads.regulations.gov/FDA-2016-N-2527-2681/content.pdf), RTI International for FDA, August 2015.
+- White et al., [*Cost of Reformulating Foods and Cosmetics*](https://www.foodrisk.org/files/reformulating_cost_FR.pdf), RTI International for FDA, 2002.
+
+No RTI tables, text, VBA code, or licensed Nielsen datasets are reproduced in this repository (see [Sources and licensing](docs/sources.md#what-was-left-out-and-why)); the model relies on public federal analyses, derived ratios, and its own bottom-up step costs. This project is independent and is not affiliated with or endorsed by FDA, USDA, or RTI International.
+
+Open-licensed datasets used with attribution: [World Bank U.S. GDP deflator](https://data.worldbank.org/indicator/NY.GDP.DEFL.ZS?locations=US) (CC BY 4.0) and [Open Food Facts](https://world.openfoodfacts.org/) ([ODbL](https://opendatacommons.org/licenses/odbl/1-0/)). Product ingredient and nutrition extracts are built from [USDA FoodData Central](https://fdc.nal.usda.gov/) (CC0 1.0).
 
 ## License
 

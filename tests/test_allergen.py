@@ -137,3 +137,12 @@ def test_near_canadas_estimate_for_allergen_labels(sesame):
     once, yearly = total(sesame), total(sesame, "ongoing")
     assert once < 101.8e6
     assert 0.3 * 12.95e6 < yearly < 3 * 12.95e6
+
+
+def test_equipment_per_recipe_affects_allergen_estimate(sesame):
+    base = estimate(sesame, draws=500)
+    with_equip = estimate(sesame.with_(equipment_per_recipe=100_000.0), draws=500)
+    # Raising the cost of adding the allergen pushes companies toward cross-contact controls (higher ongoing and present-value cost).
+    assert with_equip.counts["added"] < base.counts["added"]
+    assert with_equip.summary().loc["ongoing", "median"] > base.summary().loc["ongoing", "median"]
+    assert with_equip.present_value(0.07)["median"] > base.present_value(0.07)["median"]

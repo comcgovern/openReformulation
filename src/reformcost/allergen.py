@@ -133,7 +133,9 @@ def estimate_allergen(policy, dollar_year: int, draws: int, seed: int, method: s
 
     def recipe(category: str, size: str) -> np.ndarray:
         cost = sum(built.cost(role, size).values()) * costs.category_index(category) * costs.deadline_multiplier(months, size, deadline_share)
-        return per_upc * cost * (1 + (family - 1) * built.repeat_share(role, size)) / family * folded_in
+        cost = cost * (1 + (family - 1) * built.repeat_share(role, size)) / family * folded_in
+        cost = cost + policy.equipment_per_recipe * p["steps"]["scale"]["values"][size]["other"][1]
+        return per_upc * cost
 
     parts = []
     for category, on_market in costs.products_on_market(meat=False).items():

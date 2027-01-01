@@ -145,12 +145,11 @@ def burden(result: Result, draws: int = KEPT_DRAWS, rate: float = 0.03, years: i
         np.add.at(checked, owner, counted & (policy.covers_meat | ~is_meat)[:, None])
         once += prices["check"][:draws] * checked * more
         affected = checked > 0
-    # The same timing as Result._discounted.
-    value = np.empty_like(once)
-    for d in range(draws):
-        frame = pd.DataFrame({"total": once[:, d], "ongoing": yearly[:, d] + steady[:, d],
-                              "ongoing_year_10": yearly[:, d] * (1 + prices["drift"][d]) + steady[:, d]})
-        value[:, d] = result._discounted(frame, rate, years) / _annuity(rate, years)
+    # The same timing as Result._discounted, vectorized across draws.
+    value = result._discounted(
+        {"total": once, "ongoing": yearly + steady, "ongoing_year_10": yearly * (1 + prices["drift"][:draws]) + steady},
+        rate, years,
+    ) / _annuity(rate, years)
     return {"share": value / sales, "one_time": once / sales, "affected": affected, "sales": sales, "weight": firms["weight"].to_numpy(),
             "size": firms["size"].to_numpy()}
 
