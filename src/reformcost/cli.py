@@ -23,7 +23,14 @@ def main() -> None:
                         help="show what this much more time would save companies with under $10 million in sales")
     parser.add_argument("--exempt-below", type=float, default=0.0, metavar="DOLLARS",
                         help="with --companies, let off products that sell less than this a year")
+    parser.add_argument("--discount-rates", type=float, nargs="+", default=[0.02, 0.03, 0.07], metavar="RATE",
+                        help="annualized discount rates (e.g. 0.02 0.03 0.07 or 2 3 7 for 2023 and current Circular A-4)")
     args = parser.parse_args()
+    rates = tuple(sorted({r / 100 if r >= 1 else r for r in args.discount_rates}))
+    if any(r < 0 for r in rates):
+        parser.error("--discount-rates cannot be negative")
+    company_rate = 0.03 if rates == (0.02, 0.03, 0.07) else rates[0]
+    social_rate = rates[-1]
 
     policy = load_policy(args.policy)
     result = estimate(policy, args.baseline, args.dollars, method=args.method)
@@ -53,11 +60,11 @@ def main() -> None:
     if len(result.by_response):
         print(result.by_response.round(3).to_string(index=False), "\n")
     if not policy.product_groups:
-        table = result.by_size()
+        table = result.by_size(rate=company_rate)
         table[["total", "lost_to_rivals", "ongoing"]] /= 1e6
         table[["sales_per_product", "cost_per_product"]] /= 1e3
         table[[c for c in table if "share" in c]] *= 100
-        print("By company size. Shares are percentages. Totals are in millions, amounts per product in thousands.")
+        print(f"By company size (one-time costs spread over 10 years at {company_rate * 100:g}%). Shares are percentages. Totals are in millions, amounts per product in thousands.")
         print("Shares of sales are for a company whose products are all affected, before any price increase.")
         print(table.round(1).to_string(index=False), "\n")
         if args.extra_months and args.method == "expanded":
@@ -65,17 +72,17 @@ def main() -> None:
             print(f"With {args.extra_months} more months, companies under $10M would save {later['saved']:,.1f} once "
                   f"({later['p5']:,.1f} to {later['p95']:,.1f}), of {later['before']:,.1f}.\n")
     if args.companies and companies.can_estimate(result):
-        table = companies.count_over(result, exempt_below=args.exempt_below)
+        table = companies.count_over(result, exempt_below=args.exempt_below, rate=company_rate)
         table[[c for c in table if "share" in c or c in ("level", "p5", "p95", "affected_p5", "affected_p95", "chance_substantial", "typical_cost")]] *= 100
-        print("Small companies whose yearly cost passes a level, as a percentage of sales. One-time costs are spread over 10 years at 3%.")
+        print(f"Small companies whose yearly cost passes a level, as a percentage of sales. One-time costs are spread over 10 years at {company_rate * 100:g}%.")
         print("share: of all small food companies. share_of_affected: of those with an affected product. p5 and p95 give the range.")
         print("typical_cost: yearly cost of the middle company with an affected product.")
         print("chance_substantial: how often at least 5% of affected companies pass the level.")
         print(table.round(1).assign(number=table["number"].round(-1)).to_string(index=False), "\n")
     elif args.companies:
         print("Companies cannot be counted for this policy. It needs the expanded method and a ban, limit or label for the national market.\n")
-    for rate in (0.03, 0.07):
-        print(f"One-time and ongoing, per year over 10 years at {rate:.0%}: {result.annualized(rate)['median'] / 1e6:,.1f}")
+    for rate in rates:
+        print(f"One-time and ongoing, per year over 10 years at {rate * 100:g}%: {result.annualized(rate)['median'] / 1e6:,.1f}")
     if any(g.get("cannot_change") for g in policy.product_groups) and args.method == "expanded":
         cannot = result.counts["cannot"]
         print(f"\nProducts assumed to have no recipe that would comply: {cannot:,.0f} ({cannot / result.counts['upcs']:.0%})")
@@ -91,11 +98,13 @@ def main() -> None:
             print(f"\nOne-time cost of these laws, all due at the {deadline} deadline. General assumptions on counts and sales.")
             print(both.round(0).to_string())
     if args.social and social.can_estimate(result):
-        seen, needed = social.table(result), social.break_even(result)
+        seen = social.table(result, rate=social_rate)
         seen[["p5", "median", "p95"]] /= 1e6
-        print("\nRough cost to society, per year over 10 years at 7%. Do not add this to the cost to industry.")
+        print(f"\nRough cost to society, per year over 10 years at {social_rate * 100:g}%. Do not add this to the cost to industry.")
         print(seen.round(1).to_string(index=False))
-        print(f"Benefits of {needed['yearly'] / 1e6:,.0f} a year, or ${needed['per_person']:.2f} for each US resident, would cover it.")
+        for rate in rates:
+            needed = social.break_even(result, rate=rate)
+            print(f"At {rate * 100:g}%: benefits of {needed['yearly'] / 1e6:,.0f} a year, or ${needed['per_person']:.2f} for each US resident, would cover it.")
     elif args.social:
         print("\nSocial cost needs the expanded method and a US policy.")
     if args.states:

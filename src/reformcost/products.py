@@ -157,10 +157,10 @@ def from_ingredients(substances: Iterable[str], already_banned: Iterable[str] = 
     hits["by_size"] = _dye_weights(hits, dyed, hits["upcs"].to_numpy(dtype=float), keys)
     hits["meat_upcs"] = hits["upcs"] * hits["meat"]
     out = hits.groupby(keys, as_index=False)[["upcs", "meat_upcs", "listed"]].sum().merge(_count_makers(hits, keys, "by_size"), on=keys)
-    out["share_of_category"] = _share_of_category(out, covers_meat)
     if file_mix and len(out):
         out["upcs"] = out["listed"] / out["listed"].sum() * out["upcs"].sum()
         out["meat_upcs"] = 0.0  # not known once the products are spread again
+    out["share_of_category"] = _share_of_category(out, covers_meat)
     return out
 
 

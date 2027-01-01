@@ -136,9 +136,8 @@ This is a plain account of what was used, not legal advice.
 | [Federal Reserve exchange rates](https://www.federalreserve.gov/releases/g5a/current/) | Converting foreign costs | Federal work, public domain in the US |
 | [Park Hill School District milk prices, 2025-2026](https://boe.parkhill.k12.mo.us/attachments/bf23e34e-3247-47c3-83a1-d23104a9ee23.pdf) | School milk price | Public record. Prices cited |
 | [World Bank GDP deflator](https://data.worldbank.org/indicator/NY.GDP.DEFL.ZS?locations=US) | Inflation | CC BY 4.0, attribution required |
-
 | [HHS and USDA draft definition of ultra-processed food, 2026](https://www.foodsafetynews.com/2026/12/link-available-to-file-comments-on-proposed-definition-of-ultra-processed-foods/), as printed by Food Safety News | Which products a theoretical label covers | Federal text, public domain in the US |
-| [21 CFR 101.65(d)](https://www.ecfr.gov/current/title-21/chapter-I/subchapter-B/part-101/subpart-D/section-101.65) and [21 CFR 170.3(o)](https://www.ecfr.gov/current/title-21/chapter-I/subchapter-B/part-170/subpart-A/section-170.3) | The "healthy" exception and the list of functional effects | Same |
+| [21 CFR 101.65(d)](https://www.ecfr.gov/current/title-21/chapter-I/subchapter-B/part-101/subpart-D/section-101.65) and [21 CFR 170.3(o)](https://www.ecfr.gov/current/title-21/chapter-I/subchapter-B/part-101/subpart-A/section-170.3) | The "healthy" exception and the list of functional effects | Same |
 | [Inquirer, September 2025](https://www.inquirer.com/business/campbells-synthetic-colors-removed-fda-2026-20250909.html) | What one large company said its switch from dyes cost | Copyrighted. One word quoted |
 | [IndexBox, allulose in the US](https://www.indexbox.io/store/united-states-allulose-market-analysis-forecast-size-trends-and-insights/) | Price range for two sugar replacements | Copyrighted. Search excerpt read. Two ranges cited |
 | [California AB 1264](https://aglaw.psu.edu/wp-content/uploads/2025/10/05-CA-AB-1264-10.8.25.pdf), chapter 467 of 2025 | Which school foods are ultra-processed, and deadlines | State law, public domain |
@@ -147,7 +146,7 @@ This is a plain account of what was used, not legal advice.
 | [Stanford Medicine, September 2026](https://med.stanford.edu/news/all-news/2026/09/ultra-processed-school-food.html) | What school food directors expect. The journal article was not read | Copyrighted. Findings cited |
 | [FDA notice, August 2014](https://www.govinfo.gov/content/pkg/FR-2014-08-12/html/2014-19004.htm) | An older count of packaged foods, and how many are new or reformulated each year | Public domain in the US |
 | [Hitsch, Hortacsu and Lin, 2019](https://bfi.uchicago.edu/wp-content/uploads/BFI_WP_2019117.pdf) | How strongly shoppers react to a brand's price, for social cost | Copyrighted. One figure cited |
-| [Circular A-4](https://obamawhitehouse.archives.gov/sites/default/files/omb/assets/regulatory_matters_pdf/a-4.pdf), 2003 | How federal agencies count costs, transfers and break-even benefits | Public domain in the US |
+| [Circular A-4](https://obamawhitehouse.archives.gov/sites/default/files/omb/assets/regulatory_matters_pdf/a-4.pdf), 2003 (3% and 7% rates), and [2023 revision](https://bidenwhitehouse.archives.gov/wp-content/uploads/2023/11/CircularA-4.pdf) (2% rate) | How federal agencies discount costs, separate transfers and calculate break-even benefits | Public domain in the US |
 | [Scarborough and others, 2020](https://doi.org/10.1371/journal.pmed.1003025) | What drink makers did under the UK sugar charge | CC BY |
 | [Zancheta Ricardo and others, 2021](https://doi.org/10.3389/fnut.2021.773450), and [Salgado and others, 2025](https://doi.org/10.1371/journal.pmed.1004533) | Sweetener use after label laws in Chile and Mexico. Abstracts, from PubMed | CC BY |
 | [Study of trans fat in Poland](https://doi.org/10.3390/nu17061057), and a [2010 letter on US products](https://www.nejm.org/doi/full/10.1056/NEJMc1001841) | What replaced trans fat | Findings cited |
@@ -176,6 +175,13 @@ This is a plain account of what was used, not legal advice.
 | [Open Food Facts](https://world.openfoodfacts.org/data) photos | Share of US labels with a "Contains" statement, read from 72 photos | CC BY-SA. Count only, no photos kept |
 | [Canada, 2011](https://gazette.gc.ca/rp-pr/p2/2011/2011-02-16/html/sor-dors28-eng.html) and [Australia and New Zealand](https://www.foodstandards.gov.au/sites/default/files/food-standards-code/proposals/Documents/P1044%20Report%20SD4%20-%20Consideration%20of%20costs%20and%20benefits.pdf) | Cost of other allergen label rules, as a check | Single figures cited |
 | [Census Bureau, 2022 Economic Census](https://www2.census.gov/programs-surveys/economic-census/data/2022/sector31/) | Value added by a commercial bakery, as a check | Public domain |
+| [FSANZ, November 2026](https://www.foodstandards.gov.au/sites/default/files/2026-11/FSANZ_SEJ_label_change_cost_model%20report.pdf) ([summary](https://www.foodstandards.gov.au/node/7339)) | Structured expert elicitation on label change costs by firm size, transition timing and packaging write-offs (identified for future updates) | Government of Australia. Findings noted in roadmap |
+| [Lee et al., 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC10841536/) | Federal and state enforcement and monitoring costs for sugary drink and label policies ($0.5M to $20M/yr; identified for social cost module) | Open access (PMC). Findings noted in roadmap |
+| [Borle et al., 2005](https://pubsonline.informs.org/doi/10.1287/mksc.1050.0121) | Natural experiment on large SKU delistings (24% to 91% assortment cuts) and shopper frequency/quantity loss | Copyrighted. Findings noted in roadmap |
+| [IACM, March 2025](https://iacmcolor.org/documents/2025/03/technical-challenges-and-regulatory-considerations-for-color-reformulation.pdf/) | Natural color dosage (3–10× cost-in-use) and cold-storage/refrigeration capex considerations | Trade association report. Findings noted in roadmap |
+| [O'Hara, Castillo and Thilmany McFadden, 2020](https://foodsystems.colostate.edu/wp-content/uploads/2020/07/aepp.13047.pdf) | Direct-to-consumer sales channels of cottage food nonemployer businesses | Copyrighted. Findings noted in roadmap |
+| [USDA FSIS, 2024](https://www.fsis.usda.gov/sites/default/files/media_file/documents/NRTE_Stuffed_Chicken_CBA_FSIS-2022-0013.pdf) | HACCP reassessment hours (30 hrs small, 60 hrs large) for food-safety process changes | Public domain in the US. Noted in roadmap |
+| [FDA Recall Analysis, 2026](https://pmc.ncbi.nlm.nih.gov/articles/PMC13565260/) | FY2013–2025 FDA food recall trends including undeclared allergen recall shares | Open access (PMC). Noted in roadmap |
 
 US federal works are not protected by US copyright ([17 U.S.C. 105](https://www.law.cornell.edu/uscode/text/17/105)). Copyright can still apply abroad, and federal documents can contain third-party material.
 
@@ -188,7 +194,7 @@ RTI's counts of products by firm size came from licensed Nielsen data. Only over
 FDA's published figures come from RTI's models, so RTI deserves credit for the underlying research:
 
 - White et al., *Cost of Reformulating Foods and Cosmetics*, RTI International for FDA, 2002.
-- Muth et al., *2014 FDA Labeling Cost Model*, RTI International for FDA, August 2015.
+- Muth et al., [*2014 FDA Labeling Cost Model*](https://downloads.regulations.gov/FDA-2016-N-2527-2681/content.pdf), RTI International for FDA, August 2015.
 - Muth et al., [*Reformulation Cost Model*](https://downloads.regulations.gov/FDA-2012-N-1210-0882/content.pdf), RTI International for FDA, August 2015.
 
 The project uses only material open to any member of the public.

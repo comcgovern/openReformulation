@@ -42,9 +42,10 @@ def _check(changes: dict[str, dict[str, float]] | None) -> dict[str, dict[str, f
     return changes
 
 
-def scaled(kind: str, factor: float) -> dict[str, dict[str, dict[str, float]]]:
+def scaled(kind: str, factor: float, dollar_year: int | None = None) -> dict[str, dict[str, dict[str, float]]]:
     """Changes that multiply every step's hours, or every bought-in cost, by one factor."""
-    return {role: {step: {kind: spec[kind][role][1] * factor}
+    scale = factor if kind != "bought" or dollar_year is None else factor * inflate(1.0, _p()["dollar_year"], dollar_year)
+    return {role: {step: {kind: spec[kind][role][1] * scale}
                    for step, spec in _p()["work"].items() if spec[kind][role][1]} for role in costs.ROLES}
 
 

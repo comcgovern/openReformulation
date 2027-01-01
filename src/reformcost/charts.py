@@ -41,11 +41,13 @@ class Unit:
 
 
 def _dollars(millions: float) -> str:
-    if abs(millions) >= 999.5:
-        return f"${millions / 1000:,.1f}B"
+    sign = "-" if millions < 0 else ""
+    mag = abs(millions)
+    if mag >= 999.5:
+        return f"{sign}${mag / 1000:,.1f}B"
     if millions == 0:
         return "$0"
-    return f"${millions:,.0f}M" if abs(millions) >= 9.95 else f"${millions:,.1f}M" if abs(millions) >= 0.05 else "under $0.1M"
+    return f"{sign}${mag:,.0f}M" if mag >= 9.95 else f"{sign}${mag:,.1f}M" if mag >= 0.05 else f"{sign}under $0.1M"
 
 
 def _percent(value: float) -> str:
@@ -160,8 +162,8 @@ def pairs(frame: pd.DataFrame, name: str, title: str, heading: str, axis: str, f
 def ranges(frame: pd.DataFrame, name: str, title: str, heading: str, axis: str, unit: Unit = DOLLARS, column: str = "") -> Figure:
     """A dot at the median and a line from the 5th to the 95th percentile. `frame` has `case`, `p5`, `median` and `p95`."""
     shown = frame[["case", "p5", "median", "p95"]].copy()
-    for column in ("p5", "median", "p95"):
-        shown[f"{column}_label"] = shown[column].map(unit.write)
+    for col in ("p5", "median", "p95"):
+        shown[f"{col}_label"] = shown[col].map(unit.write)
     span = shown["median_label"] + " (" + shown["p5_label"] + " to " + shown["p95_label"] + ")"
     one_line = (shown["case"].str.len() + span.str.len()).max() < LINE - 2
     shown["shown"], count = _wrapped(shown["case"] + (":  " if one_line else "\n") + span)

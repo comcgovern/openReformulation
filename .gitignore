@@ -6,3 +6,4 @@ build/
 dist/
 # Raw downloads are large and reproducible; only derived tables are committed.
 /raw/
+_site/

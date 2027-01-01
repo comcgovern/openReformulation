@@ -49,3 +49,12 @@ def test_long_names_wrap_and_end_beside_their_mark():
 def test_numbers_in_the_file_match_the_chart():
     saved = pd.read_csv(io.BytesIO(FIGURES["bars"].csv(["x"])))
     assert saved["One-time cost, millions of 2025 dollars"].tolist() == [58, 954]
+
+
+def test_ranges_csv_keeps_column_header_and_negative_dollars():
+    fig = charts.ranges(RANGE, "methods", "Other ways", "Estimate", "One-time cost, 2025 dollars",
+                        column="One-time cost, millions of 2025 dollars")
+    saved = pd.read_csv(io.BytesIO(fig.csv(["x"])))
+    assert "One-time cost, millions of 2025 dollars, median" in saved.columns
+    assert "p95, median" not in saved.columns
+    assert charts._dollars(-50.0) == "-$50M" and charts._dollars(-1200.0) == "-$1.2B"

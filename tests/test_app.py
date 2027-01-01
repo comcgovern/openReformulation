@@ -39,10 +39,10 @@ def exports(app) -> int:
     return sum(b.proto.label in ("Image (PNG)", "Image you can edit (SVG)", "Numbers (CSV)") for b in app.get("download_button"))
 
 # Laws with no data on changes companies already promised: limits, labels, allergens and some others.
-NO_BASELINE = (3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 15)
+NO_BASELINE = (3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 15, 16)
 
 
-@pytest.mark.parametrize("scenario", range(16))
+@pytest.mark.parametrize("scenario", range(17))
 def test_each_scenario_renders(scenario):
     app = AppTest.from_file(str(APP), default_timeout=90).run()
     app.selectbox(key="law").select_index(scenario).run()
@@ -204,3 +204,48 @@ def test_own_limit():
     before = app.metric[2].value
     find(app.number_input, "Limit (").set_value(200.0).run()
     assert not app.exception and app.metric[2].value != before
+
+
+def test_custom_product_counts():
+    app = start("custom product counts")
+    before = app.metric[0].value
+    find(app.number_input, "Affected products").set_value(3_000).run()
+    assert not app.exception and app.metric[0].value != before
+    find(app.number_input, "Added yearly ingredient cost").set_value(2.0).run()
+    assert not app.exception and app.metric[1].value not in ("Not counted", "None", r"\$0")
+
+
+def test_sources_filter_and_overlap_with_major_role():
+    app = start(tab="Sources")
+    total_rows = len(app.dataframe[0].value)
+    find(app.multiselect, "Filter by evidence grade").set_value(["A"]).run()
+    assert not app.exception and 0 < len(app.dataframe[0].value) < total_rows
+    app2 = start("ingredient ban", tab="More laws and states")
+    find(app2.sidebar.selectbox, "How hard is the change?").set_value("major").run()
+    assert not app2.exception and find(app2.multiselect, "Combine with").options
+
+
+def test_discount_rate_selection():
+    app = start()
+    rates = find(app.sidebar.multiselect, "Annualized discount rates")
+    assert set(rates.options) == {"2% (2023 Circular A-4)", "3% (current Circular A-4)", "7% (current Circular A-4)"}
+    assert set(rates.value) == {0.03, 0.07}
+    assert said(app, "at 3%") and said(app, "at 7%")
+
+    rates.set_value([0.02]).run()
+    assert not app.exception and said(app, "discount rates (2%)") and said(app, "at 2%")
+
+    app.session_state["tab"] = "By company size"
+    app.run()
+    assert not app.exception and said(app, "over 10 years at 2%")
+
+    app.session_state["tab"] = "Cost to society"
+    app.run()
+    assert not app.exception and said(app, "a year at 2%")
+
+    find(app.sidebar.multiselect, "Annualized discount rates").set_value([0.02, 0.03, 0.07]).run()
+    assert not app.exception and said(app, "Other selected discount rates:")
+
+    # Clearing all rates falls back cleanly without error.
+    find(app.sidebar.multiselect, "Annualized discount rates").set_value([]).run()
+    assert not app.exception

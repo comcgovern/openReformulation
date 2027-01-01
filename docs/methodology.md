@@ -34,7 +34,7 @@ The table applies to the FDA method. The expanded method keeps the category fact
 
 **FDA method.** Every affected product is reformulated, and every formula costs the full amount. This follows RTI's assumptions.
 
-**Expanded method.** Makes the twelve changes below, and adds [yearly costs](#yearly-costs).
+**Expanded method.** Makes the thirteen changes below (plus the logit adjustment for fewer rivals, counted under Competitors), and adds [yearly costs](#yearly-costs).
 
 ## Where the model departs from RTI
 
@@ -116,7 +116,7 @@ Where the figures come from:
 - *Infant formula.* The regulator used [A$200,000 per product](https://www.foodstandards.gov.au/sites/default/files/2026-05/P1066_Supporting%20Document%205%20-%20Preliminary%20consideration%20of%20costs%20and%20benefits.pdf) and says "a number of submitters" supported it. One said its own cost would be higher.
 - *UK.* The British Retail Consortium gave the food regulator [£25,000 per product line](https://researchonline.gcu.ac.uk/ws/files/3796757/UK_Salt_Paper_resubmission_2_with_tables_H._Mason_.pdf) for cutting salt. This is reported secondhand.
 
-RTI's own [2002 model](https://www.foodrisk.org/files/reformulating_cost_FR.pdf) put a functional change at $85,719, or about $153,000 today. RTI's 2026 report for the candy industry [is quoted](https://www.confectionerynews.com/Article/2026/09/01/us-food-dye-phase-out-puts-natural-color-supply-chain-under-pressure/) as saying that replacing dyes costs $50,000 to $500,000 a product. The model's medians, $63,000 for a company with $1 million to $10 million in sales and $313,000 for the largest, sit inside that.
+RTI's own [2002 model](https://www.foodrisk.org/files/reformulating_cost_FR.pdf) put a functional change at $85,719, or about $153,000 today. RTI's 2026 report for the candy industry [is quoted](https://www.confectionerynews.com/Article/2026/09/01/us-food-dye-phase-out-puts-natural-color-supply-chain-under-pressure/) as saying that replacing dyes costs $50,000 to $500,000 a product. The model's medians, $63,000 for a company with $1 million to $10 million in sales and $314,000 for the largest, sit inside that.
 
 Company figures may leave out staff time. Companies giving figures to a regulator also have a reason to report high costs, not low ones.
 
@@ -882,7 +882,7 @@ The cost of an on-time label depends on this. FDA assumes that with two or three
 | USDA's file, for makers that report directly | After about 3 years, 54% of products had a new ingredient list, and 82% had some change that would need a new label |
 | Package photos, above | Over about 20 months, 16% of fronts changed when the Nutrition Facts label did not |
 
-- **FDA's two figures do not fit together.** If cycles are spread evenly from two to five years, 39% of labels would have no planned change within 24 months, and 16% within 36 months. FDA's model uses 0% for national brands in both cases. The cycle also leaves out products that never relabel by choice, so 16% could be low. FDA says the model was built on [discussions with trade associations and product manufacturers](https://www.fda.gov/media/90042/download). RTI's own report could not be downloaded, so its reasons were not checked.
+- **FDA's two figures do not fit together.** If cycles are spread evenly from two to five years, 39% of labels would have no planned change within 24 months, and 16% within 36 months. FDA's model uses 0% for national brands in both cases. The cycle also leaves out products that never relabel by choice, so 16% could be low. FDA says the model was built on [discussions with trade associations and product manufacturers](https://www.fda.gov/media/90042/download). RTI's August 2015 labeling report ([PDF on Regulations.gov](https://downloads.regulations.gov/FDA-2016-N-2527-2681/content.pdf)) was not available when this section was written and has not yet been checked for its underlying redesign-cycle details.
 - **USDA's count is probably too high.** Records are often sent because something changed, and some changes are only a new way of reporting. It also misses changes to the design alone. `scripts/label_changes.py` has the details.
 - **Printing plates do not settle it.** Plates wear out from use, not age, and a trade group says there is ["no standard to the predictability of plate life"](https://www.flexography.org/industry-news/plate-sleeve-life-factors-influencing-longevity-extend-duration). No public count of how often food companies replace them was found. A worn plate also saves only the plate, not the design work. The UK federation puts plates at £600 to £3,500 and cylinders at about £10,000.
 
@@ -1803,7 +1803,7 @@ Nutrient limits have one baseline, because there is no list of pledges for them.
 | Share of products with ultra-processed additives | 71% | 72%, a similar definition | No |
 | Canada's front-of-package label rule, one label | $14,000 alone, $2,300 with a redesign | about $21,600 | No |
 | The same, share of products that need it | 57% | 54% to 60% | Partly |
-| The same, share of products reformulated | 0.9% | 20% assumed, little seen by 2025 | No |
+| The same, share of products reformulated | 1.3% | 20% assumed, little seen by 2025 | No |
 | The same, total | $0.2B ($0.4B if every company waits) | $1.9B | No |
 
 The product counts come from 2025 scanner data in RTI's [report for the National Confectioners Association](https://candyusa.com/wordpress/wp-content/uploads/2026/07/Natural-Colorant-Roadmap_Digital.pdf). The next section shows how the count of dyed products was set.
@@ -2105,6 +2105,6 @@ For dyes, loan records showed that small companies use far fewer dyes than the p
 17. **Matching by name makes mistakes.** About 1 in 12 products in a hand check was put in the wrong food type.
 18. **How many labels are done in a hurry is uncertain.** The top of the range comes from one US rule whose deadline moved. Two small checks of other rules agree that labels change late, and a photo check found that most late labels came with no visible change to the front. Neither shows what they cost. For the ultra-processed label, the one-time cost would be $2.0B if none waited and $3.6B if all did. How many labels have no redesign due in time is also uncertain. If it were 40% of national brands rather than 16%, the cost would be $2.8B.
 19. **Rushed recipe work is left out of the base estimate.** Companies finish recipe changes late, but no data show that they rush the work. What a rush costs is also [uncertain](#what-a-short-deadline-costs), and the range now includes that. If 60% of the work were rushed, the sodium scenario would cost $1.8B, not $1.5B.
-20. **How much profit competitors win is a stretch.** It comes from studies of empty shelves, not of products removed by law, and it is the same whether a few products of a food go or most of them. It lowers the total, so the companies that drop products lose more than the total shows.
+20. **How much profit competitors win is a stretch.** The baseline share comes from studies of empty shelves, not of products removed by law. The model now raises the industry's share of lost profit as more of a food's sales leave (using a logit formula for fewer remaining rivals), rather than keeping it flat, though that formula is itself a simplification. Excluding profit won by rivals lowers the total, so the companies that drop products lose more than the total shows.
 21. **Shared work is slightly overstated.** Costs are shared across a company's whole family of similar products, even if it drops some of them. The error is probably under 10%.
 22. **Costs by company size are the least tested results.** They rest on guesses about who makes what. For dyes, loan records give a better guide, but only about 1,800 brand owners could be matched, and almost none of the largest. For companies with every product affected, the burden on the smallest is probably understated. [See above](#cost-by-company-size).
