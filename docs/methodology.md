@@ -105,7 +105,7 @@ The model may be too low for the biggest projects. In the UK survey, some large 
 
 Two other checks agree:
 
-- In the UK survey, indirect costs, mainly staff time, "make up around half the total cost." Here staff time is 58% for a functional change.
+- In the UK survey, indirect costs, mainly staff time, "make up around half the total cost." Here staff time is 58% for a functional change. A federal survey of food makers' research spending [gives 50% to 57%](#what-companies-reported-themselves).
 - The food scientists and technicians in food manufacturing could do the work. If 9% of formulas were new each year, about 600 of their hours would be available for each one. The model uses about 500 for a functional change.
 
 Where the figures come from:
@@ -152,7 +152,7 @@ The school cases may be low. Most school recipes cost about $250,000 to $300,000
 
 #### What companies reported themselves
 
-This looked for companies' own figures in comments on FDA and USDA rules, in 29 Federal Register notices, in financial filings and in the trade press. **The dollar figures do not show the model is wrong. The staff hours suggest it uses too many.**
+This looked for companies' own figures in comments on FDA and USDA rules, in Federal Register notices, court records, financial filings, other countries' rule analyses and the trade press. **The dollar figures do not show the model is wrong. Most reported staff hours are lower than the model's, but that hardly changes the totals.**
 
 **Staff hours.** Two large companies gave totals for taking trans fat out of their products in the 2000s:
 
@@ -167,6 +167,29 @@ The 100,000 hours were the company's "research and development teams alone," acc
 
 These totals were given to show how hard the company had worked, so they are unlikely to be too low. But nobody says what was counted, and both cases changed one kind of fat across many products, which shares more work than most bans would. The last two rows show that a single hard product can take far more.
 
+Governments have used figures at both ends:
+
+| Source | Hours per product | Where they came from |
+|---|---|---|
+| Australia's medicines regulator, [2020](https://oia.pmc.gov.au/sites/default/files/posts/2020/09/ris_-_sports_supplements_-_final_.pdf), sports foods | 16 for a simple change, 36 for a complex one | "Industry stakeholders estimate" |
+| Australia's food regulator, [2025](https://www.foodstandards.gov.au/sites/default/files/2025-03/P1056%20SD5%202nd%20CFS%20Analysis%20of%20Costs%20and%20Benefits.pdf), citing the same consultant's report | 56 for a complex change | "Interviews with industry stakeholders." The two agencies give different hours and the report itself was not found |
+| [EU trans fat study](https://food.ec.europa.eu/system/files/2019-04/fs_labelling-nutrition_transfats_is-study-report.pdf), 2018 | 20 for fresh baked goods, 100 for complex foods | The authors' assumption. They add that "a small proportion may demand hundreds of hours" |
+| [FDA's "healthy" rule](https://www.fda.gov/media/184576/download), 2024, from RTI's model | 112 for a small company, 3,876 for a medium one, 9,708 for a large one | "Discussions with manufacturers." This covers only planning, project management and records |
+
+The model's recipe step alone takes a medium firm about 60 hours for an easy change and 250 for a functional one. All steps together take about 220 and 970. That is above the Australian and EU figures, which seem to leave out plant work and testing, and far below RTI's. For the tasks FDA lists, the model uses about 170 hours for a functional change at a medium firm, not 3,876.
+
+**Staff share of the cost.** The snack company's figures imply that staff time was a few percent of its cost. Better evidence says it is usually a third to a little over half:
+
+| Source | Staff share |
+|---|---|
+| [Federal survey](https://ncses.nsf.gov/pubs/nsf25354/assets/data-tables/tables/nsf25354-tab010.pdf) of research and development by US food makers, 2023 | 57% |
+| [Same survey, 2022](https://ncses.nsf.gov/pubs/nsf24335/assets/data-tables/tables/nsf24335-tab010.pdf) | 50% |
+| [UK industry survey](https://www.fdf.org.uk/fdf/resources/publications/reports/operational-realities-of-healthier-product-innovation/), 2026, indirect costs, mainly staff | About half |
+| Industry figures for tortilla chips, as [FDA broke them down](https://www.govinfo.gov/content/pkg/FR-2005-09-29/html/05-19511.htm) | 34%: $150,000 of $440,000 |
+| **This model** | 67% for an easy change, 58% for a functional one, 62% for a major one |
+
+The survey covers all research and development, not only recipe changes, and staff pay there includes stock awards. It also gives a check on pay. Food makers spent $3.3 billion on about [23,000 full-time research staff](https://ncses.nsf.gov/pubs/nsf25354/assets/data-tables/tables/nsf25354-tab052.pdf), or about $70 an hour. The model uses $76 for recipe work, which includes overhead.
+
 **Dollars.** Converted to 2025 dollars:
 
 | Source | Reported | In 2025 dollars | Against the model |
@@ -178,6 +201,8 @@ These totals were given to show how hard the company had worked, so they are unl
 | [Frozen meal brand to FDA](https://www.govinfo.gov/content/pkg/FR-2003-02-20/html/03-4100.htm) on sodium, before 2003 | Early testing "well over $1 million" | More than $1.7M | Covers a brand, not a recipe |
 | [Dairy trade group to FDA](https://www.regulations.gov/comment/FDA-2017-N-5094-0040), 2018 | "One reformulation of a major brand can cost over $5 million" | More than $6.3M | Same |
 | [Snack maker in the UK](https://www.foodmanufacture.co.uk/Article/2026/06/19/mondelez-ceo-warns-shaky-uk-regulations-threaten-future-investment/), 2026 | £40 million to meet rules on fat, sugar and salt | About $53M | Number of products not given |
+| [Soft drink company's audited accounts](https://www.agbarr.co.uk/media/zw1gvhlv/annual-report-and-accounts-fy-2017_18.pdf), UK, year to January 2018 | £1.4 million to cut sugar across nearly its whole range, £0.5 million of it discarded stock | About $2.3M | Number of recipes not given. The company set it apart because it "significantly exceeded" normal recipe spending |
+| [Cereal and snack companies](https://www.foodstandards.gov.au/sites/default/files/food-standards-code/applications/Documents/A1101%20Commencement%20of%20dietary%20fibre%20claim%20provisions%202CFS.pdf), Australia, 2014 | A$50,000 for 12 products, to keep a fiber claim | About $5,000 each | Well below an easy change, $29,000. The regulator calls it a "partial cost" |
 
 FDA used the $440,000 figure for years. In [2003](https://www.govinfo.gov/content/pkg/FR-2003-07-11/html/03-17525.htm) it noted that "no comments contradicted" it or offered a better one.
 
@@ -185,7 +210,25 @@ FDA used the $440,000 figure for years. In [2003](https://www.govinfo.gov/conten
 
 **Labels.** Bakers told FDA in 2017 that new nutrition labels cost [$250 to $6,000](https://www.regulations.gov/comment/FDA-2012-N-1210-2097) each, or $320 to $7,700 today. A large grocer said [about $2,000](https://www.regulations.gov/comment/FDA-2012-N-1210-0398) in 2014, or $2,700. The model uses about $840 for a label folded into a redesign and $7,600 for one that is not, which fits.
 
-**What this means for the model.** Nothing was changed yet, because the hours and the dollars disagree. The snack company's hours are far below the model's, but its cost per product is about the same. So the model may have too many staff hours and too little spending on trials, oil, equipment and outside services, with the two errors partly canceling. Cutting only the hours would lower the cost for a large firm from $190,000 to $109,000 a product, well under the $200,000 that company paid. These are the totals with fewer hours and nothing else changed:
+In a [2014 court case](https://www.courtlistener.com/docket/4408485/docket/) over Vermont's label law for genetically engineered food, three food makers that gave statements for the state reported of $300 to $400, $500, and $500 to $1,950 for each package change, or $400 to $2,600 today (opinion of April 27, 2015, footnote 7). These companies had a reason to report low costs, and one of them was describing a change of four to six words. The companies fighting the law called its costs "significant" but "difficult or impossible to quantify." So the model's low figure fits a simple change that can wait, and its high figure is well above theirs.
+
+**Court records.** One other case gave amounts. A [food coloring maker](https://www.courtlistener.com/docket/72183287/docket/) with 18 workers told a court in 2025 that a state dye ban would strand over $2 million of equipment and over $1 million of bottles. It sells colors, not food, so this is not a cost per recipe. In the model, [equipment](#equipment) is a separate setting and is not in the totals.
+
+**A parallel outside food.** In 1998 the Environmental Protection Agency [compared](https://www.govinfo.gov/content/pkg/FR-1998-09-11/html/98-22659.htm) its own estimate for changing a paint formula, $250,000, with costs reported in public comments. Figures ran from $576 to $272,000, with a mean of about $87,000 in 1991 dollars, counting its own estimate as one of them. It concluded that it had "significantly overstated the average cost." A few hard products can make the typical one look expensive.
+
+**What this means for the model.** Nothing was changed. The model probably uses somewhat too many staff hours and somewhat too little outside spending. But if the cost per product is about right, the split between them barely matters:
+
+| Case | Now | 15% fewer hours, 15% more outside spending | Half the hours, 60% more outside spending |
+|---|---|---|---|
+| Dye ban | $1.20B | $1.22B | $1.28B |
+| Preservative ban | $498M | $505M | $532M |
+| Nitrite ban, any source | $1.52B | $1.52B | $1.54B |
+| 2026 school meals proposal | $233M | $232M | $231M |
+| 2024 school yogurt and milk limits | $12M | $12M | $12M |
+
+The middle column puts the staff share of a functional change near 50%, the last near 30%. Neither moves a total by more than 7%.
+
+The split would matter only if the hours are too high and the outside spending is right. Then the cost per product is too high as well. Cutting only the hours to a fifth would lower the cost for a large firm from $190,000 to $109,000 a product, well under the $200,000 the snack company paid. These are the totals with fewer hours and nothing else changed:
 
 | Case | Now | Half the hours | One-fifth of the hours |
 |---|---|---|---|
@@ -197,7 +240,9 @@ FDA used the $440,000 figure for years. In [2003](https://www.govinfo.gov/conten
 
 So even a large error in the hours lowers the totals by 19% to 29%, which is well inside the ranges shown.
 
-**Limits of this search.** The regulator's website blocks automated reading of the comment letters. The comments marked regulations.gov were read only as search excerpts, so context may be missing. The search covered FDA comments much better than USDA ones. Companies commenting on a rule have a reason to report high costs.
+**Limits of this search.** It was repeated more widely in January 2027. All 89 USDA notices and 330 FDA, trade and environmental notices that a Federal Register search returned for reformulation were scanned for amounts and hours. USDA's gave one reported cost, already used [above](#major-changes). A search of court opinions and filings found no company's hours for a recipe.
+
+Gaps remain. The comment website blocks automated reading of letters, so comments marked regulations.gov were read only as search excerpts, and its search limit ran out before USDA's comments could be checked. The Vermont companies' sworn statements are not free to read, so their figures come from the court's opinion. Companies commenting on a rule have a reason to report high costs. No source is an accounting of hours and spending for a set of finished recipe changes, which is what would settle this.
 
 #### Lost production
 
