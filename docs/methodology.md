@@ -1746,8 +1746,8 @@ Every company counts as affected by the ultra-processed label, because each must
 
 1. *Size.* Brand owners in USDA's file are matched by name to food makers and food wholesalers that took a [federal pandemic payroll loan](https://data.sba.gov/dataset/ppp-foia). A first loan was 2.5 months of payroll. Census figures then turn payroll into sales.
 2. *Bad matches.* Four small borrowers shared a name with a large national brand. They were dropped, because their sales came to under $2,000 a product.
-3. *Weights.* Companies are weighted to match Census's count of food makers of each size.
-4. *Products.* Each company's own list shows which products are affected. Each listed product stands for one to two real ones. Sales are spread unevenly among them, as [store data](https://www.princeton.edu/~reddings/papers/SourcesFirmSuccess.pdf) show.
+3. *Weights.* Companies are weighted to match Census's count of food makers of each size. This leaves out [brands without a plant](#how-much-small-companies-sell).
+4. *Products.* Each company's own list shows which products are affected. Each listed product stands for one to two real ones, which is [probably too few](#how-much-small-companies-sell). Sales are spread unevenly among them, as [store data](https://www.princeton.edu/~reddings/papers/SourcesFirmSuccess.pdf) show.
 5. *Costs.* Each affected product takes the cheapest response, at the model's price for a company of that size.
 
 **What moves it.** This table shows the share of all small companies over 3%.
@@ -1779,7 +1779,7 @@ Every company counts as affected by the ultra-processed label, because each must
 | Share of sales by facilities under $10M | 5.4% | 3.8%, Dun & Bradstreet data in [FDA's 2015 food safety analysis](https://www.fda.gov/media/94731/download) |
 | Label cost for a very small company, Nutrition Info box, FDA method | 0.3% of sales a year | 0.2%, from [FDA's](https://www.fda.gov/media/185202/download) $326 a product, 10 products and $1.5M in sales |
 
-**The burden on the smallest companies is probably understated.** Census data give companies under $1M about 0.35% of sales. Dun & Bradstreet data give 0.6%. The model gives them 2%. If small companies sell as little as Census says overall, the dye ban's one-time cost is about 17% of a year's sales for companies under $10M instead of 10%, and the Nutrition Info box's is 4.2% for the smallest instead of 2.4%. The yearly figure for dyes moves less, to about 4.2%. The app's test table shows what this does to the total. Some of the gap may be real: Census counts companies that make food, while many small brands hire someone else to make it.
+**The model's share is reasonable, but it may sit a little high.** See [how much small companies sell](#how-much-small-companies-sell).
 
 **Other limits:**
 
@@ -1791,6 +1791,48 @@ Every company counts as affected by the ultra-processed label, because each must
 - *Under a state law,* the shares use national sales, so they look small.
 - *The school rule is left out.* It has its own count of products, and nothing shows who makes them.
 - *No outside survey was found* of what reformulation costs small US food companies as a share of sales.
+
+### How much small companies sell
+
+FDA says companies under $10 million earn "just 5 percent" of packaged food sales. Census figures give 2.7%. Most of that gap comes from who is counted, not from a real disagreement.
+
+**What Census leaves out.** Its 2.7% covers only companies that make food and have employees. Two groups are missing:
+
+- *Brands that hire someone else to make their food.* Census files many of these under wholesalers. Among small brand owners matched to federal loans, about one in four is a wholesaler. They add 27% to the sales of food makers under $1 million, and 35% from $1 million to $10 million. This may be too much, since some also sell other companies' brands.
+- *The self-employed.* In 2022 about [65,000 food businesses had no employees and sold $2.7 billion](https://www2.census.gov/programs-surveys/nonemployer-statistics/datasets/2022/historical-datasets/nonemp22us.zip). Nearly half are bakeries, and many sell nothing in stores.
+
+| Way of counting | Companies under $1M | $1M to $10M | All under $10M |
+|---|---|---|---|
+| [Census](https://www2.census.gov/programs-surveys/susb/tables/2022/us_6digitnaics_rcptsize_2022.xlsx), food makers with employees | 0.35% | 2.3% | 2.7% |
+| Same, plus brands without a plant | 0.45% | 3.1% | 3.6% |
+| Same, plus the self-employed, without bakeries | 0.7% | 3.1% | 3.8% |
+| Same, with bakeries, if small companies sell only through stores | 1.4% | 5.1% | 6.5% |
+| RTI's [count of companies in store data](https://downloads.regulations.gov/FDA-2012-N-1210-0882/content.pdf), times Census's average sales | 1% to 3% | 2% to 3.5% | 3% to 7% |
+| FDA, from store data | | | "just 5 percent" |
+| **Model** | 1.8% to 2.1% | 3.0% to 3.6% | 5% to 6%, depending on the foods covered |
+
+The store count row uses RTI's 20,773 companies under $1 million and 2,334 from $1 million to $10 million, in 2012. It sets their sales against $217 to $294 billion of packaged food in the stores covered, worked out from [USDA's food spending data](https://www.ers.usda.gov/data-products/food-expenditure-series). That total is an estimate. Self-employed sellers may bring the average down, so the low end assumes $150,000 a company instead of Census's $346,000.
+
+**The result: 3% to 7%, probably 4% to 5%.** FDA's figure fits. The model is inside the range, in the upper half. If the share for all packaged food were 4.4% instead of 5.7%, the dye ban costs 2% more once and 2% less a year, and the box's total does not change. So the sales setting was left alone.
+
+**A bigger problem is how many products each small company has.** The count of companies over 3% uses products posted to USDA's file since 2023. In the sample, companies under $1 million have 3 of those on average, and those from $1 million to $10 million have 5. The setting for missing products assumed that the lists had 6. Going back to 2019, the same companies list 8 and 14. Some of those are no longer sold. At the 9% a year the model uses for products leaving the market, about 6 and 10 would remain. So each listed product probably stands for two to three real ones, not 1.5.
+
+**The number of companies is also too low.** The 11,500 are food makers with employees. Adding brands without a plant gives about 14,600. RTI found 23,107 companies under $10 million in store data. That includes larger companies that sell little in those stores.
+
+This is what both changes would do. They have **not** been made yet:
+
+| Small companies over 3% of sales | Now | 2.5 products for each one listed (1.5 to 3.3), and 14,600 companies |
+|---|---|---|
+| Dye ban | 2.0%, 220 companies | 2.1%, 320 |
+| Sodium targets | 1.4%, 160 | 1.8%, 270 |
+| *Theoretical* ultra-processed label | 9%, 1,060 | 14%, 1,990 |
+| Nutrition Info box | 5%, 560 | 8%, 1,130 |
+
+Industry totals would not change. The self-employed are still left out. They would raise the count for labels further, because a label costs a lot next to very small sales.
+
+**The size tables spread products too evenly.** They give companies under $1 million higher sales per product than real lists show, and companies from $1 million to $10 million lower. For the box, real lists with 2.5 products for each one listed give a one-time cost of 5.9% of a year's sales under $1 million, not 2.4%, and 1.3% from $1 million to $10 million, not 1.5%. Part of this is a matter of definition. RTI sorts companies by what they sell in the stores covered, so some of its "under $1 million" companies are larger.
+
+**What was searched.** Census business, self-employment and Economic Census files, USDA spending data, federal loan records, FDA and USDA rule analyses, a [study of store data](https://www.princeton.edu/~reddings/papers/SourcesFirmSuccess.pdf) and trade press. In 2017 a store data company said the ["smallest manufacturers, nearly 16,000 companies, account for 19% of dollar sales"](https://www.foodnavigator.com/Article/2017/06/15/Big-food-at-a-crossroads-say-Nielsen-Rabobank-Anchin/). It does not say how small, so it cannot be compared. No public source gives sales per product by size of company.
 
 ## Known weaknesses
 

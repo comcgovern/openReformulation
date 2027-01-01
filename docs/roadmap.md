@@ -78,9 +78,10 @@ The model can estimate a state law on its own. It does not subtract state laws f
 
 ### 5. Costs for small companies are uncertain
 
-The model now [reports costs for four sizes of company](methodology.md#cost-by-company-size). It matches FDA's figure for small companies' share of sales, but Census data suggest the smallest sell far less than the model assumes. Their one-time costs could weigh about twice as much. What is left:
+The model now [reports costs for four sizes of company](methodology.md#cost-by-company-size). Its share of sales for small companies [now fits both FDA and Census data](methodology.md#how-much-small-companies-sell). What is left:
 
-- **Find sales per product for small food companies.** This would settle the gap between FDA and Census
+- **Correct the count of small companies over 3% of sales.** It gives each company too few products and leaves out brands that hire others to make their food. [Fixing both](methodology.md#how-much-small-companies-sell) would raise the box from 5% to 8% and the ultra-processed label from 9% to 14%. **Needs a decision**
+- **Count the self-employed.** About 65,000 food businesses have no employees. Nothing found shows how many sell packaged food in stores
 - **Size more brand owners by loan records or store data.** Dyes [now use loan records](methodology.md#cost-by-company-size), and so does the count of small companies over 3% of sales. The other laws still rank companies by number of products
 - **Find what small companies pay** for labels and ingredients compared with large ones. The model uses one price for all
 - **Find a small company's full cost of a finished recipe change.** A [search](methodology.md#small-companies-and-simple-changes) found only partial figures, from almost nothing to about $13,000. The model uses $29,000 for a functional change, which may be somewhat high. Halving the cost for companies under $10 million lowers the totals tested by 2% at most, and the sodium share of small companies over 3% of sales from 1.4% to 0.9%. How much they sell matters as much or more, so that comes first
@@ -109,7 +110,7 @@ The model now [reports costs for four sizes of company](methodology.md#cost-by-c
 | Making school grain foods 100% whole grain | The largest part of the school meals estimate. 281 of 282 school breads and similar foods checked still have refined flour. The yearly cost, 4% of sales (0 to 12%), is a judgment. It comes to $72M a year. [School bids](methodology.md#yearly-costs) for both kinds of bread range from no gap to 46% | Bakery recipes, yields and costs for half and 100% whole wheat, or bids that price both for buns, pizza crust and pasta |
 | Size of each brand owner | Ranked by number of products, which is only loosely tied to sales. Dyes are corrected with loan records, which moved the estimate by 7%. Other laws are not | Loan or store records for more brand owners |
 | How many products have dyes | About 40,000 in 2025, [worked out four ways](methodology.md#how-many-products-have-dyes) that range from 37,000 to 44,000. Moves the dye estimate by about 10% either way | A printed total, or store data for 2026 |
-| How much small companies sell | Matched to FDA's 5% of sales. Census says 2.7%. Moves the dye estimate by 7%, but could nearly double one-time costs as a share of sales for small ones | Store sales by size of company |
+| How much small companies sell | Public data point to 3% to 7% of sales, and the model uses 5% to 6%. The products listed for each small company are too few, so labels weigh on them more than shown | Store sales by size of company |
 | Chance of failure | 25% extra work, which matches a [Belgian survey](methodology.md#how-often-projects-fail) of all innovation projects at food companies. Moves the dye estimate from $1.02B with none to $1.31B if it could reach 200% | A failure rate for recipe changes, and how much a failed one costs |
 | What allergen controls cost | FDA's figure for a plant leaves out lost production, and how many products share a line is a guess. Moves the sesame estimate from $46M to $76M | What longer cleaning costs at real plants, or a survey of plants after 2023 |
 | Hours to check a product for an allergen | A judgment, from 15 minutes to 2 hours. Moves the sesame estimate from $40M to $78M | Accounts from companies that checked spices and flavors for sesame |
