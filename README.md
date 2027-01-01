@@ -53,16 +53,16 @@ Counting pledged changes too, the dye ban costs $1.6B once and $1.4B a year, and
 
 The dye ban costs a similar share at every size because most of it is the price of natural colors, which the model takes to be the same for everyone. The one-time cost alone weighs about twice as much on small companies as on the largest. For companies under $1 million, one-time label costs could be about double what the model shows, because they have more products for their sales than it assumes. [Details](docs/methodology.md#how-much-small-companies-sell)
 
-**Few small companies would pay more than 3% of sales a year, a mark used in federal reviews.** Of about 11,500 food companies with under $10 million in sales:
+**Few small companies would pay more than 3% of sales a year, a mark used in federal reviews.** Of about 14,600 food companies with under $10 million in sales:
 
 | | Dye ban | Sodium targets | *Theoretical* ultra-processed label | FDA's Nutrition Info box |
 |---|---|---|---|---|
-| Share of small companies over 3% | 2.0% (0.2% to 3.6%) | 1.4% (0.1% to 3.5%) | 9% (5% to 15%) | 5% (0% to 9%) |
-| Share of *affected* small companies over 3% | 31% (3% to 52%) | 7% (0% to 17%) | 9% (5% to 15%) | 5% (0% to 10%) |
+| Share of small companies over 3% | 2.1% (0.4% to 3.7%) | 1.8% (0.1% to 4.1%) | 14% (8% to 20%) | 8% (0% to 14%) |
+| Share of *affected* small companies over 3% | 34% (7% to 53%) | 9% (0% to 20%) | 14% (8% to 20%) | 8% (0% to 14%) |
 
 The preservative ban would put almost none over 3%. Only about 1.3% of small companies use those preservatives.
 
-Few small companies use synthetic dyes, but a ban would hit those that do hard. The label costs fall on companies under $1 million, and an exemption for products that sell little would remove nearly all of them. These counts are probably too low for the two labels. A correction would give about 14% and 8%. They rest on about 900 companies whose size was estimated from public loan records. [Details](docs/methodology.md#how-many-small-companies-would-pay-more-than-3-of-sales)
+Few small companies use synthetic dyes, but a ban would hit those that do hard. The label costs fall on companies under $1 million, and an exemption for products that sell little would remove nearly all of them. These counts rest on about 900 companies whose size was estimated from public loan records. [Details](docs/methodology.md#how-many-small-companies-would-pay-more-than-3-of-sales)
 
 **Most of the staff hours behind these costs are judgments.** They are laid out [step by step](docs/methodology.md#the-core-cost) so they can be challenged, and the app lets you replace them. Doubling every hour raises the dye ban's one-time cost by 23%.
 

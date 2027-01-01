@@ -294,10 +294,10 @@ Small companies' own results move more. This is the share of all small companies
 
 | Case | Now | Half the cost | 1.6 to 2 times the cost |
 |---|---|---|---|
-| Dye ban | 2.0% | 1.7% | 2.1% |
-| Sodium targets | 1.4% | 0.9% | 2.0% |
+| Dye ban | 2.1% | 1.9% | 2.3% |
+| Sodium targets | 1.8% | 1.2% | 2.5% |
 
-How much these companies sell matters as much or more. Halving their sales takes the sodium figure from 1.4% to 2.3%.
+How much these companies sell matters as much or more. Halving their sales takes the sodium figure from 1.8% to 2.8%.
 
 **Limits.** No source gives a finished project's full cost at a company known to sell under $1 million. The two bakeries are single cases, and the US one is what its owner told a reporter. News, grant programs, government analyses in the US, Canada, the UK, the EU and Australia, and medical journals were searched. The journals gave four papers on small food makers, none with a cost. State hearing records and court filings were searched too, and gave no cost for a single project. An EU project, SALUX, surveyed small companies in 12 countries about changing recipes, but its reports were not online.
 
@@ -1724,51 +1724,53 @@ This works through the product lists of 906 real companies with under $10 millio
 
 | | Dye ban | Sodium targets | *Theoretical* ultra-processed label | Nutrition Info box |
 |---|---|---|---|---|
-| Small companies with an affected product | 7% | 20% | all | 94% |
-| **Share of all small companies over 3%** | **2.0%** (0.2% to 3.6%) | **1.4%** (0.1% to 3.5%) | **9%** (5% to 15%) | **5%** (0% to 9%) |
-| Number of companies, out of about 11,500 | 220 | 160 | 1,060 | 560 |
-| Share of *affected* small companies over 3% | 31% (3% to 52%) | 7% (0% to 17%) | 9% (5% to 15%) | 5% (0% to 10%) |
-| Chance that at least 5% of affected ones are over | 93% | 66% | 94% | 52% |
-| Middle affected company's yearly cost | 1.7% of sales | 0.4% | 0.4% | 0.2% |
-| Share of all small companies over 1% | 4% | 5% | 28% | 18% |
-| Share of all small companies over 5% | 0.1% | 0.3% | 4% | 0.4% |
+| Small companies with an affected product | 6% | 20% | all | 94% |
+| **Share of all small companies over 3%** | **2.1%** (0.4% to 3.7%) | **1.8%** (0.1% to 4.1%) | **14%** (8% to 20%) | **8%** (0% to 14%) |
+| Number of companies, out of about 14,600 | 310 | 270 | 1,980 | 1,130 |
+| Share of *affected* small companies over 3% | 34% (7% to 53%) | 9% (0% to 20%) | 14% (8% to 20%) | 8% (0% to 14%) |
+| Chance that at least 5% of affected ones are over | 96% | 77% | 100% | 82% |
+| Middle affected company's yearly cost | 1.8% of sales | 0.5% | 0.6% | 0.3% |
+| Share of all small companies over 1% | 4% | 6% | 36% | 24% |
+| Share of all small companies over 5% | 0.3% | 0.4% | 7% | 2% |
 
 Every company counts as affected by the ultra-processed label, because each must check its products. For the box, a company that sells only foods with meat is not affected.
 
 - *Dyes hit few small companies, but hit them hard.* Most use no synthetic dyes. Of those that do, about 3 in 10 would pass 3%.
-- *Labels hit the very smallest.* Under $1 million in sales, 16% would pass 3% for the ultra-processed label and 8% for the box. From $1 million to $10 million, almost none would.
-- *The preservative ban* puts under 0.1% of small companies over 3% (0% to 0.6%). About 1.3% have an affected product.
+- *Labels hit the very smallest.* Under $1 million in sales, 24% would pass 3% for the ultra-processed label and 14% for the box. From $1 million to $10 million, almost none would.
+- *The preservative ban* puts under 0.1% of small companies over 3% (0% to 0.7%). About 1.3% have an affected product.
 - *West Virginia's ban* puts almost no company over 3% of its national sales.
 
-**Against the federal test.** The health department's [2003 guidance](https://aspe.hhs.gov/sites/default/files/documents/dd6288d1b8db19ee8a1f37b3ce775003/guidance-proper-consideration-hhs-2003-rulemaking.pdf) says a "substantial number" means "5 percent or more of the affected small entities within an identified industry." It treats an average yearly impact of "3 - 5% or more" as significant, and warns that "a low average impact on all small entities should not be used to disguise a significant impact on a subset." By this reading the dye ban and the ultra-processed label very likely pass the mark. Sodium targets and the box could go either way. This is a reading of the guidance, not a legal finding.
+**Against the federal test.** The health department's [2003 guidance](https://aspe.hhs.gov/sites/default/files/documents/dd6288d1b8db19ee8a1f37b3ce775003/guidance-proper-consideration-hhs-2003-rulemaking.pdf) says a "substantial number" means "5 percent or more of the affected small entities within an identified industry." It treats an average yearly impact of "3 - 5% or more" as significant, and warns that "a low average impact on all small entities should not be used to disguise a significant impact on a subset." By this reading the dye ban and the ultra-processed label very likely pass the mark. Sodium targets and the box probably do. This is a reading of the guidance, not a legal finding.
 
 **How the count works:**
 
 1. *Size.* Brand owners in USDA's file are matched by name to food makers and food wholesalers that took a [federal pandemic payroll loan](https://data.sba.gov/dataset/ppp-foia). A first loan was 2.5 months of payroll. Census figures then turn payroll into sales.
 2. *Bad matches.* Four small borrowers shared a name with a large national brand. They were dropped, because their sales came to under $2,000 a product.
-3. *Weights.* Companies are weighted to match Census's count of food makers of each size. This leaves out [brands without a plant](#how-much-small-companies-sell).
-4. *Products.* Each company's own list shows which products are affected. Each listed product stands for one to two real ones, which is [probably too few](#how-much-small-companies-sell). Sales are spread unevenly among them, as [store data](https://www.princeton.edu/~reddings/papers/SourcesFirmSuccess.pdf) show.
+3. *Weights.* Companies are weighted to match Census's count of food makers of each size, plus an allowance for [brands that hire someone else to make their food](#how-much-small-companies-sell).
+4. *Products.* Each company's own list shows which products are affected. Each listed product stands for 1.5 to 3.3 real ones, with 2.5 as the center ([why](#how-much-small-companies-sell)). Sales are spread unevenly among them, as [store data](https://www.princeton.edu/~reddings/papers/SourcesFirmSuccess.pdf) show.
 5. *Costs.* Each affected product takes the cheapest response, at the model's price for a company of that size.
 
 **What moves it.** This table shows the share of all small companies over 3%.
 
 | | Dye ban | Sodium targets | Ultra-processed label | Nutrition Info box |
 |---|---|---|---|---|
-| As above | 2.0% | 1.4% | 9% | 5% |
-| USDA's file lists every product | 1.8% | 1.1% | 6% | 3% |
-| Each listed product stands for two | 2.1% | 1.6% | 12% | 7% |
-| Companies sell half as much | 2.3% | 2.3% | 16% | 9% |
-| Companies sell twice as much | 1.6% | 0.9% | 4% | 1% |
-| Products selling under $250,000 a year exempt | 1.2% | 0% | 0% | 0% |
+| As above | 2.1% | 1.8% | 14% | 8% |
+| Each listed product stands for one | 1.8% | 1.1% | 6% | 2% |
+| Each listed product stands for 1.5, the old setting | 2.0% | 1.4% | 9% | 5% |
+| Each listed product stands for 3.3 | 2.3% | 2.2% | 17% | 10% |
+| Companies sell half as much | 2.5% | 2.8% | 23% | 14% |
+| Companies sell twice as much | 1.8% | 1.1% | 7% | 3% |
+| Small companies pay 25% more for ingredients | 2.5% | 1.9% | | |
+| Products selling under $250,000 a year exempt | 1.1% | 0% | 0% | 0% |
 
 **An exemption could matter a great deal for the box.** Companies with fewer than 100 employees can already skip Nutrition Facts on a product that sells "fewer than 100,000 units" a year, if they file a notice and the package and advertising "do not provide nutrition information or make a nutrient content or health claim" ([21 CFR 101.9(j)(18)](https://www.law.cornell.edu/cfr/text/21/101.9)). FDA's proposal ["would similarly exempt those foods from bearing a Nutrition Info box"](https://www.govinfo.gov/content/pkg/FR-2025-01-16/html/2025-00778.htm). The main results leave this out, because most products in USDA's file already carry nutrition facts and would have to drop them. If every product that qualified did so, almost no small company would pass 3%. The last row assumes $2.50 a unit.
 
 **Against other work:**
 
-- *The Small Business Administration* found that for the box ["20 percent of small businesses would see a cost impact of at least three percent of receipts if they were subject to the average level of costs."](https://advocacy.sba.gov/wp-content/uploads/2025/07/Comment-Letter-FDA25-Front-of-Package-Labeling_Final.pdf) It does not show its math. Giving every firm the same cost of about $4,000 a year gives 19% with Census's counts, so this may be how it was done. The model finds 5%, mostly because the smallest companies have few products and so pay less than average.
-- *Cost of a label.* The same letter says companies expect "$4,000-$8,000 per label," from experience in Canada. The model's middle figure is about $7,100. At $4,000 the share over 3% is 2%, and at $8,000 it is 6%.
+- *The Small Business Administration* found that for the box ["20 percent of small businesses would see a cost impact of at least three percent of receipts if they were subject to the average level of costs."](https://advocacy.sba.gov/wp-content/uploads/2025/07/Comment-Letter-FDA25-Front-of-Package-Labeling_Final.pdf) It does not show its math. Giving every firm the same cost of about $4,000 a year gives 18% to 19%, so this may be how it was done. The model finds 8%, mostly because the smallest companies have few products and so pay less than average.
+- *Cost of a label.* The same letter says companies expect "$4,000-$8,000 per label," from experience in Canada. The model's middle figure is about $7,100. At $4,000 the share over 3% is 4%, and at $8,000 it is 9%.
 - *USDA's label for bioengineered food.* USDA found the cost ["only exceeded one percent for food manufacturers with less than $100,000 in receipts."](https://downloads.regulations.gov/AMS-TM-17-0050-2833/content.pdf) It also spread costs by payroll, which gives the smallest companies few products.
-- *A separate version of the dye ban count,* written one company at a time, gave 2.0%, the same as the model, on average.
+- *A separate version of the dye ban count,* written one company at a time, gave 2.0%, the same as the model, on average. That was before the settings for the number of products and companies changed.
 
 **Checks:**
 
@@ -1815,24 +1817,52 @@ The store count row uses RTI's 20,773 companies under $1 million and 2,334 from 
 
 **The result: 3% to 7%, probably 4% to 5%.** FDA's figure fits. The model is inside the range, in the upper half. If the share for all packaged food were 4.4% instead of 5.7%, the dye ban costs 2% more once and 2% less a year, and the box's total does not change. So the sales setting was left alone.
 
-**A bigger problem is how many products each small company has.** The count of companies over 3% uses products posted to USDA's file since 2023. In the sample, companies under $1 million have 3 of those on average, and those from $1 million to $10 million have 5. The setting for missing products assumed that the lists had 6. Going back to 2019, the same companies list 8 and 14. Some of those are no longer sold. At the 9% a year the model uses for products leaving the market, about 6 and 10 would remain. So each listed product probably stands for two to three real ones, not 1.5.
+**How many products each small company has.** The count of companies over 3% uses products posted to USDA's file since 2023. In the sample, companies under $1 million have 3 of those on average, and those from $1 million to $10 million have 5. The model used to count 1.5 real products for each one listed, on the belief that the lists had 6. Going back to 2019, the same companies list 8 and 14. Some of those are no longer sold. At the 9% a year the model uses for products leaving the market, about 6 and 10 would remain. FDA's example of a small company has 10. RTI's store counts give 4.3 for companies under $1 million. So the model now counts 2.5 for each one listed, from 1.5 to 3.3. The center is a judgment inside that evidence.
 
-**The number of companies is also too low.** The 11,500 are food makers with employees. Adding brands without a plant gives about 14,600. RTI found 23,107 companies under $10 million in store data. That includes larger companies that sell little in those stores.
+**How many companies there are.** Census has 11,500 food makers with employees and under $10 million in sales. The model now adds brands without a plant, at the rate seen in the loan records: 24 for every 100 makers under $1 million, and 33 for every 100 from $1 million to $10 million. That gives about 14,600. RTI found 23,107 companies under $10 million in store data. That includes larger companies that sell little in those stores.
 
-This is what both changes would do. They have **not** been made yet:
+**A check.** The industry totals give companies under $10 million about 106,000 products, using RTI's shares. Counting company by company now gives about 125,000. With the old settings it gave 59,000. The two routes use different data, so this supports the change.
 
-| Small companies over 3% of sales | Now | 2.5 products for each one listed (1.5 to 3.3), and 14,600 companies |
+| Small companies over 3% of sales | Old settings | New settings |
 |---|---|---|
-| Dye ban | 2.0%, 220 companies | 2.1%, 320 |
+| Dye ban | 2.0%, 220 companies | 2.1%, 310 |
 | Sodium targets | 1.4%, 160 | 1.8%, 270 |
-| *Theoretical* ultra-processed label | 9%, 1,060 | 14%, 1,990 |
+| *Theoretical* ultra-processed label | 9%, 1,060 | 14%, 1,980 |
 | Nutrition Info box | 5%, 560 | 8%, 1,130 |
 
-Industry totals would not change. The self-employed are still left out. They would raise the count for labels further, because a label costs a lot next to very small sales.
+Industry totals did not change. The self-employed are still left out. They would raise the count for labels further, because a label costs a lot next to very small sales.
 
 **The size tables spread products too evenly.** They give companies under $1 million higher sales per product than real lists show, and companies from $1 million to $10 million lower. For the box, real lists with 2.5 products for each one listed give a one-time cost of 5.9% of a year's sales under $1 million, not 2.4%, and 1.3% from $1 million to $10 million, not 1.5%. Part of this is a matter of definition. RTI sorts companies by what they sell in the stores covered, so some of its "under $1 million" companies are larger.
 
 **What was searched.** Census business, self-employment and Economic Census files, USDA spending data, federal loan records, FDA and USDA rule analyses, a [study of store data](https://www.princeton.edu/~reddings/papers/SourcesFirmSuccess.pdf) and trade press. In 2017 a store data company said the ["smallest manufacturers, nearly 16,000 companies, account for 19% of dollar sales"](https://www.foodnavigator.com/Article/2017/06/15/Big-food-at-a-crossroads-say-Nielsen-Rabobank-Anchin/). It does not say how small, so it cannot be compared. No public source gives sales per product by size of company.
+
+### What a later deadline would save small companies
+
+FDA gave companies under $10 million an extra year for the 2016 Nutrition Facts label. The app can now test this. Both runs use the same random draws, and larger companies keep the original date.
+
+| One more year for companies under $10M | Their one-time cost | Saved | Share over 3% of sales |
+|---|---|---|---|
+| Dye ban, due in 2 years | $70M | $3M ($1M to $9M) | 2.1% to 1.4% |
+| Sodium targets, 3 years | $135M | $10M ($3M to $26M) | 1.8% to 1.4% |
+| *Theoretical* ultra-processed label, 3 years | $570M | $99M ($42M to $167M) | 14% to 11% |
+| Nutrition Info box, 3 years | $364M | $112M ($50M to $179M) | 8% to 5% |
+
+Time helps most with labels, because more of them can wait for a planned redesign. FDA's own 2018 analysis put the savings for small companies from [18 more months](https://www.fda.gov/media/115514/download) at "about $30 million (2016$)". That covers a different label, and work that was already under way. For recipes the saving is smaller, and it rests on the [cost of a short deadline](#what-a-short-deadline-costs), which is uncertain.
+
+### Whether company size matters for other laws
+
+For dyes, loan records showed that small companies use far fewer dyes than the product count suggests. The same test was run on the other laws. The table shows the share of products affected, for companies sized by product count and then by loans:
+
+| Company's yearly sales | Sodium targets | Ultra-processed label | BHA, BHT and TBHQ |
+|---|---|---|---|
+| Under $1M | 12%, then 10% | 79%, then 82% | 2.0%, then 0.6% |
+| $1M to $10M | 13%, then 13% | 79%, then 78% | 2.6%, then 1.5% |
+| $10M to $500M | 16%, then 12% | 83%, then 77% | 6.3%, then 3.4% |
+
+- *Sodium and ultra-processed foods* show no steady pattern by size, so nothing was changed.
+- *The preservatives* look like dyes: the smallest companies use them less. Correcting for it would raise the ban from $498M to between $512M and $537M. Only a few of the 290 smallest companies use them (0.1% to 1.3% of products), so this is shown here and not built in.
+
+**What small companies pay for ingredients.** No study of food companies was found. A [study of electricity](https://www.nber.org/papers/w13778) sold to US factories found that purchase size and place explain most of the spread in prices, so a small-buyer penalty is likely. If small companies paid 25% more for replacement ingredients, the dye ban would put 2.5% of them over 3% of sales, not 2.1%. Sellers of natural colors do not publish prices by order size in a form that could be collected.
 
 ## Known weaknesses
 

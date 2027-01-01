@@ -20,7 +20,7 @@ Last reviewed December 2026. Items marked **tested** were checked with data or a
 - **Front-of-package labels:** FDA's proposed box, and a theoretical label on ultra-processed foods. [How](methodology.md#front-of-package-labels)
 - **Label timing** measured from FDA's 2016 Nutrition Facts label. [How](methodology.md#when-companies-change-their-labels)
 - **Products that cannot meet a nutrient limit** counted, using what happened in four other countries. [How](methodology.md#products-that-cannot-meet-a-limit)
-- **Cost by company size,** as a share of sales, and a count of small companies over 3%. [How](methodology.md#cost-by-company-size)
+- **Cost by company size,** as a share of sales, a count of small companies over 3%, and what a later deadline would save them. [How](methodology.md#cost-by-company-size)
 - **General settings for any ban** tested on eight ingredients that are not dyes, and sales per product corrected. [How](methodology.md#settings-for-any-ban)
 - **A preservative ban,** the first with a mix of easy and hard changes. [Results](methodology.md#testing-the-model-on-preservatives)
 - **A ban on nitrites in cured meat,** the first case about food safety. It is theoretical. Some products can now be set as impossible to make safely. [Results](methodology.md#testing-the-model-on-nitrites)
@@ -80,12 +80,9 @@ The model can estimate a state law on its own. It does not subtract state laws f
 
 The model now [reports costs for four sizes of company](methodology.md#cost-by-company-size). Its share of sales for small companies [now fits both FDA and Census data](methodology.md#how-much-small-companies-sell). What is left:
 
-- **Correct the count of small companies over 3% of sales.** It gives each company too few products and leaves out brands that hire others to make their food. [Fixing both](methodology.md#how-much-small-companies-sell) would raise the box from 5% to 8% and the ultra-processed label from 9% to 14%. **Needs a decision**
 - **Count the self-employed.** About 65,000 food businesses have no employees. Nothing found shows how many sell packaged food in stores
-- **Size more brand owners by loan records or store data.** Dyes [now use loan records](methodology.md#cost-by-company-size), and so does the count of small companies over 3% of sales. The other laws still rank companies by number of products
-- **Find what small companies pay** for labels and ingredients compared with large ones. The model uses one price for all
-- **Find a small company's full cost of a finished recipe change.** A [search](methodology.md#small-companies-and-simple-changes) found only partial figures, from almost nothing to about $13,000. The model uses $29,000 for a functional change, which may be somewhat high. Halving the cost for companies under $10 million lowers the totals tested by 2% at most, and the sodium share of small companies over 3% of sales from 1.4% to 0.9%. How much they sell matters as much or more, so that comes first
-- **Show what a longer deadline would save** small companies. An exemption by product sales can now be tested
+- **Find what small companies pay** for labels and ingredients compared with large ones. The model uses one price for all. [No study was found](methodology.md#whether-company-size-matters-for-other-laws)
+- **Find a small company's full cost of a finished recipe change.** A [search](methodology.md#small-companies-and-simple-changes) found only partial figures, from almost nothing to about $13,000. The model uses $29,000 for a functional change, which may be somewhat high. Halving the cost for companies under $10 million lowers the totals tested by 2% at most, and the sodium share of small companies over 3% of sales from 1.8% to 1.2%
 
 ## What is flimsy
 
@@ -108,9 +105,9 @@ The model now [reports costs for four sizes of company](methodology.md#cost-by-c
 | School products | For milk, fries, chips and frozen desserts, mostly judgments. Sales by food are from 2009-10, scaled up by all school food service spending | Published district bids and state contracts, or a newer USDA purchase study |
 | What replaces fried school foods, and who sells it | Partly checked. In New York City's purchase records, 5% of roasted and grilled chicken came from the makers of its breaded chicken. If companies kept 25% of sales, the proposal would cost $245M once. At 80%, $191M | Records from a district that stopped buying breaded foods, or from several more cities |
 | Making school grain foods 100% whole grain | The largest part of the school meals estimate. 281 of 282 school breads and similar foods checked still have refined flour. The yearly cost, 4% of sales (0 to 12%), is a judgment. It comes to $72M a year. [School bids](methodology.md#yearly-costs) for both kinds of bread range from no gap to 46% | Bakery recipes, yields and costs for half and 100% whole wheat, or bids that price both for buns, pizza crust and pasta |
-| Size of each brand owner | Ranked by number of products, which is only loosely tied to sales. Dyes are corrected with loan records, which moved the estimate by 7%. Other laws are not | Loan or store records for more brand owners |
+| Size of each brand owner | Ranked by number of products, which is only loosely tied to sales. Dyes are corrected with loan records, which moved the estimate by 7%. Sodium and ultra-processed foods [need no correction](methodology.md#whether-company-size-matters-for-other-laws). For three preservatives it would add 3% to 8% | Loan or store records for more brand owners |
 | How many products have dyes | About 40,000 in 2025, [worked out four ways](methodology.md#how-many-products-have-dyes) that range from 37,000 to 44,000. Moves the dye estimate by about 10% either way | A printed total, or store data for 2026 |
-| How much small companies sell | Public data point to 3% to 7% of sales, and the model uses 5% to 6%. The products listed for each small company are too few, so labels weigh on them more than shown | Store sales by size of company |
+| How much small companies sell | Public data point to 3% to 7% of sales, and the model uses 5% to 6%. Each product listed for a small company stands for 2.5 real ones, which is partly a judgment. At 1.5 or 3.3, the box puts 5% or 10% of them over 3% of sales | Store sales by size of company |
 | Chance of failure | 25% extra work, which matches a [Belgian survey](methodology.md#how-often-projects-fail) of all innovation projects at food companies. Moves the dye estimate from $1.02B with none to $1.31B if it could reach 200% | A failure rate for recipe changes, and how much a failed one costs |
 | What allergen controls cost | FDA's figure for a plant leaves out lost production, and how many products share a line is a guess. Moves the sesame estimate from $46M to $76M | What longer cleaning costs at real plants, or a survey of plants after 2023 |
 | Hours to check a product for an allergen | A judgment, from 15 minutes to 2 hours. Moves the sesame estimate from $40M to $78M | Accounts from companies that checked spices and flavors for sesame |

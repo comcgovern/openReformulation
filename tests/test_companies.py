@@ -24,7 +24,9 @@ def test_companies_have_no_names_and_stand_for_census_counts():
     raw = pd.read_csv("src/reformcost/data/companies.csv")
     assert list(raw) == ["company", "sector", "sales_from"]
     assert table["company"].is_unique and len(table) > 800
-    firms = load()["small_companies"]["census_firms"]["values"]
+    firms = companies.firm_counts()
+    makers = load()["small_companies"]["census_firms"]["values"]
+    assert sum(makers.values()) == 11_461 and 14_000 < sum(firms.values()) < 15_000
     assert table.groupby("sales_from")["weight"].sum().to_dict() == pytest.approx(firms)
     listed = products.nutrient_table()
     assert set(listed["company"].dropna().astype(int)) == set(table["company"])
@@ -117,3 +119,20 @@ def test_not_for_every_policy():
         assert not companies.can_estimate(result)
         with pytest.raises(ValueError):
             companies.burden(result)
+
+
+def test_small_companies_have_about_as_many_products_as_in_the_totals(box):
+    """Two routes to the products of companies under $10M: company lists, and RTI's shares of all products."""
+    table = companies.company_table().set_index("company")
+    listed = products.nutrient_table()["company"].value_counts().reindex(table.index)
+    by_company = (listed * table["weight"]).sum() * load()["small_companies"]["products_per_listed"]["value"]
+    in_totals = box.by_size().set_index("size")["upcs"][["Under $1M", "$1M to $10M"]].sum()
+    assert 0.7 < by_company / in_totals < 1.4
+
+
+def test_a_later_deadline_saves_small_companies_money(box):
+    saved = companies.extra_time(box, 12, draws=1000)
+    assert 0 < saved["p5"] < saved["saved"] < saved["p95"] < saved["before"]
+    assert companies.extra_time(box, 0, draws=1000)["saved"] == 0
+    with pytest.raises(ValueError):
+        companies.extra_time(estimate(load_policy("school_added_sugars_2024"), draws=200))

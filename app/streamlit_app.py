@@ -5,7 +5,7 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from reformcost import Policy, companies, estimate, load_policy, overlap, scale_limits, sensitivity, steps
+from reformcost import Policy, companies, estimate, load_policy, overlap, scale_limits, sensitivity, states, steps
 from reformcost.engine import READING_NAMES
 from reformcost.ingredients import SUBSTANCES
 from reformcost.costs import products_on_market
@@ -70,6 +70,11 @@ def run_companies(policy: Policy, baseline: str, method: str, year: int, changes
     return companies.count_over(run(policy, baseline, method, year, changes), exempt_below=exempt_below)
 
 
+@st.cache_data(show_spinner="Working out the savings")
+def run_extra_time(policy: Policy, baseline: str, method: str, year: int, changes: dict, months: int):
+    return companies.extra_time(run(policy, baseline, method, year, changes), months, method=method, step_changes=changes)
+
+
 @st.cache_data(show_spinner="Testing assumptions")
 def run_sensitivity(policy: Policy, baseline: str, method: str, year: int, changes: dict):
     return sensitivity(policy, baseline, year, method, changes)
@@ -78,6 +83,16 @@ def run_sensitivity(policy: Policy, baseline: str, method: str, year: int, chang
 @st.cache_data(show_spinner="Comparing laws")
 def run_overlap(first: Policy, second: Policy, baseline: str, method: str, year: int):
     return overlap(first, second, baseline, year, method)
+
+
+@st.cache_data(show_spinner="Working out state laws")
+def run_states(policy: Policy, names: list[str], baseline: str, year: int, changes: dict):
+    return states.after_state_laws(policy, names, baseline=baseline, dollar_year=year, step_changes=changes)
+
+
+@st.cache_data(show_spinner="Adding states")
+def run_spread(policy: Policy, baseline: str, year: int, changes: dict):
+    return states.spread(policy, baseline=baseline, dollar_year=year, step_changes=changes)
 
 
 with st.sidebar:
@@ -484,10 +499,20 @@ with company_size:
         st.caption("Yearly cost spreads the one-time cost over 10 years at 3% and adds the cost each year after. It is before any price "
                    "increase. It and the cost per product include profit lost to competitors, which the one-time total leaves out. FDA's parent "
                    "department treats a cost above 3% of yearly revenue as significant for a small business.")
-        st.caption("**For the smallest companies, one-time costs could weigh about twice as much.** Census data suggest they sell less than the model assumes. "
+        st.caption("**For companies under $1 million, one-time label costs could weigh about twice as much.** Product lists of real companies show more "
+                   "products for their sales than this table assumes. The count below uses those lists. "
                    "The model also gives every company the same label cost and the same ingredient prices. "
                    "Under a state law, sales are national sales.")
         st.download_button("Download table (CSV)", sizes.to_csv(index=False), "cost_by_company_size.csv", "text/csv")
+
+        if method == "expanded":
+            st.subheader("What would a later deadline save small companies?")
+            extra = st.number_input("Extra months for companies with under $10 million in sales", min_value=0, max_value=36, value=0, step=6,
+                                    key=f"extra-{preset}", help="FDA gave companies this size an extra year for the 2016 Nutrition Facts label.")
+            if extra:
+                later = run_extra_time(policy, baseline, method, year, changes, int(extra))
+                st.write(f"They would save about **{money(later['saved'])}** once ({money(later['p5'])} to {money(later['p95'])}), "
+                         f"out of {money(later['before'])}. Larger companies keep the original date.")
 
         st.subheader("How many small companies would pay more than 3% of sales?")
         if not companies.can_estimate(result):
@@ -565,6 +590,38 @@ with versions:
             st.caption("Both laws are due at the sooner of the two deadlines. These figures use general assumptions about product "
                        "counts and sales, so they differ from the estimates above. Yearly costs and any edits to the cost of "
                        "one recipe are left out.")
+
+    if states.can_add_states(policy) and method == "expanded":
+        st.subheader("State laws")
+        if policy.market_share == 1:
+            st.write("If some states already have this rule, companies selling there have done part of the work, and a national law adds less.")
+            named = st.multiselect("States assumed to have the same rule already", list(states.populations().index), key=f"states-{preset}",
+                                   help="None are assumed unless you pick them. Several states have passed laws on dyes and additives. In December "
+                                        "2026 courts were blocking the two broadest, in West Virginia and Texas, at least in part.")
+            if named and len(named) < len(states.populations()):
+                found = run_states(policy, named, baseline, year, changes)
+                st.write(f"These states hold {found['share']:.0%} of US residents. A national law would then add **{money(found['left'])}** once "
+                         f"({money(found['p5'])} to {money(found['p95'])}), not {money(found['national'])}, and {money(found['yearly_left'])} "
+                         f"a year, not {money(found['yearly_national'])}.")
+        if st.toggle("Show what happens as more states adopt this rule", key=f"spread-{preset}"):
+            grown = run_spread(policy, baseline, year, changes)
+            lines = grown.melt("share", ["everywhere_sales", "separate_sales", "left_sales"], "answer", "sales")
+            lines["answer"] = lines["answer"].map({"everywhere_sales": "Change it everywhere", "separate_sales": "Make a separate version",
+                                                   "left_sales": "Stop selling it there"})
+            st.altair_chart(alt.Chart(lines.dropna()).mark_line(point=True).encode(
+                x=alt.X("share:Q", title="Share of the country with the rule", axis=alt.Axis(format="%")),
+                y=alt.Y("sales:Q", title="Share of affected sales", axis=alt.Axis(format="%")),
+                color=alt.Color("answer:N", title="What companies do", scale=alt.Scale(range=[BLUE, "#e0752d", "#8a8a8a"])),
+                tooltip=[alt.Tooltip("answer:N", title="Response"), alt.Tooltip("share:Q", title="Share of country", format=".0%"),
+                         alt.Tooltip("sales:Q", title="Share of sales", format=".0%")]), width="stretch")
+            grown[[c for c in grown if c not in ("total", "ongoing")]] *= 100
+            grown[["total", "ongoing"]] /= 1e6
+            st.dataframe(grown.rename(columns={"share": "Share of country (%)", "total": "One-time cost ($M)", "ongoing": "Each year after ($M)",
+                                               "everywhere_sales": "Changed everywhere (% of sales)", "separate_sales": "Separate version (% of sales)",
+                                               "left_sales": "Not sold there (% of sales)"}).drop(columns=[c for c in grown if c.endswith("_products")])
+                         .style.format("{:,.1f}"), hide_index=True, width="stretch")
+            st.caption("Every state is taken to have the same rule, due on the same date. Large stores may refuse products they cannot sell in "
+                       "every state, which would push companies to change products everywhere sooner than this shows.")
 
 with assumptions:
     for note in policy.notes:

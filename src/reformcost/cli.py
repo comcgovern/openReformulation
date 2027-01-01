@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import argparse
 
-from . import companies, products, steps
+from . import companies, products, states, steps
 from .engine import BASELINES, METHODS, estimate, load_policy, overlap, sensitivity
 
 
@@ -16,7 +16,10 @@ def main() -> None:
     parser.add_argument("--sensitivity", action="store_true")
     parser.add_argument("--steps", action="store_true", help="show the hours and costs behind one recipe change")
     parser.add_argument("--with", dest="other", metavar="POLICY", help="a second law, to see what the two cost together")
+    parser.add_argument("--states", metavar="NAMES", help="states that already have the same rule, separated by commas, to see what a national law adds")
     parser.add_argument("--companies", action="store_true", help="count small companies whose cost passes 1%%, 3%% and 5%% of sales")
+    parser.add_argument("--extra-months", type=int, default=0, metavar="MONTHS",
+                        help="show what this much more time would save companies with under $10 million in sales")
     parser.add_argument("--exempt-below", type=float, default=0.0, metavar="DOLLARS",
                         help="with --companies, let off products that sell less than this a year")
     args = parser.parse_args()
@@ -56,6 +59,10 @@ def main() -> None:
         print("By company size. Shares are percentages. Totals are in millions, amounts per product in thousands.")
         print("Shares of sales are for a company whose products are all affected, before any price increase.")
         print(table.round(1).to_string(index=False), "\n")
+        if args.extra_months and args.method == "expanded":
+            later = {k: v / 1e6 for k, v in companies.extra_time(result, args.extra_months, method=args.method).items()}
+            print(f"With {args.extra_months} more months, companies under $10M would save {later['saved']:,.1f} once "
+                  f"({later['p5']:,.1f} to {later['p95']:,.1f}), of {later['before']:,.1f}.\n")
     if args.companies and companies.can_estimate(result):
         table = companies.count_over(result, exempt_below=args.exempt_below)
         table[[c for c in table if "share" in c or c in ("level", "p5", "p95", "affected_p5", "affected_p95", "chance_substantial", "typical_cost")]] *= 100
@@ -80,6 +87,12 @@ def main() -> None:
         both[["p5", "median", "p95"]] /= 1e6
         print("\nOne-time cost of two laws, both due at the sooner deadline. General assumptions on counts and sales.")
         print(both.round(0).to_string())
+    if args.states:
+        found = states.after_state_laws(policy, [name.strip() for name in args.states.split(",")],
+                                        baseline=args.baseline, dollar_year=args.dollars, method=args.method)
+        print(f"\nIf {args.states} already had the same rule ({found['share']:.1%} of US residents), a national law would add "
+              f"{found['left'] / 1e6:,.0f} once ({found['p5'] / 1e6:,.0f} to {found['p95'] / 1e6:,.0f}), not {found['national'] / 1e6:,.0f},")
+        print(f"and {found['yearly_left'] / 1e6:,.0f} a year, not {found['yearly_national'] / 1e6:,.0f}.")
     if args.steps:
         for role in result.by_role["role"]:
             print(f"\nOne recipe, firm with $10M to $500M in sales, {role.replace('_', ' ')} change, central values:")
