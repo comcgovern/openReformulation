@@ -31,6 +31,7 @@ Cost to industry, 2025 dollars. Brackets show the 5th to 95th percentile. These 
 | The same, if each food also met FDA's lower target for its average | $2.9B ($1.5B to $5.7B) | $4.1B ($2.1B to $7.9B) | $0.4B ($0.1B to $0.8B) | $30.5B ($18.0B to $47.5B) |
 | 2024 school meals rule, added sugars limits on yogurt and flavored milk | $12M ($6M to $24M) | own count | $9M ($3M to $19M) | $234M ($137M to $374M) |
 | USDA's December 2026 [school meals proposal](docs/methodology.md#testing-the-model-on-school-meals): sugar, whole grain, fried food and snack limits | $233M ($117M to $447M) | own count | $101M ($32M to $195M) | $3.9B ($2.4B to $5.7B) |
+| California's limits on [ultra-processed school foods](docs/methodology.md#testing-the-model-on-ultra-processed-school-foods), broadest reading | $49M ($22M to $98M) | own count | $37M ($10M to $72M) | $2.2B ($1.3B to $3.3B) |
 | West Virginia's dye ban, if it takes effect | $19M ($8M to $40M) | already used | $2M ($0M to $7M) | $10.1B ($6.2B to $15.0B) |
 | *Theoretical:* a front-of-package label on [ultra-processed foods](docs/methodology.md#front-of-package-labels) | $2.5B ($1.5B to $4.4B) | $4.1B ($2.7B to $6.5B) | $0.8B ($0B to $3.2B) | $1.5B ($1.0B to $2.2B) |
 | H.R. 9048, proposed: [gluten grains as a major allergen](docs/methodology.md#testing-the-model-on-allergens) | $155M ($102M to $225M) | $299M ($196M to $438M) | $9M ($4M to $17M) | $177M ($113M to $260M) |

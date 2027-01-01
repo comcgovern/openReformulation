@@ -29,6 +29,7 @@ PRESETS = {
     "H.R. 9048: gluten grains as a major allergen": "hr9048_gluten_grains",
     "Sesame as a major allergen (2023, looking back)": "sesame_faster_act",
     "USDA's proposed school meals rule (December 2026)": "school_meals_2026",
+    "California's limits on ultra-processed school foods": "ca_ab1264_schools",
     "Your own ingredient ban": "ban",
     "Your own nutrient limit": "limit",
 }

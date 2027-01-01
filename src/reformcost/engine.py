@@ -87,6 +87,7 @@ class Policy:
     # Optional `sales_kept_on_exit`, [low, central, high]: see exit in parameters.yaml.
     # Optional `cannot_change`, [low, central, high]: the share of the group's products that no recipe change
     # can bring into line, for example because the food would not be safe. They are dropped. Needs `annual_sales`.
+    # Optional `roles`: a mix of difficulties in place of one `role`, as shares that add up to 1.
     # Optional `lost_to_industry`, [low, central, high]: see exit in parameters.yaml. Low where buyers must buy something else.
     # Optional `replaced: true` says that is because a version that complies would be a different product, such as grilled
     # chicken for nuggets. The app then offers to assume the food could be changed after all.
@@ -190,6 +191,9 @@ class Policy:
         for group in self.product_groups:
             if group.get("role", self.ingredient_role) not in costs.ROLES:
                 raise ValueError(f"role must be one of {costs.ROLES}")
+            if (mix := group.get("roles")) is not None and (
+                    "role" in group or set(mix) - set(costs.ROLES) or min(mix.values(), default=0) <= 0 or abs(sum(mix.values()) - 1) > 1e-6):
+                raise ValueError(f"roles needs shares of {costs.ROLES}, each above 0, that add up to 1, and no role beside it")
             recipes = group.get("recipes_per_product")
             if recipes is not None and not (len(recipes) == 3 and 0 < recipes[0] <= recipes[1] <= recipes[2] <= 1):
                 raise ValueError("recipes_per_product must be [low, central, high], above 0 and up to 1")
@@ -262,7 +266,7 @@ class Policy:
 
     def with_role(self, role: str) -> "Policy":
         """Use one ingredient role for every product, dropping any set group by group."""
-        groups = tuple({k: v for k, v in g.items() if k != "role"} for g in self.product_groups)
+        groups = tuple({k: v for k, v in g.items() if k not in ("role", "roles")} for g in self.product_groups)
         return replace(self, ingredient_role=role, product_groups=groups, role_mix=None)
 
 
@@ -415,11 +419,13 @@ def _groups(policy: Policy, baseline: str, dollar_year: int, rng: np.random.Gene
             if technical_limits and group.get("cannot_change"):
                 cannot = _triangular(rng, tuple(group["cannot_change"]), n)
             # A tiny floor instead of zero, so that averages per product stay defined.
-            for can, part in ((True, 1 - cannot), (False, np.maximum(cannot, 1e-9))):
-                if can or cannot.any():
-                    yield (group["name"], group["category"], group.get("role", policy.ingredient_role), group.get("size"),
-                           private, formulas * part / recipes, formulas * part, sales, group.get("ongoing_cost_share"),
-                           group.get("sales_kept_on_exit"), can, 0.0, None, None)
+            for role, mixed in group.get("roles", {group.get("role", policy.ingredient_role): 1.0}).items():
+                for can, part in ((True, 1 - cannot), (False, np.maximum(cannot, 1e-9))):
+                    if can or cannot.any():
+                        part = part * mixed
+                        yield (group["name"], group["category"], role, group.get("size"),
+                               private, formulas * part / recipes, formulas * part, sales, group.get("ongoing_cost_share"),
+                               group.get("sales_kept_on_exit"), can, 0.0, None, None)
         return
     ban = policy.substances and not policy.limits
     share = _triangular(rng, policy.count_adjustment or _bounds(p["ban_count_uncertainty" if ban else "prevalence_uncertainty"]), n)

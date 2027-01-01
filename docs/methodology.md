@@ -116,7 +116,7 @@ Where the figures come from:
 - *Infant formula.* The regulator used [A$200,000 per product](https://www.foodstandards.gov.au/sites/default/files/2026-05/P1066_Supporting%20Document%205%20-%20Preliminary%20consideration%20of%20costs%20and%20benefits.pdf) and says "a number of submitters" supported it. One said its own cost would be higher.
 - *UK.* The British Retail Consortium gave the food regulator [£25,000 per product line](https://researchonline.gcu.ac.uk/ws/files/3796757/UK_Salt_Paper_resubmission_2_with_tables_H._Mason_.pdf) for cutting salt. This is reported secondhand.
 
-RTI's own [2002 model](https://www.foodrisk.org/files/reformulating_cost_FR.pdf) put a functional change at $85,719, or about $153,000 today.
+RTI's own [2002 model](https://www.foodrisk.org/files/reformulating_cost_FR.pdf) put a functional change at $85,719, or about $153,000 today. RTI's 2026 report for the candy industry [is quoted](https://www.confectionerynews.com/Article/2026/09/01/us-food-dye-phase-out-puts-natural-color-supply-chain-under-pressure/) as saying that replacing dyes costs $50,000 to $500,000 a product. The model's medians, $63,000 for a company with $1 million to $10 million in sales and $313,000 for the largest, sit inside that.
 
 Company figures may leave out staff time. Companies giving figures to a regulator also have a reason to report high costs, not low ones.
 
@@ -321,7 +321,7 @@ At 66 hours a week every figure is 29% higher, and at 103 hours it is 17% lower.
 
 **The margin is often not lost.** It is lost only if the line would have been busy. In Census's survey for the third quarter of 2026, 58% of food plants that gave a reason for running below capacity named [too few orders](https://www2.census.gov/programs-surveys/qpc/tables/2026/2026-qtr-table-final-q3.xlsx). Those plants can probably fit many trials into idle time.
 
-**How long trials take is the weak point.** No study was found. A trade journal says a trial means [running the line "at full operating conditions"](https://www.ift.org/food-technology-magazine/formulating-for-new-product-scale-up), and that the food "may not be sellable". One consultant says to [budget for at least two trials](https://zane.marketing/reformulation-downstream-consequences-india/). Two full shifts would cost:
+**How long trials take is the weak point.** No study was found. One finished project gives a count: a Scottish meat company that cut the fat in a best-selling product said ["We carried out two trials"](https://www.fdf.org.uk/globalassets/resources/case-studies/fdf-scotland/reformulation-case-study-compilation.pdf), and called itself "very lucky". A trade journal says a trial means [running the line "at full operating conditions"](https://www.ift.org/food-technology-magazine/formulating-for-new-product-scale-up), and that the food "may not be sellable". One consultant says to [budget for at least two trials](https://zane.marketing/reformulation-downstream-consequences-india/). Two full shifts would cost:
 
 | Company sales | Two full shifts | The model's bought-in cost for a major change |
 |---|---|---|
@@ -540,6 +540,8 @@ USDA's file keeps past versions of each product. For this project, the first and
 - That leaves about 6% changed, or 2% a year. Breakfast cereals were highest, at 4%, and canned and packaged produce lowest, at 1%
 
 Popular products change more. Lee, Tuchman and Wang found that changed products were "1.7% (UPCs), 25.8% (units sold)" of the market from 2018 to 2023. Since good sellers are the ones worth reformulating, the model uses 4% a year, within a range of 2% to 8%. It assumes a combined change saves 40% of the cost, within a range of 0 to 80%. That second number is a judgment.
+
+FDA's [2014 figures](https://www.govinfo.gov/content/pkg/FR-2014-08-12/html/2014-19004.htm) fit. It put new products at 8% a year, and new or reformulated ones at 10%. That implies about 2% reformulated, and is close to the 9% a year of products leaving the market that the model uses.
 
 The effect is small: 2% off the dye ban and 3% off the sodium targets.
 
@@ -1593,6 +1595,74 @@ USDA's main figure, about $1.5 billion a year, is mostly food and labor costs to
 - **Day care and summer programs,** which follow some of the same rules and buy many foods in stores
 - **Doughnuts** are fried as well as sweet. They are counted, but some may have no version that is allowed
 
+## Testing the model on ultra-processed school foods
+
+California passed a [law](https://aglaw.psu.edu/wp-content/uploads/2025/10/05-CA-AB-1264-10.8.25.pdf) in October 2025, AB 1264, on ultra-processed foods in public schools. Schools must begin to phase out "ultraprocessed foods of concern" by July 1, 2029. From July 1, 2032, "a vendor shall not offer" them to a school. The state has until June 1, 2028 to say which foods those are. This case tests something new: a rule that several ingredients can break at once, that can be met in two ways, and that gives no option to add a label.
+
+**Result: $49M once ($22M to $98M), then $37M a year ($10M to $72M), if every food that meets the law's definition must go.** That is the broadest reading. The state may pick fewer. At half of these foods, the cost is $25M once and $18M a year. At a quarter, $12M and $9M. By FDA's method, which assumes every product is changed, it would be $2.2B.
+
+No other estimate of what the law would cost food makers was found. The legislature's [committee analysis](https://aesm.assembly.ca.gov/system/files/2025-04/ab-1264.pdf) gives none.
+
+### Which foods it covers
+
+The law calls a food ultra-processed if it has both of these:
+
+1. An added substance that FDA lists as an emulsifier, stabilizer, thickener, color, flavoring, flavor enhancer, aerating gas or low-calorie sweetener
+2. "10 percent or greater of total energy" from saturated fat or from added sugars, at least 1 mg of sodium per calorie, or a low-calorie sweetener
+
+Milk, whole foods and foods that USDA gives to schools are exempt. `scripts/school_upf_count.py` applies this to the 2,806 products in USDA's file that are sold to schools. Of those, 2,485 list everything needed.
+
+| School foods | Products in the file with full data | Ultra-processed under the law |
+|---|---|---|
+| Breaded meat, fish and cheese | 95 | 100% |
+| Pizza, burritos, sandwiches and other meals | 477 | 95% |
+| Other meat and eggs | 303 | 90% |
+| Cheese | 134 | 88% |
+| Grain foods | 658 | 85% |
+| Dressings, sauces and condiments | 164 | 77% |
+| Chips and similar snacks | 90 | 66% |
+| Potatoes and other vegetables | 364 | 59% |
+| Fruit | 65 | 29% |
+| Juice and other drinks | 86 | 27% |
+| **All** | 2,485 | **80%** |
+
+- *Most have an emulsifier, thickener or similar additive* (88% of those covered). 65% have natural flavor, 23% have artificial flavor or a flavor enhancer, and 2% have a certified color.
+- *Sodium is the usual second reason.* 77% are over that line. 39% are over the line for saturated fat and 38% for added sugars.
+- *Natural flavors are a gray area.* The law lets off "spices and other natural seasonings and flavorings as listed in Section 182.10", which is a list of herbs and spices. Without natural flavors the share is 73%, not 80%.
+- *The count could be low.* FDA's list gives many substances more than one use. The word search does not count acids, vinegar or sugar, which the list may also call flavorings.
+
+A quick read of 42 products found no clear mistake. That is a small check, and only the start of each ingredient list was read.
+
+### Two ways out
+
+A company can take out every listed substance, or get under all three nutrient lines. The model takes the easier one for each product. One kind of substance is a functional change, and several are a major one. Cuts in nutrients use [the usual scale](#nutrient-limits). Cutting nutrients is the easier way for fewer than 10% of most foods, and 28% of breaded ones. A little over half of covered products need a major change.
+
+Some products cannot change and still be the same food. Processed cheese, for example, is made with emulsifying salts. No one has tried a rule like this, so the shares are judgments. They start from how many products of each kind comply today: none of the breaded foods, 5% of meals, 15% of grain foods and 40% of vegetables. The center runs from 5% to 35% that cannot change. This matters little for the total. If all could change it would be $50M, and if 60% could not it would be $49M, because lost profit replaces recipe work.
+
+### What companies would do
+
+| | Share of products | Share of their California school sales |
+|---|---|---|
+| Change the recipe everywhere | 2% | 18% |
+| Make a California version | 4% | 37% |
+| Stop selling it to California schools | 62% | 45% |
+| Due to be retired anyway | 32% | under 1% |
+
+California schools are a small market. They serve about 12% of the country's school lunches, and the average school product sells about $1.5M a year nationally, or $200,000 there. That rarely repays a recipe that costs $110,000 to $260,000. So most products would leave, and the best sellers would change. Schools would have to replace nearly half of what they now buy of these foods, from companies whose food complies or by cooking. In a [Stanford study](https://med.stanford.edu/news/all-news/2026/09/ultra-processed-school-food.html), directors of 20 California districts named budgets, staff, buying food and kitchens as their biggest worries. Those costs fall on schools and are not counted here.
+
+- *Each company decides alone.* When many leave at once, those that stay could win more orders, so more might change than the model says.
+- *Profit that moves to other companies* is about $143M. It is not in the total. As in the [other school cases](#fried-foods-are-replaced-not-reformulated), 10% of lost profit is lost to the industry as a whole. With the general 25%, the total would be $70M.
+- *If the whole country did this,* it would cost $232M once and $81M a year. 73% of sales would be reformulated, not 55%, because the market would be large enough.
+
+### What the estimate rests on
+
+- *Products and school spending* come from the same sources as the [federal proposal](#how-many-school-products). Spending is from 2009-10, raised by 65%. Foods donated by USDA are left out. Foods made from them, such as nuggets from donated chicken, are counted.
+- *How many school products are sold in California* is a judgment: 70% (40% to 100%), with 85% of sales. At 40% the total is $44M, and at 100% it is $52M.
+- *Time.* The model counts from June 2028, when the state must name the foods, to July 2032. Counting from the day the law passed changes the total by 2%.
+- *Yearly costs* use the model's [general flat shares](#yearly-costs), 1% to 2% of sales and up to 5%, plus the cost of handling a separate California version. Nothing specific to these foods was found.
+
+**Do not add this to the federal proposal.** That one would change many of the same foods by July 2029, and companies could do both jobs at once.
+
 ## FDA's count leaves out meat
 
 FDA's count of 322,000 products covers only food that FDA regulates. For processed fish, meat and eggs, [its analysis says](https://www.fda.gov/media/185202/download) that means "vegetable-based meat alternatives, fish except for catfish, and some egg products." USDA regulates most other meat. USDA's food safety agency counted about [98,000 labels](https://www.govinfo.gov/content/pkg/FR-2024-03-18/pdf/2024-05479.pdf) for meat, poultry and egg products in 2022, which includes fresh meat.
@@ -1711,6 +1781,8 @@ The model starts from FDA's count of 322,326 packaged foods, plus about 40,000 [
 | Total | 362,000 | 660,000 |
 
 So store data point to almost twice as many products. The match is rough, because the two sources group foods differently.
+
+**An older FDA count agrees with the store data.** In [2014](https://www.govinfo.gov/content/pkg/FR-2014-08-12/html/2014-19004.htm) FDA used its earlier labeling cost model to estimate "approximately 690,000 Universal Product Codes (UPCs) of FDA-regulated foods." That leaves out supplements. So FDA's own figures have run from 322,000 to 690,000, depending on the data behind them, and both counts shown here are within that range.
 
 **What it changes.** Total sales stay the same, so each product sells less, and more are dropped:
 
