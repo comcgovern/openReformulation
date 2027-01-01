@@ -1,4 +1,6 @@
 """Nothing is counted twice: every built-in policy, every draw."""
+import subprocess
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -63,3 +65,13 @@ def test_profit_lost_and_won_come_from_the_same_sales(result):
         pytest.skip("nothing is dropped")
     lost = result.draws["lost_products"] + result.draws["won_by_rivals"]
     assert np.all(lost <= 1.4 * ended + 1e-6)
+
+
+def test_a_separate_simulation_of_single_products_agrees():
+    """The script rebuilds two policies without the model's formulas. It runs on its own because it replaces the parameters."""
+    script = Path(__file__).parents[1] / "scripts" / "rebuild_check.py"
+    out = subprocess.run([sys.executable, str(script)], capture_output=True, text=True, check=True).stdout
+    rows = [line.replace(",", "").split() for line in out.splitlines() if line.startswith("one-time total")]
+    assert len(rows) == 2
+    for *_, model, rebuilt in rows:
+        assert float(rebuilt) == pytest.approx(float(model), rel=0.02)

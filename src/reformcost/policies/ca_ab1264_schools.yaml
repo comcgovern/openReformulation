@@ -7,7 +7,7 @@ description: >-
 # June 1, 2028, when the rules are due, to July 1, 2032, when vendors must stop. The law passed in October 2025, but until the
 # rules come out companies cannot know which foods count.
 compliance_months: 49
-# California served 567 million school lunches in fiscal 2024, about 12% of the 4.9 billion served nationally in fiscal 2025 (slmeals). These products
+# California served 567 million school lunches in fiscal 2024, about 12% of the 4.9 billion served nationally (slmeals). These products
 # are not sold in every state, so for the ones sold in California its share of their sales is higher.
 market_share: 0.14
 # For any group without its own level or mix below.

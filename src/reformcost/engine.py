@@ -616,6 +616,7 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
     unrecovered = 1 - uncertain("pass_through", rng)
     drift = _triangular(rng, _bounds(ongoing_params["change_after_10_years"]), draws)
     store_gap = uncertain("store_gap", np.random.default_rng([seed, 7]))
+    all_foods_gap = store_gap
     if policy.substances and not policy.limits and not policy.retail_sales_per_upc:  # one ingredient's products are not average
         store_gap = store_gap * np.exp(exit_params["ban_sales_error"]["value"] * np.random.default_rng([seed, 8]).standard_normal(draws))
     by_cut = {}
@@ -792,7 +793,7 @@ def estimate(policy: Policy, baseline: str = "incremental", dollar_year: int = 2
             relative = costs.relative_sales(on_market, link)
             in_food, in_group = (sum(makers.get(k, 0) * relative[k] for k in relative) / sum(makers.values())
                                  for makers in (products.market_by_maker()[category], products.sales_group_makers(category)))
-            whole = (costs.sales_per_upc(category, dollar_year) * (in_food / in_group if "maker_mix" in active else 1.0) * store_gap
+            whole = (costs.sales_per_upc(category, dollar_year) * (in_food / in_group if "maker_mix" in active else 1.0) * all_foods_gap
                      * costs.products_on_market(policy.covers_meat)[category] * policy.market_size)
             gone = np.minimum(sum(part["dropped_sales"] for part in same) / whole, 1.0)
             lost_now = everywhere / (1 - gone * (1 - everywhere))
