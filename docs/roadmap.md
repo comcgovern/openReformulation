@@ -13,7 +13,7 @@ Last reviewed December 2026. Items marked **tested** were checked with data or a
 - **More ways to respond:** separate versions, warnings, and sales kept after dropping a product. [How](methodology.md#what-companies-can-do)
 - **State laws,** with West Virginia's dye ban as the test case. You can also pick states that already have a rule, to see [what a national one adds](methodology.md#counting-state-laws-before-a-national-one)
 - **Recipe changes already planned** measured from USDA's product history. The effect is small. [How](methodology.md#recipe-changes-already-planned)
-- **Overlapping laws** and **versions of a rule** can be compared in the app. [How](methodology.md#overlapping-laws)
+- **Overlapping laws** and **versions of a rule** can be compared in the app, under "More laws and states" and "What if". [How](methodology.md#overlapping-laws)
 - **Sugar and fat** now have yearly costs built from ingredient prices, as sodium did. [How](methodology.md#yearly-costs)
 - **Food prices by category** now set the yearly cost of cutting sodium. The total barely moved
 - **Mix of dyed products** corrected. Candy had too much weight
