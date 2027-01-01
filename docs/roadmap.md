@@ -48,7 +48,7 @@ Prices and pay come from public sources. Most of the hours do not, because no pu
 - **Find how often recipe projects fail.** The model's 25% extra work now matches a [Belgian count of food companies' projects](methodology.md#how-often-projects-fail). That covers all innovation, not only recipes, and misses repeat work inside projects that succeed
 - **Find how long plant trials take.** An hour on a line is now [priced from Census data](methodology.md#lost-production), and the model's figure fits about two shifts. No study says how many shifts a recipe change needs. Doubling the cost of trials adds 4% to 10%
 - Find the 2025 FoodSouth report behind Australia's figures, and the survey behind Canada's. Neither was found online
-- Search public comments on past FDA and USDA rules, and company filings, for costs companies reported themselves
+- **Settle whether the model uses too many staff hours.** Comments, filings and press reports were [searched](methodology.md#what-companies-reported-themselves). A large company's reported research hours are about a third of the model's, but another's cost per product matches. So staff time may be too high and outside spending too low. Next: widen the ranges to cover both, and read the comments on USDA rules, which the search mostly missed
 - **Find what a rushed recipe change really costs.** RTI's experts say two to three times as much with a year to go. Newer evidence says perhaps no more at all. The model's range now [covers both](methodology.md#what-a-short-deadline-costs), centered halfway, which is a judgment. For a dye ban due in a year, that alone runs from $1.2B to $1.8B. Next: find the cost of the same food change done at two speeds
 
 ### 2. Some products cannot meet a limit

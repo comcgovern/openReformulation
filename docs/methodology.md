@@ -150,6 +150,55 @@ Some health studies use far lower figures. An Australian [study of salt limits](
 
 The school cases may be low. Most school recipes cost about $250,000 to $300,000 each in the model, near the bottom of the school manufacturer's range. RTI's figures for a major change are about four times the model's.
 
+#### What companies reported themselves
+
+This looked for companies' own figures in comments on FDA and USDA rules, in 29 Federal Register notices, in financial filings and in the trade press. **The dollar figures do not show the model is wrong. The staff hours suggest it uses too many.**
+
+**Staff hours.** Two large companies gave totals for taking trans fat out of their products in the 2000s:
+
+| Source | Reported | Per product |
+|---|---|---|
+| [Large packaged food company](https://foodnavigator.com/Article/2005/12/23/Kraft-slashes-trans-fats-in-time-for-labeling-deadline), 2005 | More than 100,000 "people-hours" for about 650 products | About 154 hours |
+| [Large snack company](https://www.aocs.org/resource/trans-fat-replacements-in-foods/), cited from a 2007 paper | 7,200 "man hours" for 187 products | 39 hours |
+| [One famous cookie](https://www.foodprocessing.com/product-development/rd/article/11371574/regulatory-compliance-how-food-processors-removed-trans-fats-ahead-of-deadline), part of the first company's work, reported in the press | 30,000 hours and 125 plant trials over two years | 30,000 hours |
+| [Industry figures for tortilla chips](https://www.govinfo.gov/content/pkg/FR-1999-11-17/html/99-29537.htm), used by FDA in 1999 | 5,000 hours | 5,000 hours |
+
+The 100,000 hours were the company's "research and development teams alone," according to [its press release](http://www.bantransfats.com/transfatnews.html), reposted by a campaign group. The closest match in the model is the recipe and testing steps. For a large firm, with half the changes easy, half functional and three similar recipes sharing work, those take about 490 hours a product (190 to 1,310). **That is about three times the 154 reported.** Counting every step, the model uses about 940.
+
+These totals were given to show how hard the company had worked, so they are unlikely to be too low. But nobody says what was counted, and both cases changed one kind of fat across many products, which shares more work than most bans would. The last two rows show that a single hard product can take far more.
+
+**Dollars.** Converted to 2025 dollars:
+
+| Source | Reported | In 2025 dollars | Against the model |
+|---|---|---|---|
+| The same [snack company](https://www.fda.gov/media/170845/download) | $134,000 a product | $200,000 | Close: $190,000 for a large firm |
+| [Ingredient supplier to FDA](https://www.regulations.gov/comment/FDA-2006-P-0033-0034), 2011, on adjusting products to keep a health claim | $60,000 a product, for about 300 products | $85,000 | Between an easy and a functional change at a medium firm, $29,000 and $137,000 |
+| [Industry figures for tortilla chips](https://www.govinfo.gov/content/pkg/FR-1999-11-17/html/99-29537.htm), used by FDA in 1999 | $440,000 a product, of which $100,000 is market testing | $800,000 | Above the large firm's range for a functional change, $133,000 to $723,000 |
+| Frozen [pizza](https://www.regulations.gov/comment/FDA-2013-N-1317-0189) and [food](https://www.regulations.gov/comment/FDA-2013-N-1317-0166) trade groups to FDA on trans fat, 2014 | Testing "upwards of $500,000 for any given alternative" | $670,000 | Much higher, for testing alone. It says what testing can cost, not what it usually costs |
+| [Frozen meal brand to FDA](https://www.govinfo.gov/content/pkg/FR-2003-02-20/html/03-4100.htm) on sodium, before 2003 | Early testing "well over $1 million" | More than $1.7M | Covers a brand, not a recipe |
+| [Dairy trade group to FDA](https://www.regulations.gov/comment/FDA-2017-N-5094-0040), 2018 | "One reformulation of a major brand can cost over $5 million" | More than $6.3M | Same |
+| [Snack maker in the UK](https://www.foodmanufacture.co.uk/Article/2026/06/19/mondelez-ceo-warns-shaky-uk-regulations-threaten-future-investment/), 2026 | £40 million to meet rules on fat, sugar and salt | About $53M | Number of products not given |
+
+FDA used the $440,000 figure for years. In [2003](https://www.govinfo.gov/content/pkg/FR-2003-07-11/html/03-17525.htm) it noted that "no comments contradicted" it or offered a better one.
+
+**Filings say little.** US food companies' filings warn that recipe changes could raise costs, but almost none gives an amount. One diet food company's profit margin fell by [2.2 percentage points](https://finviz.com/news/407684/medifast-announces-third-quarter-2026-financial-results) in a quarter with $89 million in sales, from "costs to reformulate" one product line. That is about $2 million. Its [release a year earlier](https://businesswire.com/news/home/20251103877853/en/Medifast-Announces-Third-Quarter-2025-Financial-Results) said 1.8 points, or $1.6 million, and called it a reserve. Neither says how many products were in the line.
+
+**Labels.** Bakers told FDA in 2017 that new nutrition labels cost [$250 to $6,000](https://www.regulations.gov/comment/FDA-2012-N-1210-2097) each, or $320 to $7,700 today. A large grocer said [about $2,000](https://www.regulations.gov/comment/FDA-2012-N-1210-0398) in 2014, or $2,700. The model uses about $840 for a label folded into a redesign and $7,600 for one that is not, which fits.
+
+**What this means for the model.** Nothing was changed yet, because the hours and the dollars disagree. The snack company's hours are far below the model's, but its cost per product is about the same. So the model may have too many staff hours and too little spending on trials, oil, equipment and outside services, with the two errors partly canceling. Cutting only the hours would lower the cost for a large firm from $190,000 to $109,000 a product, well under the $200,000 that company paid. These are the totals with fewer hours and nothing else changed:
+
+| Case | Now | Half the hours | One-fifth of the hours |
+|---|---|---|---|
+| Dye ban | $1.20B | $1.02B | $0.89B |
+| Preservative ban | $498M | $412M | $352M |
+| Nitrite ban, any source | $1.52B | $1.33B | $1.19B |
+| 2026 school meals proposal | $233M | $208M | $188M |
+| 2024 school yogurt and milk limits | $12M | $10M | $9M |
+
+So even a large error in the hours lowers the totals by 19% to 29%, which is well inside the ranges shown.
+
+**Limits of this search.** The regulator's website blocks automated reading of the comment letters. The comments marked regulations.gov were read only as search excerpts, so context may be missing. The search covered FDA comments much better than USDA ones. Companies commenting on a rule have a reason to report high costs.
+
 #### Lost production
 
 A trial on a real production line costs a company in two ways. The food made may have to be thrown away, and the line is not making food to sell. The model's plant trial step is meant to cover both.
@@ -238,7 +287,7 @@ The 2014 column is a medium firm. Some tests were optional extras in 2002, so pa
 
 **Where RTI may be right.** Large firms running a full project with consumer tests do report costs this high (see the UK survey below). RTI also leaves out equipment, failed projects and lasting ingredient costs. Its costs for the smallest firms are close to this model's.
 
-**Labels were left alone.** Canada's figure is higher than the model's $7,600 (about $12,600 to $21,600 per product). A [2025 survey](https://www.foodstandards.gov.au/sites/default/files/2025-04/P1059%20-%20Supporting%20document%201_0.pdf) for Australia's food regulator is lower, at about $1,200 to $7,800 depending on the size of the change. The model sits between them, and labels are a small part of every estimate here.
+**Labels were left alone.** Canada's figure is higher than the model's $7,600 (about $12,600 to $21,600 per product). A [2025 survey](https://www.foodstandards.gov.au/sites/default/files/2025-04/P1059%20-%20Supporting%20document%201_0.pdf) for Australia's food regulator is lower, at about $1,200 to $7,800 depending on the size of the change. The model sits between them. Figures from [bakers and a grocer](#what-companies-reported-themselves) also fit.
 
 **Newer evidence behind these changes:**
 
